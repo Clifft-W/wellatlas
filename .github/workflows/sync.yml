@@ -1,10 +1,13 @@
 name: Sync public well data
 
-# Hourly: pull every runnable source, rebuild tiles/shards/search, publish to R2 + D1.
+# Pull every runnable source, rebuild tiles and shards, publish changed files to R2.
 # Free and unlimited on PUBLIC repos. Note: GitHub pauses scheduled workflows in
 # public repos after 60 days without commits, so re-enable from the Actions tab if it stops.
+# Hourly. Only files whose contents changed are uploaded, and the publisher
+# refuses to run if the month's R2 usage would pass 30% of the free tier.
 on:
-  # schedule paused while the sync is made limit-safe
+  schedule:
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 concurrency: { group: sync, cancel-in-progress: false }
@@ -60,27 +63,12 @@ jobs:
         working-directory: etl
         run: python -m wellatlas_etl build
 
-      - name: Upload to Cloudflare R2
+      - name: Upload changed files to R2 (budget-checked)
         env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: auto
-        run: |
-          export AWS_ACCESS_KEY_ID=$(printf %s "$AWS_ACCESS_KEY_ID" | tr -d '[:space:]')
-          export AWS_SECRET_ACCESS_KEY=$(printf %s "$AWS_SECRET_ACCESS_KEY" | tr -d '[:space:]')
-          aws s3 sync data/out s3://wellatlas-data --delete \
-            --exclude "search.sql" \
-            --endpoint-url "https://${CF_ACCOUNT_ID}.r2.cloudflarestorage.com"
-
-      - name: Point config at the D1 database
-        run: |
-          ID=$(npx --yes wrangler@4.167.0 d1 list --json | jq -r '.[] | select(.name=="wellatlas") | .uuid')
-          test -n "$ID" || { echo "::error::Run the 'One-time Cloudflare setup' workflow first"; exit 1; }
-          sed -i "s/REPLACE_WITH_ID_FROM_wrangler_d1_create/$ID/" worker/wrangler.toml
-
-      - name: Refresh D1 search index
-        working-directory: worker
-        run: npx --yes wrangler@4.167.0 d1 execute wellatlas --remote --file ../data/out/search.sql
+          R2_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          R2_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+        working-directory: etl
+        run: python -m wellatlas_etl.publish
 
       - name: Index new documents for the AI
         if: hashFiles('data/docs_queue.ndjson') != ''

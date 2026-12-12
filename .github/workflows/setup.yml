@@ -1,7 +1,7 @@
 name: One-time Cloudflare setup
 
 # Run once from the Actions tab after adding the CF_API_TOKEN and CF_ACCOUNT_ID secrets.
-# Creates the storage bucket, search database and AI document index. Safe to re-run.
+# Creates the storage bucket and AI document index. Safe to re-run.
 on: workflow_dispatch
 
 jobs:
@@ -34,10 +34,6 @@ jobs:
         run: |
           out=$($W r2 bucket create wellatlas-data 2>&1) || { echo "$out"; echo "$out" | grep -qi "already exists" || exit 1; }
           echo "$out"
-      - name: D1 search database
-        run: |
-          out=$($W d1 create wellatlas 2>&1) || { echo "$out"; echo "$out" | grep -qi "already exists" || exit 1; }
-          echo "$out"
       - name: Vectorize index for AI documents
         run: |
           out=$($W vectorize create wellatlas-docs --dimensions=768 --metric=cosine 2>&1) || { echo "$out"; echo "$out" | grep -qi "already exists\|duplicate" || exit 1; }
@@ -47,5 +43,4 @@ jobs:
       - name: Show what exists
         run: |
           $W r2 bucket list
-          $W d1 list
           $W vectorize list

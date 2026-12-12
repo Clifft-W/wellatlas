@@ -1,0 +1,161 @@
+"""Upload data/out to Cloudflare R2, spending as few billable operations as possible.
+
+R2 is the only part of WellAtlas that can bill money (the Workers Free plan
+just returns errors past its limits). R2's free tier is monthly: 10 GB-month
+storage, 1,000,000 Class A ops (PutObject, ListObjects...), 10,000,000 Class B
+ops (GetObject, HeadObject...). DeleteObject is free.
+
+Safeguards, all enforced BEFORE any upload happens:
+  1. Diff upload: list the bucket once, compare MD5 with each object's ETag,
+     and upload only files whose bytes changed. Unchanged data costs nothing.
+  2. A ledger at `_meta/ledger.json` in the bucket counts every Class A
+     operation we make this calendar month (UTC). If a run would push the month
+     past CLASS_A_MONTHLY_CAP (30% of the free tier), the run uploads nothing.
+     If the ledger can't be read, we assume the worst and stop.
+  3. Per-run cap: a single run never makes more than RUN_CAP Class A ops.
+  4. Storage cap: refuses to publish if the bucket would exceed STORAGE_CAP_BYTES.
+
+Reads by visitors (Class B) are bounded separately: the Worker does at most
+3 R2 reads per request and the Workers Free plan stops at 100,000
+requests/day, so the worst case is ~9.3M/month, under the 10M free tier,
+and caching keeps real usage far lower.
+
+  python -m wellatlas_etl.publish            # upload changes
+  python -m wellatlas_etl.publish --dry-run  # show what would be uploaded
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import mimetypes
+import os
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+log = logging.getLogger(__name__)
+
+CLASS_A_FREE = 1_000_000
+CLASS_A_MONTHLY_CAP = 300_000          # 30% of the free tier
+RUN_CAP = 5_000                        # Class A ops allowed in one run
+STORAGE_CAP_BYTES = 5 * 1024**3        # 5 GB of the 10 GB free
+LEDGER_KEY = "_meta/ledger.json"
+
+
+class BudgetExceeded(RuntimeError):
+    pass
+
+
+def md5_of(p: Path) -> str:
+    h = hashlib.md5()
+    with p.open("rb") as f:
+        for chunk in iter(lambda: f.read(1 << 20), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def month() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m")
+
+
+def plan(local_dir: Path, remote: dict[str, tuple[str, int]]) -> tuple[list[tuple[str, Path]], list[str], int]:
+    """Decide what to upload and delete. remote: key -> (etag, size)."""
+    local = {p.relative_to(local_dir).as_posix(): p for p in local_dir.rglob("*") if p.is_file()}
+    uploads = [(k, p) for k, p in sorted(local.items())
+               if k not in remote or remote[k][0].strip('"') != md5_of(p)]
+    deletes = sorted(k for k in remote if k not in local and not k.startswith("_meta/"))
+    final_size = sum(p.stat().st_size for p in local.values())
+    return uploads, deletes, final_size
+
+
+def check_budget(ledger: dict[str, Any] | None, list_ops: int, uploads: int, final_size: int) -> dict[str, Any]:
+    """Return the updated ledger, or raise BudgetExceeded without touching anything."""
+    if ledger is None:
+        raise BudgetExceeded("Couldn't read the usage ledger, so stopping to be safe.")
+    used = ledger.get("class_a", 0) if ledger.get("month") == month() else 0
+    run_ops = list_ops + uploads + 2  # + reading/writing the ledger itself
+    if run_ops > RUN_CAP:
+        raise BudgetExceeded(f"This run needs {run_ops} Class A ops, over the per-run cap of {RUN_CAP}.")
+    if used + run_ops > CLASS_A_MONTHLY_CAP:
+        raise BudgetExceeded(f"Month-to-date Class A ops {used} + {run_ops} would pass the safety cap "
+                             f"{CLASS_A_MONTHLY_CAP} (free tier is {CLASS_A_FREE}).")
+    if final_size > STORAGE_CAP_BYTES:
+        raise BudgetExceeded(f"Data would be {final_size / 1e9:.2f} GB, over the {STORAGE_CAP_BYTES / 1e9:.0f} GB cap.")
+    return {"month": month(), "class_a": used + run_ops, "last_run": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            "last_run_ops": run_ops, "bytes": final_size}
+
+
+def client():
+    import boto3  # imported here so tests don't need it
+    acct = os.environ["CF_ACCOUNT_ID"].strip()
+    return boto3.client("s3", endpoint_url=f"https://{acct}.r2.cloudflarestorage.com", region_name="auto",
+                        aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"].strip(),
+                        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"].strip())
+
+
+def read_ledger(s3, bucket: str) -> dict[str, Any] | None:
+    try:
+        return json.loads(s3.get_object(Bucket=bucket, Key=LEDGER_KEY)["Body"].read())
+    except s3.exceptions.NoSuchKey:
+        return {"month": month(), "class_a": 0}   # first run ever
+    except Exception as e:  # noqa: BLE001
+        log.error("ledger read failed: %s", e)
+        return None
+
+
+def list_remote(s3, bucket: str) -> tuple[dict[str, tuple[str, int]], int]:
+    out: dict[str, tuple[str, int]] = {}
+    pages = 0
+    for page in s3.get_paginator("list_objects_v2").paginate(Bucket=bucket):
+        pages += 1
+        for o in page.get("Contents", []):
+            out[o["Key"]] = (o["ETag"], o["Size"])
+    return out, pages
+
+
+def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, Any]:
+    s3 = client()
+    ledger = read_ledger(s3, bucket)
+    remote, list_ops = list_remote(s3, bucket)
+    uploads, deletes, final_size = plan(local_dir, remote)
+    new_ledger = check_budget(ledger, list_ops, len(uploads), final_size)
+    log.info("upload %d changed files, delete %d, skip %d unchanged; month-to-date Class A after run: %d of %d free",
+             len(uploads), len(deletes), len(remote) - len(deletes), new_ledger["class_a"], CLASS_A_FREE)
+    if dry_run:
+        return new_ledger
+    # write the ledger first, so an interrupted run is still counted
+    s3.put_object(Bucket=bucket, Key=LEDGER_KEY, Body=json.dumps(new_ledger).encode(), ContentType="application/json")
+    # tiles and shards before manifest, so visitors never see a manifest pointing at missing files
+    uploads.sort(key=lambda kp: kp[0] == "manifest.json")
+    for key, path in uploads:
+        ctype = "application/json" if key.endswith(".json") else (mimetypes.guess_type(key)[0] or "application/octet-stream")
+        # single PUT (not multipart): exactly 1 Class A op, and the ETag stays the MD5 we diff against
+        with path.open("rb") as body:
+            s3.put_object(Bucket=bucket, Key=key, Body=body, ContentType=ctype)
+    for i in range(0, len(deletes), 1000):  # DeleteObjects is free
+        s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": k} for k in deletes[i:i + 1000]]})
+    return new_ledger
+
+
+def main() -> int:
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--dir", default=str(Path(__file__).resolve().parents[2] / "data" / "out"))
+    ap.add_argument("--bucket", default="wellatlas-data")
+    ap.add_argument("--dry-run", action="store_true")
+    a = ap.parse_args()
+    try:
+        led = publish(Path(a.dir), a.bucket, a.dry_run)
+    except BudgetExceeded as e:
+        print(f"::error::Upload skipped to stay inside the R2 free tier: {e}")
+        return 1
+    print(f"::notice::R2 Class A ops this month: {led['class_a']:,} of {CLASS_A_FREE:,} free "
+          f"(safety cap {CLASS_A_MONTHLY_CAP:,}); data size {led['bytes'] / 1e6:.1f} MB")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

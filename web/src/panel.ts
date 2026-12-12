@@ -81,7 +81,7 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
     </dl>
     <p class="note">${rawKeys.length} fields published by the source. ${nGaps ? `${nGaps} data types are missing or not loaded yet. See <b>Data gaps</b>.` : ""}</p>
     <div class="src-line">Source: ${esc(region?.agency || w.source)} ${link(w.source_url, "open source")}<br>
-      Fetched ${esc(ago(w.fetched_at))}${srcStatus?.synced_at ? `, last sync ${esc(ago(srcStatus.synced_at))}` : ""}${
+      ${srcStatus?.synced_at ? `Last synced ${esc(ago(srcStatus.synced_at))}` : ""}${
       srcStatus && !srcStatus.ok ? `<br><b style="color:${css("--rig")}">Last refresh failed:</b> ${esc(srcStatus.error)}. Showing the previous copy.` : ""}</div>`;
 
   const allFields = () => `<input class="filter" id="ff" type="search" placeholder="Filter ${rawKeys.length} fields" />

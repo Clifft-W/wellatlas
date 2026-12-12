@@ -97,7 +97,14 @@ def test_build_writes_tiles_input_shards_search_and_manifest(tmp_path: Path, mon
     assert m["sources"]["US-YY:wells"]["error"] == "HTTPError: 503"   # failures surface in the app
     shard = json.loads((data / "out" / "detail" / "US-XX__wells" / "0.json").read_text())
     assert shard["US-XX:33-053-00003"]["raw"]["WELL_NAME"] == "Test 3"
-    assert "CREATE VIRTUAL TABLE wells_fts" in (data / "out" / "search.sql").read_text()
+    # search shards replace the database; files are deterministic so unchanged data re-uploads nothing
+    test1 = json.loads((data / "out" / "search" / "tes.json").read_text())
+    assert len(test1) == 5 and test1[0][0] == "US-XX:33-053-00001"
+    assert (data / "out" / "search" / "id-330530.json").exists()
+    first = (data / "out" / "detail" / "US-XX__wells" / "0.json").read_bytes()
+    build_all(data, {})
+    assert (data / "out" / "detail" / "US-XX__wells" / "0.json").read_bytes() == first
+    assert "fetched_at" not in shard["US-XX:33-053-00003"]
 
 
 # ---------- registry quality gate ---------------------------------------------
@@ -131,3 +138,42 @@ def test_runnable_sources_have_urls():
     ("Permitted Location", "permitted"), ("Water Injection", "injection"), (None, "other")])
 def test_status_category(raw, cat):
     assert status_category(raw) == cat
+
+
+# ---------- search keys ------------------------------------------------------------
+def test_search_keys_skip_stopwords_and_number_tokens():
+    from wellatlas_etl.build import search_keys
+    k = search_keys("JOHNSON 15-28H", "Hess Bakken Investments II, LLC", "33-053-06512-00-00")
+    assert {"joh", "hes", "bak", "inv", "ii", "id-330530"} <= k
+    assert "llc" not in k and "15" not in k
+    assert search_keys("Añelo x-1", None, None) == {"ane"}
+
+
+# ---------- R2 publisher budget ------------------------------------------------------
+from wellatlas_etl import publish as pub  # noqa: E402
+
+
+def test_plan_uploads_only_changed_files(tmp_path):
+    (tmp_path / "a.json").write_text("same")
+    (tmp_path / "b.json").write_text("new")
+    remote = {"a.json": ('"' + pub.md5_of(tmp_path / "a.json") + '"', 4), "old.json": ("x", 1),
+              "_meta/ledger.json": ("y", 1)}
+    ups, dels, size = pub.plan(tmp_path, remote)
+    assert [k for k, _ in ups] == ["b.json"]
+    assert dels == ["old.json"]            # ledger is never deleted
+    assert size == 7
+
+
+def test_budget_blocks_before_free_tier():
+    led = {"month": pub.month(), "class_a": pub.CLASS_A_MONTHLY_CAP - 10}
+    with pytest.raises(pub.BudgetExceeded):
+        pub.check_budget(led, 1, 20, 100)
+    with pytest.raises(pub.BudgetExceeded):
+        pub.check_budget(None, 1, 1, 100)                    # unreadable ledger -> stop
+    with pytest.raises(pub.BudgetExceeded):
+        pub.check_budget({"month": pub.month(), "class_a": 0}, 1, pub.RUN_CAP, 100)
+    with pytest.raises(pub.BudgetExceeded):
+        pub.check_budget({"month": pub.month(), "class_a": 0}, 1, 1, pub.STORAGE_CAP_BYTES + 1)
+    ok = pub.check_budget({"month": "1999-01", "class_a": 999_999}, 1, 10, 100)   # new month resets
+    assert ok["class_a"] == 13
+    assert pub.CLASS_A_MONTHLY_CAP <= pub.CLASS_A_FREE * 0.3

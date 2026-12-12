@@ -2,15 +2,18 @@
  * WellAtlas Worker (Cloudflare free tier).
  *
  *   /            the built web app (Workers Static Assets: free, unlimited)
- *   /data/*      tiles, manifest, registry, detail shards from R2
- *   /api/search  D1 full-text search over name / API / UWI / operator
+ *   /data/*      tiles, manifest, registry, detail + search shards from R2
  *   /api/ask     AI answers about one well, grounded in its record, the
  *                region's source catalog, and indexed document chunks
+ *
+ * Staying free: R2 is the only billable service. Every R2 read goes through
+ * the edge cache first (free), and a request makes at most 3 R2 reads, so the
+ * Workers Free cap of 100,000 requests/day bounds reads to ~9.3M/month, under
+ * R2's 10M free Class B ops. Search is static files, so there is no database.
  */
 export interface Env {
   ASSETS: Fetcher;
   DATA: R2Bucket;
-  DB: D1Database;
   VECTORS?: VectorizeIndex;
   AI: Ai;
   LLM_MODEL: string;
@@ -25,8 +28,7 @@ export default {
     const url = new URL(req.url);
     try {
       if (url.pathname.startsWith("/data/")) return await serveData(url, req, env, ctx);
-      if (url.pathname === "/api/search") return await search(url, env);
-      if (url.pathname === "/api/ask" && req.method === "POST") return await ask(req, env);
+      if (url.pathname === "/api/ask" && req.method === "POST") return await ask(req, env, ctx);
       if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
       return env.ASSETS.fetch(req);
     } catch (e) {
@@ -37,78 +39,81 @@ export default {
 } satisfies ExportedHandler<Env>;
 
 // ------------------------------------------------------------------ /data
+const TTL = (key: string) => (/manifest|registry/.test(key) ? 120 : 1800);
+
 async function serveData(url: URL, req: Request, env: Env, ctx: ExecutionContext) {
   const key = decodeURIComponent(url.pathname.slice("/data/".length));
-  if (!key || key.includes("..")) return new Response("bad key", { status: 400 });
+  if (!key || key.includes("..") || key.startsWith("_meta/")) return new Response("not found", { status: 404 });
+  const range = parseRange(req.headers.get("range"));
+  // Ranged reads (PMTiles) are cached under a synthetic URL per byte range
+  const cacheKey = new Request(`https://cache.wellatlas/${encodeURIComponent(key)}${range ? `?r=${range.offset}-${range.length ?? ""}` : ""}`);
   const cache = caches.default;
-  const range = req.headers.get("range");
-  if (!range) { const hit = await cache.match(req); if (hit) return hit; }
-  // PMTiles needs HTTP range requests
-  const obj = range
-    ? await env.DATA.get(key, { range: parseRange(range) })
-    : await env.DATA.get(key);
-  if (!obj) return new Response("not found", { status: 404 });
-  const h = new Headers();
-  obj.writeHttpMetadata(h);
-  h.set("etag", obj.httpEtag);
-  h.set("accept-ranges", "bytes");
-  // manifest/registry change every sync; shards and tiles are replaced wholesale
-  h.set("cache-control", /manifest|registry/.test(key) ? "public, max-age=60" : "public, max-age=900");
-  if (range && obj.range && "offset" in obj.range) {
-    const { offset = 0, length = obj.size } = obj.range as { offset?: number; length?: number };
-    h.set("content-range", `bytes ${offset}-${offset + length - 1}/${obj.size}`);
-    return new Response(obj.body, { status: 206, headers: h });
+  let res = await cache.match(cacheKey);
+  if (!res) {
+    const obj = await env.DATA.get(key, range ? { range } : undefined); // the only R2 read
+    if (!obj) return new Response("not found", { status: 404, headers: { "cache-control": "public, max-age=60" } });
+    const h = new Headers();
+    obj.writeHttpMetadata(h);
+    h.set("etag", obj.httpEtag);
+    h.set("cache-control", `public, max-age=${TTL(key)}`);
+    if (range) h.set("x-total-size", String(obj.size));
+    res = new Response(obj.body, { headers: h });
+    ctx.waitUntil(cache.put(cacheKey, res.clone()));
   }
-  const res = new Response(obj.body, { headers: h });
-  ctx.waitUntil(cache.put(req, res.clone()));
-  return res;
+  if (!range) {
+    const out = new Response(res.body, res);
+    out.headers.set("accept-ranges", "bytes");
+    return out;
+  }
+  const total = res.headers.get("x-total-size") || "*";
+  const buf = await res.arrayBuffer();
+  const h = new Headers(res.headers);
+  h.set("content-range", `bytes ${range.offset}-${range.offset + buf.byteLength - 1}/${total}`);
+  h.delete("x-total-size");
+  return new Response(buf, { status: 206, headers: h });
 }
-function parseRange(h: string): R2Range {
-  const m = /bytes=(\d+)-(\d*)/.exec(h);
-  if (!m) return { offset: 0 };
+function parseRange(h: string | null): { offset: number; length?: number } | null {
+  const m = h && /bytes=(\d+)-(\d*)/.exec(h);
+  if (!m) return null;
   const start = +m[1];
   return m[2] ? { offset: start, length: +m[2] - start + 1 } : { offset: start };
 }
 
-// ------------------------------------------------------------------ /api/search
-async function search(url: URL, env: Env) {
-  const q = (url.searchParams.get("q") || "").slice(0, 80);
-  const terms = q.match(/[\p{L}\p{N}]+/gu) || [];
-  if (!terms.length) return json({ results: [] });
-  const fts = terms.map((t) => `"${t}"*`).join(" ");
-  const { results } = await env.DB.prepare(
-    `SELECT w.id, w.name, w.operator, w.native_id, w.region, w.lat, w.lon, replace(w.source, ':', '__') AS src
-       FROM wells_fts f JOIN wells w ON w.id = f.id
-      WHERE wells_fts MATCH ?1 ORDER BY rank LIMIT 25`).bind(fts).all();
-  return json({ results }, 200, { "cache-control": "public, max-age=300" });
+/** JSON from R2 through the edge cache (used by /api/ask). */
+async function cachedJSON<T>(env: Env, ctx: ExecutionContext, key: string): Promise<T | null> {
+  const cacheKey = new Request(`https://cache.wellatlas/${encodeURIComponent(key)}`);
+  const hit = await caches.default.match(cacheKey);
+  if (hit) return hit.json() as Promise<T>;
+  const obj = await env.DATA.get(key);
+  if (!obj) return null;
+  const text = await obj.text();
+  ctx.waitUntil(caches.default.put(cacheKey, new Response(text, {
+    headers: { "content-type": "application/json", "cache-control": `public, max-age=${TTL(key)}` } })));
+  return JSON.parse(text) as T;
 }
 
 // ------------------------------------------------------------------ /api/ask
 interface Manifest { sources: Record<string, { path: string; buckets: number }> }
 interface Region { id: string; name: string; agency: string; datasets: unknown[]; missing: unknown[]; verified_from: string[]; homepage: string | null }
 
-async function r2json<T>(env: Env, key: string): Promise<T | null> {
-  const o = await env.DATA.get(key);
-  return o ? (o.json() as Promise<T>) : null;
-}
 async function bucketOf(id: string, n: number) {
   const buf = await crypto.subtle.digest("SHA-1", new TextEncoder().encode(id));
   const hex = [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, "0")).join("");
   return parseInt(hex.slice(0, 8), 16) % Math.max(1, n);
 }
 
-async function ask(req: Request, env: Env) {
+async function ask(req: Request, env: Env, ctx: ExecutionContext) {
   const body = (await req.json().catch(() => null)) as { wellId?: string; src?: string; question?: string; history?: { role: string; content: string }[] } | null;
   const question = (body?.question || "").trim().slice(0, 600);
   if (!body?.wellId || !body.src || !question) return json({ error: "wellId, src and question are required" }, 400);
 
-  const manifest = await r2json<Manifest>(env, "manifest.json");
+  const manifest = await cachedJSON<Manifest>(env, ctx, "manifest.json");
   const src = manifest && Object.values(manifest.sources).find((s) => s.path === body.src);
   if (!src) return json({ error: "unknown source" }, 404);
-  const shard = await r2json<Record<string, any>>(env, `detail/${src.path}/${await bucketOf(body.wellId, src.buckets)}.json`);
+  const shard = await cachedJSON<Record<string, any>>(env, ctx, `detail/${src.path}/${await bucketOf(body.wellId, src.buckets)}.json`);
   const well = shard?.[body.wellId];
   if (!well) return json({ error: "unknown well" }, 404);
-  const reg = await r2json<{ regions: Region[]; default_missing: unknown }>(env, "registry.json");
+  const reg = await cachedJSON<{ regions: Region[]; default_missing: unknown }>(env, ctx, "registry.json");
   const region = reg?.regions.find((r) => r.id === well.region);
 
   // Document passages indexed for this well (empty until docs are ingested)

@@ -2,7 +2,7 @@
 
 **A Google Earth for oil and gas wells.** It's a 3D globe of public well data from government regulators around the world. Click any well to see every field the regulator publishes, ask an AI assistant about it, and get an honest list of the data that's missing: why it's missing, where to get it, and what it costs.
 
-Runs entirely on free tiers: Cloudflare Workers/R2/D1/Vectorize/Workers AI, GitHub Actions, OpenFreeMap, and EOX Sentinel-2 imagery.
+Runs entirely on free tiers (Cloudflare Workers, R2, Vectorize and Workers AI; GitHub Actions; OpenFreeMap; EOX Sentinel-2 imagery), with hard guards that keep it there. See [How it stays at $0](#how-it-stays-at-0).
 
 ## What it does
 
@@ -21,13 +21,13 @@ flowchart LR
     A[Adapters: ArcGIS REST, CSV, ...] --> B[Normalize + keep raw fields]
     B --> C[tippecanoe: wells.pmtiles]
     B --> D[Detail shards: JSON]
-    B --> E[search.sql: FTS5]
+    B --> E[Search shards: static JSON]
     F[docs queue] --> G[PDF text, chunks, embeddings]
   end
-  C & D --> R2[(Cloudflare R2)]
-  E --> D1[(D1 search)]
+  C & D & E --> P[Publisher: upload changed files only, budget-checked]
+  P --> R2[(Cloudflare R2)]
   G --> V[(Vectorize)]
-  R2 & D1 & V --> W[Cloudflare Worker: /data, /api/search, /api/ask]
+  R2 & V --> W[Cloudflare Worker: /data cached, /api/ask]
   AI[Workers AI] --> W
   W --> UI[Web app: MapLibre globe]
 ```
@@ -35,32 +35,34 @@ flowchart LR
 | Folder | What's in it |
 |---|---|
 | `registry/sources.json` | **The coverage catalog.** One entry per region: agency, datasets, access level, update frequency, and missing data with reason, how to get it, price and link. Every fact cites the page it was checked against. |
-| `etl/` | Python pipeline: `sync` (fetch), `build` (tiles, shards, search, manifest), `docs` (AI document index). 37 tests. |
+| `etl/` | Python pipeline: `sync` (fetch), `build` (tiles, shards, search, manifest), `publish` (budget-checked upload), `docs` (AI document index). 40 tests. |
 | `web/` | TypeScript + Vite front end: globe, dossier panel, coverage view, search, AI chat. |
-| `worker/` | Cloudflare Worker: serves the app, R2 data (with range requests for PMTiles), D1 search, AI answers. |
+| `worker/` | Cloudflare Worker: serves the app, R2 data through the edge cache (including PMTiles range requests), and AI answers. |
 
-## Cost: $0
+## How it stays at $0
 
-| Service | Free allowance used |
+R2 storage is the only service here that bills past its free tier. Everything else on the Workers Free plan simply returns errors until the next day. So the guards focus on R2:
+
+| Risk | Guard |
 |---|---|
-| Cloudflare Workers | 100k requests/day; static assets are free |
-| R2 | 10 GB-month storage, free egress |
-| D1 | 5 GB total, 500 MB per database, 5M rows read/day |
-| Vectorize | free monthly query allowance |
-| Workers AI | free daily allocation |
-| GitHub Actions | unlimited minutes on **public** repos (an hourly sync would use up a private repo's free minutes) |
-| Basemaps | OpenFreeMap (no key, no limits); EOX Sentinel-2 cloudless (free for non-commercial use with attribution) |
+| R2 writes (Class A, 1M free/month) | `wellatlas_etl.publish` compares each file's MD5 with what's already stored and uploads **only changed files**, with single PUTs (no multipart). Shards are written deterministically, so unchanged wells cost nothing. |
+| A bug or huge new source | A usage ledger in the bucket counts every write this month. A run that would pass **30% of the free tier**, or 5,000 writes in one run, uploads nothing. If the ledger can't be read, nothing uploads. |
+| R2 storage (10 GB free) | Publishing stops if the data would exceed 5 GB. |
+| R2 reads (Class B, 10M free/month) | Every read goes through Cloudflare's edge cache first. A Worker request makes at most 3 R2 reads, and the Workers Free plan stops at 100,000 requests a day, so even worst-case traffic stays under 9.3M reads a month. |
+| Database limits | There is no database. Search is pre-built static files. |
+| Workers AI / Vectorize | Free plan: past the daily allowance, requests fail rather than bill. |
+
+**Keep the Cloudflare account on the Workers Free plan.** Upgrading removes the request cap that the read guarantee relies on. For extra peace of mind, add an R2 budget alert in the dashboard (R2 → Billing → Add Budget Alert).
 
 ## Set up (about 30 minutes)
 
 1. **Cloudflare account** (free): `npx wrangler login`, then:
    ```bash
    npx wrangler r2 bucket create wellatlas-data
-   npx wrangler d1 create wellatlas              # paste the id into worker/wrangler.toml
    npx wrangler vectorize create wellatlas-docs --dimensions=768 --metric=cosine
    npx wrangler vectorize create-metadata-index wellatlas-docs --property-name=well_id --type=string
    ```
-2. **GitHub repo (public)**: push this folder, then add these secrets: `CF_ACCOUNT_ID`, `CF_API_TOKEN` (Workers, D1, R2, Vectorize and Workers AI edit), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
+2. **GitHub repo (public)**: push this folder, then add these secrets: `CF_ACCOUNT_ID`, `CF_API_TOKEN` (Workers Scripts, R2, Vectorize edit; Workers AI and Account Settings read), `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`.
 3. Run **Actions → Sync public well data → Run workflow**. After that it runs hourly.
 4. Push to `main`, and CI builds and deploys the Worker to `wellatlas.<you>.workers.dev`.
 

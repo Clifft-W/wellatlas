@@ -2,7 +2,7 @@
 
   python -m wellatlas_etl list                      # show runnable sources
   python -m wellatlas_etl sync [--only KEY ...]     # fetch to data/raw/*.ndjson
-  python -m wellatlas_etl build                     # tiles input, detail shards, search SQL, manifest
+  python -m wellatlas_etl build                     # tiles, detail shards, search shards, manifest
 
 A failed source never stops the others: its error is written to the manifest
 so the app can say "this region's data couldn't be refreshed" instead of

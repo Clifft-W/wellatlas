@@ -13,11 +13,6 @@ not_found_handling = "single-page-application"
 binding = "DATA"
 bucket_name = "wellatlas-data"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "wellatlas"
-database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
-
 [[vectorize]]
 binding = "VECTORS"
 index_name = "wellatlas-docs"

@@ -43,9 +43,4 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: npm ci --prefix web && npm run build --prefix web
-      - name: Point config at the D1 database
-        run: |
-          ID=$(npx --yes wrangler@4.167.0 d1 list --json | jq -r '.[] | select(.name=="wellatlas") | .uuid')
-          test -n "$ID" || { echo "::error::Run the 'One-time Cloudflare setup' workflow first"; exit 1; }
-          sed -i "s/REPLACE_WITH_ID_FROM_wrangler_d1_create/$ID/" worker/wrangler.toml
       - run: npm ci --prefix worker && npx --prefix worker wrangler deploy --config worker/wrangler.toml

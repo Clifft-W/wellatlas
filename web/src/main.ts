@@ -1,6 +1,6 @@
 import "./styles.css";
 import maplibregl from "maplibre-gl";
-import { DATA_BASE, getWell, loadManifest, loadRegistry, search, type Hit, type Manifest, type Registry } from "./data";
+import { getWell, loadManifest, loadRegistry, search, type Manifest, type Registry } from "./data";
 import { addOverlays, coverageGeoJSON, createMap, pulseRigs, setBasemap, setVisible, STATUS_KEYS, type Overlay } from "./map";
 import { close, setOnClose, showRegion, showSources, showWell } from "./panel";
 import { ago, COVERAGE_LABEL, css, esc, STATUS_LABEL } from "./util";
@@ -92,20 +92,18 @@ async function boot() {
     showRegion(p.name, reg.regions.find((r) => r.id === p.region), reg, m);
   });
 
-  // search (API when deployed; local index in preview)
-  let local: Hit[] = [];
-  if (m.geojson) fetch(DATA_BASE + m.geojson).then((r) => r.json()).then((fc: GeoJSON.FeatureCollection) => {
-    local = fc.features.map((f) => { const p = f.properties as any; const [lon, lat] = (f.geometry as GeoJSON.Point).coordinates;
-      return { id: p.id, name: p.n ?? null, operator: p.o ?? null, native_id: p.id.split(":").slice(1).join(":"), region: p.r, lat, lon, src: p.src }; });
-  }).catch(() => {});
+  // search: static shard files, no database
   const q = $<HTMLInputElement>("q"), results = $("results");
   let timer = 0;
   q.oninput = () => {
     clearTimeout(timer);
     timer = window.setTimeout(async () => {
-      const hits = await search(q.value, local);
+      const found = await search(q.value);
+      const hits = found || [];
       results.hidden = q.value.trim().length < 2;
-      results.innerHTML = hits.length
+      results.innerHTML = found === null
+        ? `<li class="empty">Type a name, operator, or an API/UWI number (at least 6 digits).</li>`
+        : hits.length
         ? hits.map((h, i) => `<li><button data-i="${i}"><div class="r-name">${esc(h.name || h.id)}</div><div class="r-meta">${esc(h.native_id)} · ${esc(h.operator || "operator not published")} · ${esc(h.region)}</div></button></li>`).join("")
         : `<li class="empty">No wells match "${esc(q.value)}" in loaded regions.</li>`;
       results.onclick = (e) => {
