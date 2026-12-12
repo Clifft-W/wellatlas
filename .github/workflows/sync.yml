@@ -4,8 +4,7 @@ name: Sync public well data
 # Free and unlimited on PUBLIC repos. Note: GitHub pauses scheduled workflows in
 # public repos after 60 days without commits, so re-enable from the Actions tab if it stops.
 on:
-  schedule:
-    - cron: "17 * * * *"
+  # schedule paused while the sync is made limit-safe
   workflow_dispatch:
 
 concurrency: { group: sync, cancel-in-progress: false }
