@@ -135,6 +135,7 @@ class Well:
     county: str | None = None
     field_name: str | None = None
     kind: str = "well"        # "well" | "rig" | "field"
+    category: str | None = None  # map color; set by sources that declare status_categories
     raw: dict[str, Any] = field(default_factory=dict)
     labels: dict[str, str] = field(default_factory=dict)
     # Related tables published by the source, e.g. {"Casing and leak-off tests": {"kind": "completions",

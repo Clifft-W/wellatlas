@@ -64,9 +64,11 @@ def search_keys(name: str | None, operator: str | None, native_id: str | None) -
     compact = digits(native_id)
     if len(compact) >= 6:
         keys.add("id-" + compact[:6])
-    cname = digits(name)
-    if len(cname) >= 3 and cname[0].isdigit():
-        keys.add("n-" + cname[:3])
+    # North Sea style names ("6507/7-4", "9/13a-A12") are searched by their leading numbers
+    if name and re.match(r"^\s*\d+\s*/", name):
+        cname = digits(name)
+        if len(cname) >= 3:
+            keys.add("n-" + cname[:3])
     return keys
 
 
@@ -103,7 +105,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                 props = {k: v for k, v in {"id": r["id"], "n": r.get("name"), "o": r.get("operator"),
                          "s": r.get("status"), "t": r.get("well_type"), "k": r.get("kind"),
                          "r": r.get("region"), "src": safe,
-                         "c": status_category(r.get("status"), r.get("kind", "well"), r.get("well_type"))}.items()
+                         "c": r.get("category") or status_category(r.get("status"), r.get("kind", "well"), r.get("well_type"))}.items()
                          if v not in (None, "")}
                 feat = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
                         "properties": props}

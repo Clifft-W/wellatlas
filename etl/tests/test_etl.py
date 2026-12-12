@@ -177,3 +177,10 @@ def test_budget_blocks_before_free_tier():
     ok = pub.check_budget({"month": "1999-01", "class_a": 999_999}, 1, 10, 100)   # new month resets
     assert ok["class_a"] == 13
     assert pub.CLASS_A_MONTHLY_CAP <= pub.CLASS_A_FREE * 0.3
+
+
+def test_number_name_keys_only_for_north_sea_style():
+    from wellatlas_etl.build import search_keys
+    assert "n-650" in search_keys("6507/7-4", None, "853")
+    assert "n-913" in search_keys("9/13a-A12", None, None)
+    assert not any(k.startswith("n-") for k in search_keys("21-8 SUNMARKE-USX O", None, None))

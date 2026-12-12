@@ -64,7 +64,7 @@ export function searchKeys(q: string): string[] {
   const c = compact(q);
   const keys: string[] = [];
   if (/^[0-9]{6,}$/.test(c)) keys.push("id-" + c.slice(0, 6));            // API / UWI numbers
-  if (/^[0-9]/.test(c) && c.length >= 3) keys.push("n-" + c.slice(0, 3)); // names like Norway's "6507/7-4"
+  if (/^\s*\d+\s*\//.test(q) && c.length >= 3) keys.push("n-" + c.slice(0, 3)); // North Sea names like "6507/7-4"
   if (!keys.length) {
     const w = words(q).filter((x) => x.length >= 2 && /^[a-z]/.test(x) && !STOP.has(x)).sort((a, b) => b.length - a.length)[0];
     if (w) keys.push(w.slice(0, 3));

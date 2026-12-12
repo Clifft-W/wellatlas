@@ -46,7 +46,7 @@ R2 storage is the only service here that bills past its free tier. Everything el
 | Risk | Guard |
 |---|---|
 | R2 writes (Class A, 1M free/month) | `wellatlas_etl.publish` compares each file's MD5 with what's already stored and uploads **only changed files**, with single PUTs (no multipart). Shards are written deterministically, so unchanged wells cost nothing. |
-| A bug or huge new source | A usage ledger in the bucket counts every write this month. A run that would pass **30% of the free tier**, or 5,000 writes in one run, uploads nothing. If the ledger can't be read, nothing uploads. |
+| A bug or huge new source | A usage ledger in the bucket counts every write this month. A run that would pass **30% of the free tier**, or 15,000 writes in one run, uploads nothing. If the ledger can't be read, nothing uploads. |
 | R2 storage (10 GB free) | Publishing stops if the data would exceed 5 GB. |
 | R2 reads (Class B, 10M free/month) | Every read goes through Cloudflare's edge cache first. A Worker request makes at most 3 R2 reads, and the Workers Free plan stops at 100,000 requests a day, so even worst-case traffic stays under 9.3M reads a month. |
 | Database limits | There is no database. Search is pre-built static files. |

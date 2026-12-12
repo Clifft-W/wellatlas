@@ -12,7 +12,7 @@ Safeguards, all enforced BEFORE any upload happens:
      operation we make this calendar month (UTC). If a run would push the month
      past CLASS_A_MONTHLY_CAP (30% of the free tier), the run uploads nothing.
      If the ledger can't be read, we assume the worst and stop.
-  3. Per-run cap: a single run never makes more than RUN_CAP Class A ops.
+  3. Per-run cap: a single run never makes more than RUN_CAP Class A ops (15,000).
   4. Storage cap: refuses to publish if the bucket would exceed STORAGE_CAP_BYTES.
 
 Reads by visitors (Class B) are bounded separately: the Worker does at most
@@ -40,7 +40,7 @@ log = logging.getLogger(__name__)
 
 CLASS_A_FREE = 1_000_000
 CLASS_A_MONTHLY_CAP = 300_000          # 30% of the free tier
-RUN_CAP = 5_000                        # Class A ops allowed in one run
+RUN_CAP = 15_000                       # Class A ops in one run (1.5% of the free tier; only a first load of a big region gets near it)
 STORAGE_CAP_BYTES = 5 * 1024**3        # 5 GB of the 10 GB free
 LEDGER_KEY = "_meta/ledger.json"
 

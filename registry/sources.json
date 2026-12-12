@@ -315,25 +315,73 @@
       "homepage": "https://ecmc.colorado.gov/",
       "status": "planned",
       "verification": "verified",
-      "last_verified": "2026-12-11",
+      "last_verified": "2026-12-12",
       "verified_from": [
         "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
-        "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0"
+        "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0",
+        "https://ecmc.state.co.us/documents/data/downloads/gis/WELLS_SHP.ZIP"
       ],
       "datasets": [
         {
           "kind": "locations",
           "access": "free",
-          "description": "Well Spots: over 100,000 well surface locations with API number, operator and status",
-          "format": "Shapefile download (ArcGIS service now requires a login)",
+          "description": "Every well in Colorado (about 124,000) with API, operator, status, class, spud and status dates, measured and true vertical depth, field, and legal location",
+          "format": "Zipped shapefile, rebuilt daily",
           "update_frequency": "daily",
           "url": "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
           "adapter": {
-            "type": "arcgis",
-            "url": "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0",
+            "type": "shapefile",
+            "url": "https://ecmc.state.co.us/documents/data/downloads/gis/WELLS_SHP.ZIP",
+            "page_url": "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
             "layer": "wells",
-            "fields": "auto",
-            "todo": "The ECMC ArcGIS service now requires a login (checked 2026-12-11). Switch to ECMC's downloadable well shapefile."
+            "member": "Wells",
+            "fields": {
+              "native_id": "API_Label",
+              "name": "Well_Title",
+              "operator": "Operator",
+              "status": "Facil_Stat",
+              "well_type": "Well_Class",
+              "spud_date": "Spud_Date",
+              "total_depth": "Max_MD",
+              "field_name": "Field_Name",
+              "lat": "Latitude",
+              "lon": "Longitude"
+            },
+            "status_labels": {
+              "PA": "Plugged and abandoned",
+              "PR": "Producing",
+              "AL": "Abandoned location (never drilled)",
+              "SI": "Shut in",
+              "TA": "Temporarily abandoned",
+              "IJ": "Injecting",
+              "AP": "Active permit",
+              "EP": "Expired permit",
+              "AC": "Active",
+              "WO": "Waiting on completion",
+              "DG": "Drilling",
+              "SO": "Suspended operations",
+              "DM": "Domestic well",
+              "XX": "Unknown",
+              "CL": "Closed",
+              "DA": "Dry and abandoned",
+              "UN": "Unknown"
+            },
+            "status_categories": {
+              "PA": "plugged",
+              "DA": "plugged",
+              "PR": "producing",
+              "AC": "producing",
+              "AL": "other",
+              "SI": "shut_in",
+              "TA": "shut_in",
+              "SO": "shut_in",
+              "CL": "shut_in",
+              "IJ": "injection",
+              "AP": "permitted",
+              "EP": "permitted",
+              "WO": "drilling",
+              "DG": "drilling"
+            }
           }
         },
         {
@@ -790,27 +838,92 @@
       "homepage": "https://nstauthority.co.uk/data-and-insights/",
       "status": "planned",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-12",
       "verified_from": [
         "https://nstauthority.co.uk/data-and-insights/about-nsta-data/faqs",
         "https://www.bgs.ac.uk/news/a-new-open-dataset-to-benefit-onshore-geoscience-research",
-        "https://www.data.gov.uk/dataset/oga-wells-etrs89"
+        "https://www.data.gov.uk/dataset/oga-wells-etrs89",
+        "https://open-data-ukcs-transition.hub.arcgis.com/",
+        "https://services-eu1.arcgis.com/OZMfUznmLTnWccBc/arcgis/rest/services/UKCS_offshore_wellbore_top_holes_(WGS84)/FeatureServer/0"
       ],
       "datasets": [
         {
           "kind": "locations",
           "access": "free",
-          "description": "Offshore UKCS wells and wellbores, plus onshore wells for England",
-          "format": "CSV, KML, shapefile, GeoJSON, ArcGIS REST, WFS",
-          "update_frequency": "many datasets daily",
-          "url": "https://data.nstauthority.co.uk/arcgis/rest/services",
+          "description": "Every UK offshore (UKCS) wellbore, about 13,400, with about 100 attributes: operator, intent, status, dates, depths (MD and TVDSS), water depth, temperature and pressure class, facility",
+          "format": "ArcGIS FeatureServer (NSTA, hosted on ArcGIS Online)",
+          "update_frequency": "daily",
+          "url": "https://services-eu1.arcgis.com/OZMfUznmLTnWccBc/arcgis/rest/services/UKCS_offshore_wellbore_top_holes_(WGS84)/FeatureServer/0",
           "adapter": {
             "type": "arcgis",
-            "url": "https://data.nstauthority.co.uk/arcgis/rest/services",
-            "layer": "wells",
-            "fields": "auto",
-            "todo": "Pick the WGS84 wells layer from the services list"
+            "url": "https://services-eu1.arcgis.com/OZMfUznmLTnWccBc/arcgis/rest/services/UKCS_offshore_wellbore_top_holes_(WGS84)/FeatureServer/0",
+            "layer": "offshore",
+            "fields": {
+              "native_id": "WELLREGNO",
+              "name": "WELLREGNO",
+              "operator": "RESWOP",
+              "status": "WELLOPSTAT",
+              "well_type": "CURRWELLIN",
+              "spud_date": "SPUDDATE",
+              "total_depth": "TDMDDEPM",
+              "field_name": "TARGETFLD"
+            },
+            "status_categories": {
+              "Constructed": "producing",
+              "Constructing": "drilling",
+              "Suspended": "shut_in",
+              "Decomissioned": "plugged"
+            },
+            "status_labels": {
+              "Constructed": "Constructed (in place)",
+              "Constructing": "Being drilled",
+              "Suspended": "Suspended",
+              "Decomissioned": "Decommissioned"
+            }
           }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every onshore petroleum wellbore in England, about 2,100, same attributes plus county",
+          "format": "ArcGIS FeatureServer",
+          "update_frequency": "daily",
+          "url": "https://services-eu1.arcgis.com/OZMfUznmLTnWccBc/arcgis/rest/services/UKCS%20onshore%20petroleum%20wells%20top%20holes%20WGS84/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://services-eu1.arcgis.com/OZMfUznmLTnWccBc/arcgis/rest/services/UKCS%20onshore%20petroleum%20wells%20top%20holes%20WGS84/FeatureServer/0",
+            "layer": "onshore",
+            "fields": {
+              "native_id": "WELLREGNO",
+              "name": "WELLREGNO",
+              "operator": "RESWOP",
+              "status": "WELLOPSTAT",
+              "well_type": "CURRWELLIN",
+              "spud_date": "SPUDDATE",
+              "total_depth": "TDMDDEPM",
+              "field_name": "TARGETFLD",
+              "county": "ONS_COUNTY"
+            },
+            "status_categories": {
+              "Constructed": "producing",
+              "Constructing": "drilling",
+              "Suspended": "shut_in",
+              "Decomissioned": "plugged"
+            },
+            "status_labels": {
+              "Constructed": "Constructed (in place)",
+              "Constructing": "Being drilled",
+              "Suspended": "Suspended",
+              "Decomissioned": "Decommissioned"
+            }
+          }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Wellbore attributes in the same services",
+          "format": "Same services",
+          "url": "https://services-eu1.arcgis.com/OZMfUznmLTnWccBc/arcgis/rest/services/UKCS_offshore_wellbore_top_holes_(WGS84)/FeatureServer/0"
         },
         {
           "kind": "documents",
@@ -834,6 +947,13 @@
           "how_to_get": "Contact the devolved governments. BGS holds onshore hydrocarbon well data for the whole UK.",
           "price": "Free through BGS GeoIndex",
           "where": "https://nstauthority.co.uk/data-and-insights/about-nsta-data/faqs"
+        },
+        {
+          "kind": "production",
+          "reason": "The NSTA publishes production by field (PPRS), not in these wellbore services.",
+          "how_to_get": "Download field production from the NSTA open data portal.",
+          "price": "Free",
+          "where": "https://nstauthority.co.uk/data-and-insights/"
         }
       ]
     },
