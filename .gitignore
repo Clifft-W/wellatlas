@@ -1,0 +1,11 @@
+node_modules/
+dist/
+/data/
+/data_sample/
+web/public/data/
+__pycache__/
+*.egg-info/
+.wrangler/
+.venv/
+.env
+.dev.vars

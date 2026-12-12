@@ -1,0 +1,40 @@
+name: CI
+on: [push, pull_request]
+jobs:
+  etl:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e "./etl[dev]"
+      - run: python -m pytest etl -q
+  web:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --prefix web && npm run build --prefix web
+      - run: npm ci --prefix worker && npm run typecheck --prefix worker
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: [etl, web]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm ci --prefix web && npm run build --prefix web
+      - name: Point config at the D1 database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          ID=$(npx --yes wrangler@4.167.0 d1 list --json | jq -r '.[] | select(.name=="wellatlas") | .uuid')
+          test -n "$ID" || { echo "::error::Run the 'One-time Cloudflare setup' workflow first"; exit 1; }
+          sed -i "s/REPLACE_WITH_ID_FROM_wrangler_d1_create/$ID/" worker/wrangler.toml
+      - run: npm ci --prefix worker && npx --prefix worker wrangler deploy --config worker/wrangler.toml
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}

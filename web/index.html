@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>WellAtlas: every public oil and gas well on one globe</title>
+  <meta name="description" content="An open globe of public oil and gas well data from government regulators worldwide. Click any well for every published field, its documents, an AI assistant, and an honest list of what data is missing and how to get it." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div id="map" aria-label="Globe of oil and gas wells"></div>
+
+  <header class="card brand" id="brand">
+    <div class="brand-row">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="2"/><path d="M16 6v14" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><circle cx="16" cy="23" r="3.2" fill="var(--flare)"/></svg>
+      <div>
+        <h1>WellAtlas</h1>
+        <p class="tag">Public well data, worldwide</p>
+      </div>
+    </div>
+    <label class="search" for="q">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m13 13 4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+      <input id="q" type="search" placeholder="Well name, API / UWI, or operator" autocomplete="off" spellcheck="false" />
+    </label>
+    <ul id="results" class="results" role="listbox" hidden></ul>
+  </header>
+
+  <section class="card layers" id="layers" aria-label="Map layers">
+    <div class="seg" role="radiogroup" aria-label="Basemap">
+      <button role="radio" aria-checked="true" data-base="satellite">Satellite</button>
+      <button role="radio" aria-checked="false" data-base="map">Map</button>
+    </div>
+    <label class="toggle"><input type="checkbox" id="t-wells" checked /> <span>Wells</span></label>
+    <label class="toggle"><input type="checkbox" id="t-rigs" checked /> <span>Active rigs</span></label>
+    <label class="toggle"><input type="checkbox" id="t-coverage" /> <span>Data coverage</span></label>
+    <div id="legend" class="legend"></div>
+  </section>
+
+  <aside id="panel" class="panel" aria-live="polite" hidden></aside>
+
+  <footer class="statusbar" id="status">
+    <span class="dot"></span><span id="status-text">Loading data…</span>
+    <button id="sources-btn" class="linkish">Sources</button>
+  </footer>
+
+  <div id="sample-banner" class="sample-banner" hidden>Preview: these are synthetic sample points, not real wells. Live government data appears after the first sync.</div>
+
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>

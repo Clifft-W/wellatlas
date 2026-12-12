@@ -1,0 +1,804 @@
+{
+  "$comment": "WellAtlas coverage registry. One entry per region (country, state/province, or offshore area). Every fact here was checked against the source URLs listed in `verified_from` on `last_verified`. Entries marked verification: 'unverified' are placeholders that still need research. The app shows this data to users when well data is missing.",
+  "schema_version": 1,
+  "kinds": {
+    "locations": "Well surface (and bottom-hole) coordinates",
+    "headers": "Well name, IDs, operator, status, dates, depths",
+    "production": "Oil/gas/water volumes over time",
+    "completions": "Casing, perforations, frac stages, completion reports",
+    "documents": "Scanned or digital filings: permits, completion reports, well files",
+    "logs": "Wireline/LAS well logs",
+    "chemicals": "Hydraulic fracturing fluid disclosures",
+    "rigs": "Active drilling rigs"
+  },
+  "access_levels": {
+    "free": "Free, no account",
+    "free_registration": "Free, but you must register an account",
+    "paid": "Costs money",
+    "view_only": "Free to view online but no bulk download",
+    "not_public": "Not released to the public",
+    "unknown": "Not yet researched"
+  },
+  "regions": [
+    {
+      "id": "US-ND",
+      "name": "North Dakota, USA",
+      "level": "subdivision",
+      "iso": "US-ND",
+      "agency": "North Dakota Industrial Commission (NDIC), Oil and Gas Division",
+      "homepage": "https://www.dmr.nd.gov/oilgas/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://www.dmr.nd.gov/oilgas/publications.pdf",
+        "https://www.dmr.nd.gov/oilgas/feeservices/flatfiles/flatfiles.asp",
+        "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "GIS Map Server with basic well data, including lateral and directional paths",
+          "format": "ArcGIS REST (JSON/GeoJSON)",
+          "update_frequency": "hourly",
+          "url": "https://www.dmr.nd.gov/oilgas/",
+          "adapter": { "type": "arcgis", "url": null, "todo": "Discover the wells layer under gis.dmr.nd.gov/dmrpublicservices/rest/services once network access is allowed" }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Searchable basic well data",
+          "format": "Web search",
+          "update_frequency": "hourly",
+          "url": "https://www.dmr.nd.gov/oilgas/"
+        },
+        {
+          "kind": "rigs",
+          "access": "free",
+          "description": "Current drilling rig locations, operators, and target wells",
+          "format": "ArcGIS FeatureServer (JSON, GeoJSON, PBF)",
+          "update_frequency": "as reported by operators",
+          "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0",
+            "layer": "rigs",
+            "fields": { "id": "api", "name": "well_name", "operator": "welloperator", "lat": "lat", "lon": "long", "rig": "rig", "rig_operator": "rigoperator", "status": "rigstatus", "county": "county", "start_date": "startdate", "end_date": "enddate", "file_no": "fileno" }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Well-level production, scout tickets, decline curves and statewide production files are part of NDIC's paid Basic Subscription.",
+          "how_to_get": "Buy the NDIC Basic Subscription from the Oil and Gas Division website.",
+          "price": "$175.00 per year",
+          "where": "https://www.dmr.nd.gov/oilgas/"
+        },
+        {
+          "kind": "documents",
+          "reason": "Scanned well files, case files and hearing audio are in the paid subscription tiers.",
+          "how_to_get": "NDIC Basic Subscription. Check its terms before republishing anything in a public app.",
+          "price": "$175.00 per year (Basic)",
+          "where": "https://www.dmr.nd.gov/oilgas/"
+        },
+        {
+          "kind": "logs",
+          "reason": "Digital and image well logs, log tops, core photos and thin sections are subscription-only.",
+          "how_to_get": "NDIC Basic Subscription.",
+          "price": "$175.00 per year (Basic)",
+          "where": "https://www.dmr.nd.gov/oilgas/"
+        }
+      ]
+    },
+    {
+      "id": "US-TX",
+      "name": "Texas, USA",
+      "level": "subdivision",
+      "iso": "US-TX",
+      "agency": "Railroad Commission of Texas (RRC)",
+      "homepage": "https://www.rrc.texas.gov/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
+        "https://rrc.texas.gov/about-us/faqs/oil-gas-faq/production-data-query-system-faqs",
+        "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/obtaining-commission-records/oil-and-gas-well-records/",
+        "https://rrc.texas.gov/about-us/faqs/general-faq/digital-map-information-gis-data"
+      ],
+      "datasets": [
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Full Wellbore data set",
+          "format": "ASCII or EBCDIC fixed-width",
+          "update_frequency": "weekly",
+          "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
+          "adapter": { "type": "rrc_wellbore", "todo": "Parse the ASCII Full Wellbore layout from the RRC manual" }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Well location shapefiles by county. Coordinates are NAD27 lat/long and must be converted to WGS84.",
+          "format": "Shapefile (zipped, per county)",
+          "update_frequency": "nightly",
+          "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
+          "adapter": { "type": "shapefile", "crs": "EPSG:4267", "todo": "Loop over the county zips" }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Statewide oil and gas production. Reported by LEASE, not by individual well.",
+          "format": "EBCDIC",
+          "update_frequency": "monthly",
+          "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/"
+        },
+        {
+          "kind": "documents",
+          "access": "view_only",
+          "description": "Imaged well records from 1964 to the present, and imaged well logs from July 2004, through the Imaged Records Query and Public GIS Viewer",
+          "format": "Scanned images",
+          "url": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/obtaining-commission-records/oil-and-gas-well-records/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Texas reports production per lease, not per well. A lease can hold many wells, so a single well's volumes are not published.",
+          "how_to_get": "Use lease totals, or estimate per-well volumes by allocating with well tests. Commercial vendors (S&P Global, Enverus) sell allocated per-well estimates.",
+          "price": "Free for lease totals. Vendor allocation is quote-only.",
+          "where": "https://rrc.texas.gov/about-us/faqs/oil-gas-faq/production-data-query-system-faqs"
+        },
+        {
+          "kind": "documents",
+          "reason": "Records before 1964 are not in the online imaged records system. RRC also warns that automated bulk retrieval can degrade its systems, so this app links to records rather than mirroring them.",
+          "how_to_get": "Request older records directly from the RRC.",
+          "price": "Varies by request",
+          "where": "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/obtaining-commission-records/oil-and-gas-well-records/"
+        }
+      ]
+    },
+    {
+      "id": "US-OK",
+      "name": "Oklahoma, USA",
+      "level": "subdivision",
+      "iso": "US-OK",
+      "agency": "Oklahoma Corporation Commission (OCC), Oil and Gas Conservation Division",
+      "homepage": "https://oklahoma.gov/occ/divisions/oil-gas.html",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data",
+        "https://www.oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html"
+      ],
+      "datasets": [
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "RBDMS well data",
+          "format": "CSV",
+          "update_frequency": "nightly",
+          "url": "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data",
+          "adapter": { "type": "csv", "todo": "Map the RBDMS data dictionary" }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "RBDMS wells shapefile",
+          "format": "Shapefile (zipped)",
+          "update_frequency": "nightly",
+          "url": "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data"
+        },
+        {
+          "kind": "documents",
+          "access": "view_only",
+          "description": "Imaged well documents through the OCC Well Data Finder",
+          "format": "Web app",
+          "url": "https://oklahoma.gov/occ/divisions/oil-gas/database-search-imaged-documents/occ-well-data-finder.html"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "The OCC is not the official keeper of production data. The Oklahoma Tax Commission is.",
+          "how_to_get": "Get production files (for example, the Gas Production Master Files) from the Oklahoma Tax Commission.",
+          "price": "Not yet researched",
+          "where": "https://www.oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html"
+        }
+      ]
+    },
+    {
+      "id": "US-CO",
+      "name": "Colorado, USA",
+      "level": "subdivision",
+      "iso": "US-CO",
+      "agency": "Colorado Energy & Carbon Management Commission (ECMC)",
+      "homepage": "https://ecmc.colorado.gov/",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
+        "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Well Spots: over 100,000 well surface locations with API number, operator and status",
+          "format": "ArcGIS FeatureServer, shapefile, KML",
+          "update_frequency": "daily",
+          "url": "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0",
+          "adapter": { "type": "arcgis", "url": "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0", "layer": "wells", "fields": "auto" }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Yearly production summary files",
+          "format": "Zipped files",
+          "update_frequency": "monthly",
+          "url": "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents"
+        },
+        {
+          "kind": "documents",
+          "access": "view_only",
+          "description": "Imaged documents through COGIS",
+          "format": "Web app",
+          "url": "https://ecmc.colorado.gov/"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "US-NM",
+      "name": "New Mexico, USA",
+      "level": "subdivision",
+      "iso": "US-NM",
+      "agency": "New Mexico Oil Conservation Division (OCD)",
+      "homepage": "https://www.emnrd.nm.gov/ocd/",
+      "status": "planned",
+      "verification": "partial",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://octane.nmt.edu/gotech/Petroleum_Data/allwells.aspx",
+        "https://catalog.newmexicowaterdata.org/dataset/cdaedd4e-07ca-459b-9836-358505cd86c3/resource/85bc3680-fc0a-4561-9d13-fc3f741dc0d0"
+      ],
+      "datasets": [
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "OCD well search, plus a full ONGARD well table mirrored by GO-TECH (New Mexico Tech)",
+          "format": "Web search; zipped Access database",
+          "url": "https://wwwapps.emnrd.nm.gov/OCD/OCDPermitting/Data/Wells.aspx"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production, from OCD data, through GO-TECH and the state FTP",
+          "format": "Web / database",
+          "update_frequency": "monthly",
+          "url": "https://octane.nmt.edu/"
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "US-MT",
+      "name": "Montana, USA",
+      "level": "subdivision",
+      "iso": "US-MT",
+      "agency": "Montana Board of Oil and Gas Conservation",
+      "homepage": null,
+      "status": "planned",
+      "verification": "partial",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer/11"],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "BOG DataMiner FeatureServer (several well-type layers)",
+          "format": "ArcGIS FeatureServer",
+          "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer",
+          "adapter": { "type": "arcgis", "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer", "layer": "all", "fields": "auto", "todo": "Enumerate the well layers in this service and add one adapter per layer" }
+        }
+      ],
+      "missing": []
+    },
+    {
+      "id": "US-FRACFOCUS",
+      "name": "United States: frac chemical disclosures (overlay)",
+      "level": "overlay",
+      "iso": "US",
+      "agency": "FracFocus (Ground Water Protection Council / IOGCC)",
+      "homepage": "https://fracfocus.org",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://fracfocus.org/data-download"],
+      "datasets": [
+        {
+          "kind": "chemicals",
+          "access": "free",
+          "description": "Hydraulic fracturing chemical disclosures, joined to wells by API number",
+          "format": "CSV or MS SQL Server backup",
+          "update_frequency": "5 days a week",
+          "url": "https://fracfocus.org/data-download",
+          "adapter": { "type": "fracfocus_csv" }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "chemicals",
+          "reason": "The bulk download leaves out the early (2011 to mid-2013) disclosures, which exist only as individual PDFs.",
+          "how_to_get": "SkyTruth's archive covers the early period, free for non-profit, educational or research use with attribution.",
+          "price": "Free (non-commercial)",
+          "where": "https://frack.skytruth.org/fracking-chemical-database"
+        }
+      ]
+    },
+    {
+      "id": "CA-AB",
+      "name": "Alberta, Canada",
+      "level": "subdivision",
+      "iso": "CA-AB",
+      "agency": "Alberta Energy Regulator (AER)",
+      "homepage": "https://www.aer.ca/",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://www1.aer.ca/productcatalogue/10.html",
+        "https://www1.aer.ca/ProductCatalogue/19.html",
+        "https://www1.aer.ca/ProductCatalogue/219.html",
+        "https://www1.aer.ca/productcatalogue/395.html"
+      ],
+      "datasets": [
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "ST37 List of Wells in Alberta (current file)",
+          "format": "Excel, shapefile, geodatabase",
+          "update_frequency": "monthly",
+          "url": "https://www1.aer.ca/productcatalogue/10.html",
+          "adapter": { "type": "shapefile", "todo": "Download the current ST37 shapefile package" }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Horizontal Well List: location, licence, spud and final drill dates, total and true vertical depth",
+          "format": "CSV/PDF export",
+          "update_frequency": "daily",
+          "url": "https://www1.aer.ca/productcatalogue/395.html"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Well lists and production information published through Petrinex",
+          "format": "Petrinex public reports",
+          "url": "https://www1.aer.ca/productcatalogue/395.html"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "Only the current ST37 file is free. Historical monthly snapshots are sold individually.",
+          "how_to_get": "Order from the AER Products and Services Catalogue.",
+          "price": "$10.00 per monthly file",
+          "where": "https://www1.aer.ca/productcatalogue/10.html"
+        },
+        {
+          "kind": "completions",
+          "reason": "Core analysis data has been temporarily unavailable since December 2024.",
+          "how_to_get": "Check the AER General Well Data product page for when it returns.",
+          "price": "n/a",
+          "where": "https://www1.aer.ca/ProductCatalogue/219.html"
+        }
+      ]
+    },
+    {
+      "id": "CA-BC",
+      "name": "British Columbia, Canada",
+      "level": "subdivision",
+      "iso": "CA-BC",
+      "agency": "BC Energy Regulator (BCER)",
+      "homepage": "https://www.bc-er.ca/",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://www.bc-er.ca/data-reports/data-centre/", "https://www.bcogc.ca/data-reports/data-centre"],
+      "datasets": [
+        { "kind": "headers", "access": "free", "description": "Complete Well Index", "format": "Download (several formats)", "url": "https://www.bc-er.ca/data-reports/data-centre/" },
+        { "kind": "production", "access": "free", "description": "Production data for all wells in B.C.", "format": "Download", "url": "https://www.bc-er.ca/data-reports/data-centre/" },
+        { "kind": "completions", "access": "free", "description": "Drilling data for all wells: casing, cementing, completions and workovers, pressure tests, fluid analysis", "format": "Download", "url": "https://www.bc-er.ca/data-reports/data-centre/" },
+        { "kind": "locations", "access": "free", "description": "Directional survey data and well surface-hole locations", "format": "Download", "url": "https://www.bc-er.ca/data-reports/data-centre/" }
+      ],
+      "missing": [
+        {
+          "kind": "documents",
+          "reason": "Data not in the bulk downloads is requested case by case.",
+          "how_to_get": "Submit the BCER Well Data Request Form.",
+          "price": "Not yet researched",
+          "where": "https://www.bc-er.ca/contact/well-data-request-form"
+        }
+      ]
+    },
+    {
+      "id": "CA-SK",
+      "name": "Saskatchewan, Canada",
+      "level": "subdivision",
+      "iso": "CA-SK",
+      "agency": "Government of Saskatchewan, Ministry of Energy and Resources",
+      "homepage": "https://www.saskatchewan.ca/",
+      "status": "planned",
+      "verification": "partial",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"],
+      "datasets": [
+        { "kind": "rigs", "access": "free", "description": "Daily Drilling Activity Report: all rig activity on licensed wells", "format": "Report", "update_frequency": "daily", "url": "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report" },
+        { "kind": "headers", "access": "unknown", "description": "Well Bulletin and well data files. Some products carry fees.", "format": "Data files", "url": "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report" }
+      ],
+      "missing": []
+    },
+    {
+      "id": "NO",
+      "name": "Norway (Norwegian Continental Shelf)",
+      "level": "country",
+      "iso": "NO",
+      "agency": "Norwegian Offshore Directorate (Sodir, formerly NPD)",
+      "homepage": "https://www.sodir.no/en/about-us/open-data",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "license": "Norwegian Licence for Open Government Data (NLOD)",
+      "verified_from": [
+        "https://www.sodir.no/en/about-us/open-data",
+        "https://www.sodir.no/en/facts/about-us/open-data/",
+        "https://sodir.no/en/facts/wells"
+      ],
+      "datasets": [
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Every wellbore (exploration, development, other) with its attributes, through FactPages and the FactMaps DataService REST API",
+          "format": "Esri REST JSON, WFS, CSV, XLS, XML, shapefile",
+          "url": "https://factmaps.sodir.no/api/rest/services/DataService/data",
+          "adapter": { "type": "arcgis", "url": "https://factmaps.sodir.no/api/rest/services/DataService/data", "layer": "wellbore", "fields": "auto", "todo": "Look up the wellbore table id from the DataService metadata endpoint" }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Field-level production",
+          "format": "FactPages tables",
+          "url": "https://factpages.sodir.no/"
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Well Data Summary Sheets (WDSS) for exploration wellbores more than two years old",
+          "format": "PDF",
+          "url": "https://sodir.no/en/facts/wells"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Norway publishes production by field, not by individual wellbore.",
+          "how_to_get": "Use field totals. Well-level volumes belong to the operators and licence partners.",
+          "price": "n/a",
+          "where": "https://factpages.sodir.no/"
+        },
+        {
+          "kind": "logs",
+          "reason": "Log curves and raw well data are released through the DISKOS national data repository, not FactPages.",
+          "how_to_get": "Apply for DISKOS access. Terms differ for companies and for academic users.",
+          "price": "Not yet researched",
+          "where": "https://www.sodir.no/en/about-us/open-data"
+        }
+      ]
+    },
+    {
+      "id": "GB",
+      "name": "United Kingdom",
+      "level": "country",
+      "iso": "GB",
+      "agency": "North Sea Transition Authority (NSTA); British Geological Survey (BGS)",
+      "homepage": "https://nstauthority.co.uk/data-and-insights/",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://nstauthority.co.uk/data-and-insights/about-nsta-data/faqs",
+        "https://www.bgs.ac.uk/news/a-new-open-dataset-to-benefit-onshore-geoscience-research",
+        "https://www.data.gov.uk/dataset/oga-wells-etrs89"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Offshore UKCS wells and wellbores, plus onshore wells for England",
+          "format": "CSV, KML, shapefile, GeoJSON, ArcGIS REST, WFS",
+          "update_frequency": "many datasets daily",
+          "url": "https://data.nstauthority.co.uk/arcgis/rest/services",
+          "adapter": { "type": "arcgis", "url": "https://data.nstauthority.co.uk/arcgis/rest/services", "layer": "wells", "fields": "auto", "todo": "Pick the WGS84 wells layer from the services list" }
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Offshore well reports and logs through the UK National Data Repository (NDR)",
+          "format": "Downloads",
+          "url": "https://nstauthority.co.uk/data-and-insights/"
+        },
+        {
+          "kind": "logs",
+          "access": "free",
+          "description": "All onshore hydrocarbon well data held by BGS, free through BGS GeoIndex since June 2023",
+          "format": "Downloads through GeoIndex",
+          "url": "https://www.bgs.ac.uk/news/a-new-open-dataset-to-benefit-onshore-geoscience-research"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The NSTA does not publish onshore data for Scotland, Wales or Northern Ireland.",
+          "how_to_get": "Contact the devolved governments. BGS holds onshore hydrocarbon well data for the whole UK.",
+          "price": "Free through BGS GeoIndex",
+          "where": "https://nstauthority.co.uk/data-and-insights/about-nsta-data/faqs"
+        }
+      ]
+    },
+    {
+      "id": "NL",
+      "name": "Netherlands (onshore and Dutch continental shelf)",
+      "level": "country",
+      "iso": "NL",
+      "agency": "TNO Geological Survey of the Netherlands, through NLOG",
+      "homepage": "https://www.nlog.nl/en",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://nlog.nl/en/data", "https://www.nlog.nl/en/boreholes", "https://www.nlog.nl/en/node/567"],
+      "datasets": [
+        { "kind": "headers", "access": "free", "description": "Administrative borehole data, public immediately", "format": "Datacenter, WFS/WMS", "url": "https://nlog.nl/en/data", "adapter": { "type": "wfs", "todo": "Find the wells WFS layer on the 'Files interactive map' page" } },
+        { "kind": "logs", "access": "free", "description": "Digital logs (LIS/LAS), core measurements, lithostratigraphy and deviation data, once the confidentiality period has passed", "format": "LAS/LIS and spreadsheets", "url": "https://www.nlog.nl/en/boreholes" },
+        { "kind": "production", "access": "free", "description": "Production and injection data", "format": "Datacenter", "url": "https://nlog.nl/en/data" }
+      ],
+      "missing": [
+        {
+          "kind": "logs",
+          "reason": "Logs, cuttings, cores and reports stay confidential for five years by law.",
+          "how_to_get": "Wait for the release date. NLOG lists everything released in the last six months.",
+          "price": "Free once released",
+          "where": "https://nlog.nl/en/data"
+        },
+        {
+          "kind": "documents",
+          "reason": "Some datasets are not downloadable and have to be ordered.",
+          "how_to_get": "Order through the NLOG interactive map with your contact details. The data is sent by email.",
+          "price": "Not stated",
+          "where": "https://www.nlog.nl/en/node/915"
+        }
+      ]
+    },
+    {
+      "id": "AU-OFFSHORE",
+      "name": "Australia: offshore (Commonwealth waters)",
+      "level": "offshore",
+      "iso": "AU",
+      "agency": "NOPTA, Geoscience Australia and WA DEMIRS, through NOPIMS",
+      "homepage": "https://www.ga.gov.au/nopims",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://nopta.gov.au/maps-and-public-data/nopims-info.html", "https://ga.gov.au/about/projects/resources/the-repository"],
+      "datasets": [
+        { "kind": "locations", "access": "free", "description": "Offshore well locations and spatial feature services (NOPIMS Direct Access)", "format": "Feature services, shapefile", "url": "https://nopta.gov.au/maps-and-public-data/nopims-info.html" },
+        { "kind": "documents", "access": "free", "description": "Well completion reports, logs, vertical seismic profiles and core photography", "format": "Downloads", "url": "https://www.ga.gov.au/nopims" }
+      ],
+      "missing": [
+        {
+          "kind": "documents",
+          "reason": "Not every well's data is digitized in NOPIMS yet, and data is released on dates set by regulation.",
+          "how_to_get": "Request missing items from Geoscience Australia.",
+          "price": "Not stated",
+          "where": "https://ga.gov.au/nopims/releases/update-latest-releases"
+        }
+      ]
+    },
+    {
+      "id": "AU-ONSHORE",
+      "name": "Australia: onshore states",
+      "level": "country",
+      "iso": "AU",
+      "agency": "State geological surveys (WA, SA, QLD, NSW, VIC, NT)",
+      "homepage": null,
+      "status": "unknown",
+      "verification": "unverified",
+      "last_verified": null,
+      "verified_from": [],
+      "datasets": [],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore petroleum data is held by each state, and these sources have not been researched yet.",
+          "how_to_get": "Check each state's geological survey portal.",
+          "price": "Not yet researched",
+          "where": null
+        }
+      ]
+    },
+    {
+      "id": "NZ",
+      "name": "New Zealand",
+      "level": "country",
+      "iso": "NZ",
+      "agency": "New Zealand Petroleum & Minerals (NZP&M)",
+      "homepage": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue", "https://nzpam.govt.nz/our-industry/nz-petroleum/petroleum-data/"],
+      "datasets": [
+        { "kind": "headers", "access": "free", "description": "Petroleum well list, including recently drilled wells, in the Geodata Catalogue Map", "format": "Web map", "url": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue" },
+        { "kind": "documents", "access": "free_registration", "description": "Well reports and data. Browsing is open; downloading needs a free RealMe account, which non-citizens can also create.", "format": "Downloads", "url": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue" }
+      ],
+      "missing": [
+        {
+          "kind": "documents",
+          "reason": "Technical data becomes public five years after it was acquired, or when the permit ends, whichever comes first.",
+          "how_to_get": "Wait for release. Some items are offline only and must be requested by email.",
+          "price": "Free",
+          "where": "https://nzpam.govt.nz/our-industry/nz-petroleum/petroleum-data/"
+        }
+      ]
+    },
+    {
+      "id": "AR",
+      "name": "Argentina",
+      "level": "country",
+      "iso": "AR",
+      "agency": "Secretaría de Energía (Ministerio de Economía)",
+      "homepage": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv/archivo/energia_0abd7bf1-c184-4940-b8cf-5f37961a2ba8",
+        "https://datos.gob.ar/ar/dataset?tags=Pozos",
+        "https://www.datos.gob.ar/th/dataset?tags=Pozos"
+      ],
+      "datasets": [
+        { "kind": "production", "access": "free", "description": "Monthly production per well (Capítulo IV): oil and water in m³, gas in thousand m³", "format": "CSV, shapefile", "update_frequency": "monthly", "url": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv", "adapter": { "type": "csv", "todo": "One CSV per year, plus the wells shapefile" } },
+        { "kind": "locations", "access": "free", "description": "Wells shapefile", "format": "Shapefile", "url": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv" },
+        { "kind": "completions", "access": "free", "description": "Drilling detail per well (horizontal length, number of frac stages, completion type, tonnes of sand) and frac data (Adjunto IV)", "format": "CSV", "url": "https://datos.gob.ar/ar/dataset?tags=Pozos" }
+      ],
+      "missing": []
+    },
+    {
+      "id": "BR",
+      "name": "Brazil",
+      "level": "country",
+      "iso": "BR",
+      "agency": "Agência Nacional do Petróleo (ANP)",
+      "homepage": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos",
+      "status": "planned",
+      "verification": "partial",
+      "last_verified": "2026-12-10",
+      "verified_from": [
+        "https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/boletins-anp/boletins/bdt/2023/boletimdadostecnicos36setout2023.pdf",
+        "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/gcep/metadados-indicios-hidrocarbonetos-constatados.pdf/@@download/file"
+      ],
+      "datasets": [
+        { "kind": "headers", "access": "free", "description": "Well table for every E&P well in ANP's collection: location, status and which digital data exists (logs, tests and so on)", "format": "CDP (Consulta de Dados Públicos)", "url": "https://cdp.anp.gov.br/ords/r/cdp_apex/consulta-dados-publicos-cdp/consulta-de-poços" },
+        { "kind": "production", "access": "free", "description": "Monthly production per well", "format": "CDP", "update_frequency": "monthly", "url": "https://cdp.anp.gov.br/ords/r/cdp_apex/consulta-dados-publicos-cdp/consulta-produção-por-poço" },
+        { "kind": "headers", "access": "free", "description": "Wells with confirmed hydrocarbon shows", "format": "CSV", "update_frequency": "real time", "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/gestao-contratos-exploracao-producao-dados-e-p" }
+      ],
+      "missing": [
+        {
+          "kind": "logs",
+          "reason": "The well table shows which logs exist, but the files themselves come through ANP's technical data services. Access terms have not been researched yet.",
+          "how_to_get": "See ANP's 'Acesso aos dados técnicos' page.",
+          "price": "Not yet researched",
+          "where": "https://www.gov.br/anp/pt-br/assuntos/exploracao-e-producao-de-oleo-e-gas/dados-tecnicos/acesso-aos-dados-tecnicos"
+        }
+      ]
+    },
+    {
+      "id": "MX",
+      "name": "Mexico",
+      "level": "country",
+      "iso": "MX",
+      "agency": "Secretaría de Energía (SENER) / Comisión Nacional de Energía (CNE). Took over from CNH in 2025.",
+      "homepage": null,
+      "status": "unknown",
+      "verification": "partial",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://whitecase.com/insight-alert/new-energy-laws", "https://cms.law/en/mex/publication/realignment-of-responsibilities-between-sener-and-the-cne-publication-of-internal-regulations"],
+      "datasets": [],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "The former hydrocarbons regulator (CNH) was dissolved in March 2025 and its duties moved to SENER and the new CNE. Where CNH's public well registries now live has not been confirmed.",
+          "how_to_get": "Check SENER and CNE transparency portals. Their public registries are said to remain accessible.",
+          "price": "Not yet researched",
+          "where": null
+        }
+      ]
+    },
+    {
+      "id": "GLOBAL-GOGET",
+      "name": "Worldwide: oil and gas fields (fallback layer)",
+      "level": "overlay",
+      "iso": null,
+      "agency": "Global Energy Monitor: Global Oil and Gas Extraction Tracker (GOGET)",
+      "homepage": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "license": "CC BY 4.0, unless noted otherwise",
+      "verified_from": ["https://globalenergymonitor.org/explore-global-oil-and-gas-extraction-tracker", "https://globalenergymonitor.org/projects/asia-gas-tracker/download-data/"],
+      "datasets": [
+        { "kind": "locations", "access": "free_registration", "description": "Field-level (not well-level) extraction areas worldwide, with status. Download through a short form.", "format": "Spreadsheet", "url": "https://globalenergymonitor.org/explore-global-oil-and-gas-extraction-tracker", "adapter": { "type": "manual_upload", "todo": "Download the file through the form, then commit it to data/manual/" } }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "GOGET maps fields, not individual wells. Where a location is unknown, the field is placed at the country's center.",
+          "how_to_get": "Use this only as context where no well-level source exists.",
+          "price": "Free (CC BY 4.0)",
+          "where": "https://globalenergymonitor.org/?p=2888"
+        }
+      ]
+    },
+    {
+      "id": "GLOBAL-OSM",
+      "name": "Worldwide: community-mapped wells (fallback layer)",
+      "level": "overlay",
+      "iso": null,
+      "agency": "OpenStreetMap contributors",
+      "homepage": "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "license": "ODbL",
+      "verified_from": ["https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well"],
+      "datasets": [
+        { "kind": "locations", "access": "free", "description": "Points tagged man_made=petroleum_well. Coverage is patchy and unofficial.", "format": "Overpass API / planet extracts", "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well", "adapter": { "type": "overpass", "query": "node[\"man_made\"=\"petroleum_well\"]" } }
+      ],
+      "missing": []
+    },
+    {
+      "id": "COMMERCIAL",
+      "name": "Commercial global well databases (reference)",
+      "level": "reference",
+      "iso": null,
+      "agency": "S&P Global, Enverus, Wood Mackenzie, Rystad Energy",
+      "homepage": null,
+      "status": "paid_only",
+      "verification": "verified",
+      "last_verified": "2026-12-10",
+      "verified_from": ["https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html", "https://yespress.io/enverus"],
+      "datasets": [
+        { "kind": "headers", "access": "paid", "description": "S&P Global International E&P Database: more than 850,000 exploration, appraisal and development wells outside North America", "format": "Licensed database / API", "url": "https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html" }
+      ],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "Where governments don't publish well data, commercial vendors are often the only source. Their licences usually forbid redistribution, so this app can't show their data.",
+          "how_to_get": "Contact the vendor for a quote. Universities sometimes have academic access, so check your library.",
+          "price": "Not published (quote only). Enverus publishes no menu price.",
+          "where": "https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html"
+        }
+      ]
+    }
+  ],
+  "default_missing": {
+    "reason": "We haven't found a public, well-level source for this area yet. In many countries well data belongs to a national oil company or is kept confidential by the regulator.",
+    "how_to_get": "Check the national petroleum regulator's website. Commercial databases (S&P Global, Enverus, Wood Mackenzie, Rystad) cover most countries on a paid licence. If you know of a public source, open an issue on the project repository.",
+    "price": "Commercial: quote only",
+    "where": null
+  }
+}

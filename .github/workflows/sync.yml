@@ -1,0 +1,79 @@
+name: Sync public well data
+
+# Hourly: pull every runnable source, rebuild tiles/shards/search, publish to R2 + D1.
+# Free and unlimited on PUBLIC repos. Note: GitHub pauses scheduled workflows in
+# public repos after 60 days without commits, so re-enable from the Actions tab if it stops.
+on:
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+concurrency: { group: sync, cancel-in-progress: false }
+
+jobs:
+  sync:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ./etl
+
+      - name: Restore previous sync status (keeps old data if a source fails)
+        uses: actions/cache@v4
+        with:
+          path: |
+            data/raw
+            data/sync_status.json
+          key: raw-${{ github.run_id }}
+          restore-keys: raw-
+
+      - name: Install tippecanoe (vector tiles)
+        run: |
+          sudo apt-get update && sudo apt-get install -y build-essential libsqlite3-dev zlib1g-dev
+          git clone --depth 1 https://github.com/felt/tippecanoe.git /tmp/tippecanoe
+          make -C /tmp/tippecanoe -j && sudo make -C /tmp/tippecanoe install
+
+      - name: Fetch sources
+        working-directory: etl
+        run: python -m wellatlas_etl sync
+
+      - name: Build tiles, shards, search index
+        working-directory: etl
+        run: python -m wellatlas_etl build
+
+      - name: Upload to Cloudflare R2
+        env:
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          aws s3 sync data/out s3://wellatlas-data --delete \
+            --exclude "search.sql" \
+            --endpoint-url "https://${{ secrets.CF_ACCOUNT_ID }}.r2.cloudflarestorage.com"
+
+      - name: Point config at the D1 database
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        run: |
+          ID=$(npx --yes wrangler@4.167.0 d1 list --json | jq -r '.[] | select(.name=="wellatlas") | .uuid')
+          test -n "$ID" || { echo "::error::Run the 'One-time Cloudflare setup' workflow first"; exit 1; }
+          sed -i "s/REPLACE_WITH_ID_FROM_wrangler_d1_create/$ID/" worker/wrangler.toml
+
+      - name: Refresh D1 search index
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+        working-directory: worker
+        run: npx --yes wrangler@4.167.0 d1 execute wellatlas --remote --file ../data/out/search.sql
+
+      - name: Index new documents for the AI
+        if: hashFiles('data/docs_queue.ndjson') != ''
+        env:
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+        working-directory: etl
+        run: python -m wellatlas_etl.docs ../data/docs_queue.ndjson

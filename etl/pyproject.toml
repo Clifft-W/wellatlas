@@ -1,0 +1,15 @@
+[project]
+name = "wellatlas-etl"
+version = "0.1.0"
+description = "Pulls public well data from government sources into WellAtlas"
+requires-python = ">=3.11"
+dependencies = ["requests>=2.31", "pypdf>=4.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[tool.setuptools.packages.find]
+include = ["wellatlas_etl*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

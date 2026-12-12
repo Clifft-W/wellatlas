@@ -1,0 +1,179 @@
+"""Normalized well record.
+
+Design rule: we NEVER drop source fields. Every well keeps a `raw` dict with
+every attribute the publisher released, plus `labels` (the publisher's own
+human-readable field names). The normalized fields on top are just for
+search, styling, and cross-region comparison.
+"""
+from __future__ import annotations
+
+import hashlib
+import re
+from dataclasses import dataclass, field, asdict
+from datetime import datetime, timezone
+from typing import Any
+
+# Candidate source-field names for each normalized field, checked in order
+# (case-insensitive, against both field names and aliases). Used when a
+# registry adapter says `"fields": "auto"`.
+FIELD_CANDIDATES: dict[str, list[str]] = {
+    "native_id": ["api", "api_no", "api_number", "apino", "api14", "api_14", "uwi", "wellbore_id",
+                  "wlbnpdidwellbore", "npdid", "well_id", "wellid", "fileno", "file_no", "borehole_id", "id"],
+    "name": ["well_name", "wellname", "wlbwellborename", "name", "lease_name", "well_nm", "borehole_name"],
+    "operator": ["operator", "operator_name", "welloperator", "operatorname", "coname", "company",
+                 "wlbdrillingoperator", "licensee"],
+    "status": ["status", "well_status", "wellstatus", "facility_status", "wlbstatus", "stat_code"],
+    "well_type": ["well_type", "welltype", "type", "wlbpurpose", "purpose", "wlbcontent", "substance"],
+    "spud_date": ["spud_date", "spuddate", "spud", "wlbentrydate", "date_spud"],
+    "total_depth": ["td", "total_depth", "totaldepth", "td_ft", "wlbtotaldepth", "final_total_depth"],
+    "county": ["county", "county_name", "cnty"],
+    "field_name": ["field", "field_name", "fieldname", "wlbfield", "yacimiento"],
+    "lat": ["lat", "latitude", "lat83", "surf_lat", "wlbnsdecdeg", "y"],
+    "lon": ["lon", "long", "longitude", "long83", "surf_long", "wlbewdecdeg", "x"],
+}
+
+
+def _norm(s: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", s.lower())
+
+
+def auto_field_map(fields: list[dict[str, Any]]) -> dict[str, str]:
+    """Guess a normalized->source field mapping from ArcGIS-style field metadata."""
+    by_key: dict[str, str] = {}
+    for f in fields:
+        by_key.setdefault(_norm(f["name"]), f["name"])
+        if f.get("alias"):
+            by_key.setdefault(_norm(f["alias"]), f["name"])
+    out: dict[str, str] = {}
+    for target, cands in FIELD_CANDIDATES.items():
+        for c in cands:
+            hit = by_key.get(_norm(c))
+            if hit:
+                out[target] = hit
+                break
+    return out
+
+
+def make_id(region: str, native_id: Any) -> str:
+    """Stable global id: REGION:native, safe for URLs."""
+    nid = re.sub(r"[^A-Za-z0-9._-]", "-", str(native_id)).strip("-") or "unknown"
+    return f"{region}:{nid}"
+
+
+def shard_of(well_id: str, buckets: int) -> int:
+    """Shard index for detail JSON. The web client computes the same SHA-1 bucket."""
+    h = hashlib.sha1(well_id.encode()).hexdigest()
+    return int(h[:8], 16) % max(1, buckets)
+
+
+def to_iso_date(v: Any) -> str | None:
+    """ArcGIS dates are epoch milliseconds; other sources send strings."""
+    if v in (None, "", 0):
+        return None
+    if isinstance(v, (int, float)):
+        try:
+            return datetime.fromtimestamp(v / 1000, tz=timezone.utc).date().isoformat()
+        except (OverflowError, OSError, ValueError):
+            return None
+    s = str(v).strip()
+    for fmt in ("%Y-%m-%d", "%m/%d/%Y", "%Y%m%d", "%d/%m/%Y", "%Y-%m-%dT%H:%M:%S"):
+        try:
+            return datetime.strptime(s[:19], fmt).date().isoformat()
+        except ValueError:
+            continue
+    return s  # keep unparsed text rather than losing it
+
+
+_CATS = [
+    ("plugged", ("plug", "p&a", "pa ", "abandon", "dry", "reclaim")),
+    ("injection", ("inject", "disposal", "swd", "storage")),
+    ("shut_in", ("shut", "inactive", "suspend", "temporarily", "ta ", "idle", "dormant")),
+    ("drilling", ("drill", "spud", "rig", "waiting on completion", "wo")),
+    ("permitted", ("permit", "licen", "location", "proposed", "approved", "expired")),
+    ("producing", ("produc", "active", "pr", "flowing", "pumping", "online")),
+]
+
+
+def status_category(status: str | None, kind: str = "well") -> str:
+    """Bucket wildly different agency status codes into a few map colors."""
+    if kind == "rig":
+        return "rig"
+    s = f"{(status or '').lower()} "
+    for cat, needles in _CATS:
+        if any(s.startswith(n) or f" {n}" in f" {s}" for n in needles):
+            return cat
+    return "other"
+
+
+def to_float(v: Any) -> float | None:
+    try:
+        f = float(v)
+        return f if f == f else None  # drop NaN
+    except (TypeError, ValueError):
+        return None
+
+
+@dataclass
+class Well:
+    id: str
+    region: str
+    source: str               # registry dataset key, e.g. "US-ND:rigs"
+    native_id: str
+    lat: float
+    lon: float
+    name: str | None = None
+    operator: str | None = None
+    status: str | None = None
+    well_type: str | None = None
+    spud_date: str | None = None
+    total_depth: float | None = None
+    county: str | None = None
+    field_name: str | None = None
+    kind: str = "well"        # "well" | "rig" | "field"
+    raw: dict[str, Any] = field(default_factory=dict)
+    labels: dict[str, str] = field(default_factory=dict)
+    source_url: str | None = None
+    fetched_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
+
+    def valid(self) -> bool:
+        return -90 <= self.lat <= 90 and -180 <= self.lon <= 180 and not (self.lat == 0 and self.lon == 0)
+
+    def to_dict(self) -> dict[str, Any]:
+        return asdict(self)
+
+    def tile_props(self) -> dict[str, Any]:
+        """The few properties baked into map tiles (keep tiles small)."""
+        return {k: v for k, v in {
+            "id": self.id, "n": self.name, "o": self.operator, "s": self.status,
+            "t": self.well_type, "k": self.kind, "r": self.region,
+        }.items() if v not in (None, "")}
+
+
+def build_well(region: str, source: str, attrs: dict[str, Any], fmap: dict[str, str],
+               labels: dict[str, str], lat: float | None, lon: float | None,
+               kind: str = "well", source_url: str | None = None) -> Well | None:
+    def g(key: str) -> Any:
+        src = fmap.get(key)
+        return attrs.get(src) if src else None
+
+    lat = lat if lat is not None else to_float(g("lat"))
+    lon = lon if lon is not None else to_float(g("lon"))
+    if lat is None or lon is None:
+        return None
+    native = g("native_id") or attrs.get("OBJECTID") or attrs.get("objectid")
+    if native in (None, ""):
+        return None
+    w = Well(
+        id=make_id(region, native), region=region, source=source, native_id=str(native),
+        lat=round(lat, 6), lon=round(lon, 6),
+        name=(str(g("name")).strip() or None) if g("name") is not None else None,
+        operator=(str(g("operator")).strip() or None) if g("operator") is not None else None,
+        status=(str(g("status")).strip() or None) if g("status") is not None else None,
+        well_type=(str(g("well_type")).strip() or None) if g("well_type") is not None else None,
+        spud_date=to_iso_date(g("spud_date")),
+        total_depth=to_float(g("total_depth")),
+        county=(str(g("county")).strip() or None) if g("county") is not None else None,
+        field_name=(str(g("field_name")).strip() or None) if g("field_name") is not None else None,
+        kind=kind, raw=attrs, labels=labels, source_url=source_url,
+    )
+    return w if w.valid() else None

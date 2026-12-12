@@ -1,0 +1,31 @@
+name: One-time Cloudflare setup
+
+# Run once from the Actions tab after adding the CF_API_TOKEN and CF_ACCOUNT_ID secrets.
+# Creates the storage bucket, search database and AI document index. Safe to re-run.
+on: workflow_dispatch
+
+jobs:
+  setup:
+    runs-on: ubuntu-24.04
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+      W: npx --yes wrangler@4.167.0
+    steps:
+      - name: Check secrets
+        run: |
+          test -n "$CLOUDFLARE_API_TOKEN" || { echo "::error::Add the CF_API_TOKEN secret first"; exit 1; }
+          test -n "$CLOUDFLARE_ACCOUNT_ID" || { echo "::error::Add the CF_ACCOUNT_ID secret first"; exit 1; }
+      - name: R2 bucket
+        run: $W r2 bucket create wellatlas-data || echo "already exists"
+      - name: D1 search database
+        run: $W d1 create wellatlas || echo "already exists"
+      - name: Vectorize index for AI documents
+        run: |
+          $W vectorize create wellatlas-docs --dimensions=768 --metric=cosine || echo "already exists"
+          $W vectorize create-metadata-index wellatlas-docs --property-name=well_id --type=string || echo "already exists"
+      - name: Show what exists
+        run: |
+          $W r2 bucket list
+          $W d1 list
+          $W vectorize list

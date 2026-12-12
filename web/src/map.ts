@@ -1,0 +1,140 @@
+import maplibregl, { type Map as MLMap, type StyleSpecification, type ExpressionSpecification } from "maplibre-gl";
+import "maplibre-gl/dist/maplibre-gl.css";
+import { Protocol } from "pmtiles";
+import { feature } from "topojson-client";
+import world from "world-atlas/countries-110m.json";
+import usStates from "us-atlas/states-10m.json";
+import type { Manifest, Registry, Region } from "./data";
+import { DATA_BASE } from "./data";
+import { css } from "./util";
+
+maplibregl.addProtocol("pmtiles", new Protocol().tile);
+
+const SAT_ATTR = '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)';
+const SATELLITE: StyleSpecification = {
+  version: 8,
+  sources: {
+    sat: { type: "raster", tileSize: 256, maxzoom: 14, attribution: SAT_ATTR,
+      tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg"] },
+  },
+  layers: [
+    { id: "space", type: "background", paint: { "background-color": "#0b1620" } },
+    { id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.15, "raster-contrast": 0.05 } },
+  ],
+};
+const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+
+// ISO 3166 numeric ids used by world-atlas, for countries in the registry
+const ISO_NUM: Record<string, string> = { US: "840", CA: "124", NO: "578", GB: "826", NL: "528", AU: "036", NZ: "554", AR: "032", BR: "076", MX: "484" };
+// US state FIPS codes used by us-atlas
+const FIPS: Record<string, string> = { "US-ND": "38", "US-TX": "48", "US-OK": "40", "US-CO": "08", "US-NM": "35", "US-MT": "30" };
+const RANK = ["integrated", "partial", "planned", "paid_only", "not_public", "unknown"];
+const best = (a: string, b: string) => (RANK.indexOf(a) <= RANK.indexOf(b) ? a : b);
+
+export const STATUS_KEYS = ["producing", "drilling", "permitted", "shut_in", "plugged", "injection", "other"];
+const colorExpr = (): ExpressionSpecification =>
+  ["match", ["get", "c"], ...STATUS_KEYS.flatMap((k) => [k, css(`--${k}`)]), "rig", css("--rig"), css("--other")] as unknown as ExpressionSpecification;
+
+export interface Overlay { show: { wells: boolean; rigs: boolean; coverage: boolean } }
+
+/** Countries + US states as GeoJSON, each tagged with the registry region and coverage status. */
+export function coverageGeoJSON(reg: Registry, m: Manifest): GeoJSON.FeatureCollection {
+  // A region with a healthy real (non-sample) feed is shown as "Live in WellAtlas"
+  const live = new Set(m.sample ? [] : Object.entries(m.sources).filter(([, s]) => s.ok && s.count > 0).map(([k]) => k.split(":")[0]));
+  reg = { ...reg, regions: reg.regions.map((r) => (live.has(r.id) ? { ...r, status: "integrated" } : r)) };
+  const byIso = new Map<string, Region[]>();
+  for (const r of reg.regions) if (r.iso) byIso.set(r.iso, [...(byIso.get(r.iso) || []), r]);
+  const countries = feature(world as any, (world as any).objects.countries) as unknown as GeoJSON.FeatureCollection;
+  const states = feature(usStates as any, (usStates as any).objects.states) as unknown as GeoJSON.FeatureCollection;
+  const numToIso = Object.fromEntries(Object.entries(ISO_NUM).map(([a, n]) => [n, a]));
+  const fipsToRegion = Object.fromEntries(Object.entries(FIPS).map(([r, f]) => [f, r]));
+  const out: GeoJSON.Feature[] = [];
+  for (const f of countries.features) {
+    const iso = numToIso[String(f.id)];
+    if (iso === "US") continue; // drawn per state below
+    const regs = iso ? byIso.get(iso) || [] : [];
+    const subs = iso ? reg.regions.filter((r) => r.iso?.startsWith(iso + "-")) : [];
+    const status = [...regs, ...subs].map((r) => r.status).reduce(best, "unknown");
+    out.push({ ...f, properties: { name: (f.properties as any)?.name, iso: iso || null, region: regs[0]?.id || subs[0]?.id || null, cs: status } });
+  }
+  for (const f of states.features) {
+    const rid = fipsToRegion[String(f.id).padStart(2, "0")];
+    const r = rid ? reg.regions.find((x) => x.id === rid) : undefined;
+    out.push({ ...f, properties: { name: (f.properties as any)?.name, iso: rid || "US", region: r?.id || null, cs: r?.status || "unknown" } });
+  }
+  return { type: "FeatureCollection", features: out };
+}
+
+export function createMap(container: string): MLMap {
+  const map = new maplibregl.Map({
+    container, style: SATELLITE, center: [-40, 35], zoom: 1.6, maxPitch: 75,
+    attributionControl: { compact: true }, hash: "view",
+  });
+  map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+  map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }), "bottom-right");
+  return map;
+}
+
+export function setBasemap(map: MLMap, which: "satellite" | "map") {
+  map.setStyle(which === "satellite" ? SATELLITE : MAP_STYLE, { diff: false });
+}
+
+/** (Re)add globe, coverage and well layers. Called on every style.load. */
+export function addOverlays(map: MLMap, m: Manifest, cov: GeoJSON.FeatureCollection, o: Overlay) {
+  try { map.setProjection({ type: "globe" }); } catch { /* older GPUs: stay flat */ }
+  try {
+    map.setSky({ "sky-color": "#06101c", "horizon-color": "#28466b", "fog-color": "#0b1620",
+      "atmosphere-blend": ["interpolate", ["linear"], ["zoom"], 0, 1, 8, 0.6, 12, 0] } as any);
+  } catch { /* sky unsupported */ }
+
+  const vis = (on: boolean) => (on ? "visible" : "none");
+  if (!map.getSource("coverage")) map.addSource("coverage", { type: "geojson", data: cov });
+  // Instant land outline: shows while imagery loads, or if the imagery host is unreachable
+  if (map.getLayer("sat")) {
+    map.addLayer({ id: "land", type: "fill", source: "coverage", paint: { "fill-color": "#1c2a33" } }, "sat");
+    map.addLayer({ id: "land-edge", type: "line", source: "coverage", paint: { "line-color": "#3c5566", "line-width": 0.5 } }, "sat");
+  }
+  const covColor = ["match", ["get", "cs"], ...RANK.flatMap((k) => [k, css(`--cov-${k}`)]), css("--cov-unknown")] as unknown as ExpressionSpecification;
+  map.addLayer({ id: "coverage-fill", type: "fill", source: "coverage", layout: { visibility: vis(o.show.coverage) },
+    paint: { "fill-color": covColor, "fill-opacity": ["case", ["==", ["get", "cs"], "unknown"], 0.18, 0.42] } });
+  map.addLayer({ id: "coverage-line", type: "line", source: "coverage", layout: { visibility: vis(o.show.coverage) },
+    paint: { "line-color": "#ffffff", "line-opacity": 0.35, "line-width": 0.6 } });
+
+  if (!map.getSource("wells")) {
+    if (m.tiles) map.addSource("wells", { type: "vector", url: "pmtiles://" + new URL(DATA_BASE + m.tiles, location.href).href });
+    else if (m.geojson) map.addSource("wells", { type: "geojson", data: DATA_BASE + m.geojson });
+  }
+  if (!map.getSource("wells")) return;
+  const sl = m.tiles ? { "source-layer": "wells" } : {};
+  const notRig: ExpressionSpecification = ["!=", ["get", "k"], "rig"];
+  map.addLayer({ id: "wells-glow", type: "circle", source: "wells", ...sl, filter: notRig, layout: { visibility: vis(o.show.wells) },
+    paint: { "circle-color": colorExpr(), "circle-blur": 1, "circle-opacity": 0.45,
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 3, 6, 6, 12, 12] } });
+  map.addLayer({ id: "wells", type: "circle", source: "wells", ...sl, filter: notRig, layout: { visibility: vis(o.show.wells) },
+    paint: { "circle-color": colorExpr(), "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 1.4, 6, 2.6, 10, 4.5, 15, 8],
+      "circle-stroke-color": "rgba(0,0,0,.55)", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 6, 0, 10, 1] } });
+  map.addLayer({ id: "rigs-pulse", type: "circle", source: "wells", ...sl, filter: ["==", ["get", "k"], "rig"], layout: { visibility: vis(o.show.rigs) },
+    paint: { "circle-color": "rgba(0,0,0,0)", "circle-stroke-color": css("--rig"), "circle-stroke-width": 2, "circle-radius": 8, "circle-stroke-opacity": 0.8 } });
+  map.addLayer({ id: "rigs", type: "circle", source: "wells", ...sl, filter: ["==", ["get", "k"], "rig"], layout: { visibility: vis(o.show.rigs) },
+    paint: { "circle-color": css("--rig"), "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 3, 10, 6], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
+  map.addLayer({ id: "selected", type: "circle", source: "wells", ...sl, filter: ["==", ["get", "id"], ""],
+    paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": "#fff", "circle-stroke-width": 3 } });
+}
+
+export function setVisible(map: MLMap, ids: string[], on: boolean) {
+  for (const id of ids) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
+}
+
+/** One purposeful motion: active rigs pulse. Skipped when the user prefers reduced motion. */
+export function pulseRigs(map: MLMap) {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const tick = (t: number) => {
+    const p = (t % 1800) / 1800;
+    if (map.getLayer("rigs-pulse")) {
+      map.setPaintProperty("rigs-pulse", "circle-radius", 6 + p * 16);
+      map.setPaintProperty("rigs-pulse", "circle-stroke-opacity", 0.9 * (1 - p));
+    }
+    requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}

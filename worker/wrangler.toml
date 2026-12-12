@@ -1,0 +1,31 @@
+name = "wellatlas"
+main = "src/index.ts"
+compatibility_date = "2026-11-01"
+
+# The built web app, served for free by Workers Static Assets.
+# Requests for files that exist here never invoke the Worker.
+[assets]
+directory = "../web/dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[r2_buckets]]
+binding = "DATA"
+bucket_name = "wellatlas-data"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "wellatlas"
+database_id = "REPLACE_WITH_ID_FROM_wrangler_d1_create"
+
+[[vectorize]]
+binding = "VECTORS"
+index_name = "wellatlas-docs"
+
+[ai]
+binding = "AI"
+
+[vars]
+# Any Workers AI text model works; swap if this one is retired.
+LLM_MODEL = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+EMBED_MODEL = "@cf/baai/bge-base-en-v1.5"
