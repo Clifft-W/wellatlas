@@ -26,6 +26,11 @@ jobs:
           test -n "$T" || { echo "::error::The CF_API_TOKEN secret is missing"; exit 1; }
           test -n "$A" || { echo "::error::The CF_ACCOUNT_ID secret is missing"; exit 1; }
           echo "$A" | grep -Eq '^[0-9a-f]{32}$' || echo "::warning::CF_ACCOUNT_ID doesn't look like a 32-character Cloudflare account ID"
+          if ! printf %s "$T" | grep -Eq '^[A-Za-z0-9_-]{20,}$'; then
+            hint=""; printf %s "$T" | grep -qi "curl" && hint=" It contains 'curl': the test command was copied instead of the token."
+            printf %s "$T" | grep -qi "bearer" && hint="$hint It contains 'Bearer': copy only the token itself."
+            echo "::error::CF_API_TOKEN isn't a valid token (length ${#T}; a token is only letters, numbers, - and _).$hint"; exit 1
+          fi
           echo "CLOUDFLARE_API_TOKEN=$T" >> "$GITHUB_ENV"; echo "CLOUDFLARE_ACCOUNT_ID=$A" >> "$GITHUB_ENV"
           echo "CF_API_TOKEN=$T" >> "$GITHUB_ENV"; echo "CF_ACCOUNT_ID=$A" >> "$GITHUB_ENV"
 
