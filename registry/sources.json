@@ -29,21 +29,82 @@
       "homepage": "https://www.dmr.nd.gov/oilgas/",
       "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-11",
       "verified_from": [
         "https://www.dmr.nd.gov/oilgas/publications.pdf",
         "https://www.dmr.nd.gov/oilgas/feeservices/flatfiles/flatfiles.asp",
-        "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0"
+        "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0",
+        "https://gis.dmr.nd.gov/dmrpublicservices/rest/services?f=json"
       ],
       "datasets": [
         {
           "kind": "locations",
           "access": "free",
-          "description": "GIS Map Server with basic well data, including lateral and directional paths",
-          "format": "ArcGIS REST (JSON/GeoJSON)",
+          "description": "Every permitted well in North Dakota (about 44,000) with API number, operator, status, type, spud date, total depth, field and legal location",
+          "format": "ArcGIS FeatureServer (JSON/GeoJSON)",
           "update_frequency": "hourly",
-          "url": "https://www.dmr.nd.gov/oilgas/",
-          "adapter": { "type": "arcgis", "url": null, "todo": "Discover the wells layer under gis.dmr.nd.gov/dmrpublicservices/rest/services once network access is allowed" }
+          "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/Wells/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/Wells/FeatureServer/0",
+            "layer": "wells",
+            "fields": {
+              "native_id": "api_no",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "well_type",
+              "spud_date": "spud_date",
+              "total_depth": "td",
+              "county": "County",
+              "field_name": "field_name"
+            },
+            "status_labels": {
+              "A": "Active",
+              "AB": "Abandoned",
+              "Confidential": "Confidential",
+              "DRL": "Drilling",
+              "DRY": "Dry hole",
+              "EXP": "Permit expired",
+              "IA": "Inactive",
+              "LOC": "Permitted location",
+              "LOCR": "Permitted location (renewed)",
+              "NC": "Not completed",
+              "NJ": "Not under NDIC jurisdiction",
+              "PA": "Plugged and abandoned",
+              "PANF": "Plugged and abandoned (not filed)",
+              "PNC": "Permit cancelled",
+              "PNS": "Permit not spudded",
+              "TA": "Temporarily abandoned",
+              "TAO": "Temporarily abandoned (observation)",
+              "TASC": "Temporarily abandoned (shut in)",
+              "TATD": "Temporarily abandoned (TD reached)"
+            },
+            "type_labels": {
+              "OG": "Oil & gas",
+              "GASC": "Gas",
+              "GASD": "Gas",
+              "GASN": "Gas",
+              "CBM": "Coalbed methane",
+              "SWD": "Saltwater disposal",
+              "WI": "Water injection",
+              "GI": "Gas injection",
+              "AI": "Air injection",
+              "CO2I": "CO2 injection",
+              "CO2S": "CO2 storage",
+              "GS": "Gas storage",
+              "INJP": "Injection",
+              "SFI": "Injection",
+              "WS": "Water supply",
+              "ST": "Stratigraphic test",
+              "MWUI": "Monitoring",
+              "DF": "Dry (former)",
+              "DFP": "Dry (former)",
+              "AGD": "Acid gas disposal",
+              "NJ": "Not under NDIC jurisdiction",
+              "Confidential": "Confidential"
+            }
+          }
         },
         {
           "kind": "headers",
@@ -59,12 +120,37 @@
           "description": "Current drilling rig locations, operators, and target wells",
           "format": "ArcGIS FeatureServer (JSON, GeoJSON, PBF)",
           "update_frequency": "as reported by operators",
-          "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0",
+          "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/Rigs/FeatureServer/0",
           "adapter": {
             "type": "arcgis",
-            "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0",
+            "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/Rigs/FeatureServer/0",
             "layer": "rigs",
-            "fields": { "id": "api", "name": "well_name", "operator": "welloperator", "lat": "lat", "lon": "long", "rig": "rig", "rig_operator": "rigoperator", "status": "rigstatus", "county": "county", "start_date": "startdate", "end_date": "enddate", "file_no": "fileno" }
+            "fields": {
+              "native_id": "api",
+              "name": "well_name",
+              "operator": "welloperator",
+              "status": "rigstatus",
+              "county": "county",
+              "start_date": "startdate"
+            },
+            "status_labels": {
+              "DRLG": "Drilling",
+              "MIRU": "Moving in / rigging up",
+              "RDMO": "Rigging down / moving out"
+            }
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Horizontal and directional wellbore paths",
+          "format": "ArcGIS FeatureServer (polylines)",
+          "update_frequency": "hourly",
+          "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/Horizontal_Well_Bore/FeatureServer",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/Horizontal_Well_Bore/FeatureServer",
+            "todo": "Draw lateral paths as lines on the map"
           }
         }
       ],
@@ -116,7 +202,10 @@
           "format": "ASCII or EBCDIC fixed-width",
           "update_frequency": "weekly",
           "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
-          "adapter": { "type": "rrc_wellbore", "todo": "Parse the ASCII Full Wellbore layout from the RRC manual" }
+          "adapter": {
+            "type": "rrc_wellbore",
+            "todo": "Parse the ASCII Full Wellbore layout from the RRC manual"
+          }
         },
         {
           "kind": "locations",
@@ -125,7 +214,11 @@
           "format": "Shapefile (zipped, per county)",
           "update_frequency": "nightly",
           "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
-          "adapter": { "type": "shapefile", "crs": "EPSG:4267", "todo": "Loop over the county zips" }
+          "adapter": {
+            "type": "shapefile",
+            "crs": "EPSG:4267",
+            "todo": "Loop over the county zips"
+          }
         },
         {
           "kind": "production",
@@ -182,7 +275,10 @@
           "format": "CSV",
           "update_frequency": "nightly",
           "url": "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data",
-          "adapter": { "type": "csv", "todo": "Map the RBDMS data dictionary" }
+          "adapter": {
+            "type": "csv",
+            "todo": "Map the RBDMS data dictionary"
+          }
         },
         {
           "kind": "locations",
@@ -219,7 +315,7 @@
       "homepage": "https://ecmc.colorado.gov/",
       "status": "planned",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-11",
       "verified_from": [
         "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
         "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0"
@@ -229,10 +325,16 @@
           "kind": "locations",
           "access": "free",
           "description": "Well Spots: over 100,000 well surface locations with API number, operator and status",
-          "format": "ArcGIS FeatureServer, shapefile, KML",
+          "format": "Shapefile download (ArcGIS service now requires a login)",
           "update_frequency": "daily",
-          "url": "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0",
-          "adapter": { "type": "arcgis", "url": "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0", "layer": "wells", "fields": "auto" }
+          "url": "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0",
+            "layer": "wells",
+            "fields": "auto",
+            "todo": "The ECMC ArcGIS service now requires a login (checked 2026-12-11). Switch to ECMC's downloadable well shapefile."
+          }
         },
         {
           "kind": "production",
@@ -295,7 +397,9 @@
       "status": "planned",
       "verification": "partial",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer/11"],
+      "verified_from": [
+        "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer/11"
+      ],
       "datasets": [
         {
           "kind": "locations",
@@ -303,7 +407,13 @@
           "description": "BOG DataMiner FeatureServer (several well-type layers)",
           "format": "ArcGIS FeatureServer",
           "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer",
-          "adapter": { "type": "arcgis", "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer", "layer": "all", "fields": "auto", "todo": "Enumerate the well layers in this service and add one adapter per layer" }
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer",
+            "layer": "all",
+            "fields": "auto",
+            "todo": "Enumerate the well layers in this service and add one adapter per layer"
+          }
         }
       ],
       "missing": []
@@ -318,7 +428,9 @@
       "status": "planned",
       "verification": "verified",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://fracfocus.org/data-download"],
+      "verified_from": [
+        "https://fracfocus.org/data-download"
+      ],
       "datasets": [
         {
           "kind": "chemicals",
@@ -327,7 +439,9 @@
           "format": "CSV or MS SQL Server backup",
           "update_frequency": "5 days a week",
           "url": "https://fracfocus.org/data-download",
-          "adapter": { "type": "fracfocus_csv" }
+          "adapter": {
+            "type": "fracfocus_csv"
+          }
         }
       ],
       "missing": [
@@ -364,7 +478,10 @@
           "format": "Excel, shapefile, geodatabase",
           "update_frequency": "monthly",
           "url": "https://www1.aer.ca/productcatalogue/10.html",
-          "adapter": { "type": "shapefile", "todo": "Download the current ST37 shapefile package" }
+          "adapter": {
+            "type": "shapefile",
+            "todo": "Download the current ST37 shapefile package"
+          }
         },
         {
           "kind": "headers",
@@ -409,12 +526,39 @@
       "status": "planned",
       "verification": "verified",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://www.bc-er.ca/data-reports/data-centre/", "https://www.bcogc.ca/data-reports/data-centre"],
+      "verified_from": [
+        "https://www.bc-er.ca/data-reports/data-centre/",
+        "https://www.bcogc.ca/data-reports/data-centre"
+      ],
       "datasets": [
-        { "kind": "headers", "access": "free", "description": "Complete Well Index", "format": "Download (several formats)", "url": "https://www.bc-er.ca/data-reports/data-centre/" },
-        { "kind": "production", "access": "free", "description": "Production data for all wells in B.C.", "format": "Download", "url": "https://www.bc-er.ca/data-reports/data-centre/" },
-        { "kind": "completions", "access": "free", "description": "Drilling data for all wells: casing, cementing, completions and workovers, pressure tests, fluid analysis", "format": "Download", "url": "https://www.bc-er.ca/data-reports/data-centre/" },
-        { "kind": "locations", "access": "free", "description": "Directional survey data and well surface-hole locations", "format": "Download", "url": "https://www.bc-er.ca/data-reports/data-centre/" }
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Complete Well Index",
+          "format": "Download (several formats)",
+          "url": "https://www.bc-er.ca/data-reports/data-centre/"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Production data for all wells in B.C.",
+          "format": "Download",
+          "url": "https://www.bc-er.ca/data-reports/data-centre/"
+        },
+        {
+          "kind": "completions",
+          "access": "free",
+          "description": "Drilling data for all wells: casing, cementing, completions and workovers, pressure tests, fluid analysis",
+          "format": "Download",
+          "url": "https://www.bc-er.ca/data-reports/data-centre/"
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Directional survey data and well surface-hole locations",
+          "format": "Download",
+          "url": "https://www.bc-er.ca/data-reports/data-centre/"
+        }
       ],
       "missing": [
         {
@@ -436,10 +580,25 @@
       "status": "planned",
       "verification": "partial",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"],
+      "verified_from": [
+        "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"
+      ],
       "datasets": [
-        { "kind": "rigs", "access": "free", "description": "Daily Drilling Activity Report: all rig activity on licensed wells", "format": "Report", "update_frequency": "daily", "url": "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report" },
-        { "kind": "headers", "access": "unknown", "description": "Well Bulletin and well data files. Some products carry fees.", "format": "Data files", "url": "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report" }
+        {
+          "kind": "rigs",
+          "access": "free",
+          "description": "Daily Drilling Activity Report: all rig activity on licensed wells",
+          "format": "Report",
+          "update_frequency": "daily",
+          "url": "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"
+        },
+        {
+          "kind": "headers",
+          "access": "unknown",
+          "description": "Well Bulletin and well data files. Some products carry fees.",
+          "format": "Data files",
+          "url": "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"
+        }
       ],
       "missing": []
     },
@@ -466,7 +625,13 @@
           "description": "Every wellbore (exploration, development, other) with its attributes, through FactPages and the FactMaps DataService REST API",
           "format": "Esri REST JSON, WFS, CSV, XLS, XML, shapefile",
           "url": "https://factmaps.sodir.no/api/rest/services/DataService/data",
-          "adapter": { "type": "arcgis", "url": "https://factmaps.sodir.no/api/rest/services/DataService/data", "layer": "wellbore", "fields": "auto", "todo": "Look up the wellbore table id from the DataService metadata endpoint" }
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://factmaps.sodir.no/api/rest/services/DataService/data",
+            "layer": "wellbore",
+            "fields": "auto",
+            "todo": "Look up the wellbore table id from the DataService metadata endpoint"
+          }
         },
         {
           "kind": "production",
@@ -523,7 +688,13 @@
           "format": "CSV, KML, shapefile, GeoJSON, ArcGIS REST, WFS",
           "update_frequency": "many datasets daily",
           "url": "https://data.nstauthority.co.uk/arcgis/rest/services",
-          "adapter": { "type": "arcgis", "url": "https://data.nstauthority.co.uk/arcgis/rest/services", "layer": "wells", "fields": "auto", "todo": "Pick the WGS84 wells layer from the services list" }
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://data.nstauthority.co.uk/arcgis/rest/services",
+            "layer": "wells",
+            "fields": "auto",
+            "todo": "Pick the WGS84 wells layer from the services list"
+          }
         },
         {
           "kind": "documents",
@@ -560,11 +731,37 @@
       "status": "planned",
       "verification": "verified",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://nlog.nl/en/data", "https://www.nlog.nl/en/boreholes", "https://www.nlog.nl/en/node/567"],
+      "verified_from": [
+        "https://nlog.nl/en/data",
+        "https://www.nlog.nl/en/boreholes",
+        "https://www.nlog.nl/en/node/567"
+      ],
       "datasets": [
-        { "kind": "headers", "access": "free", "description": "Administrative borehole data, public immediately", "format": "Datacenter, WFS/WMS", "url": "https://nlog.nl/en/data", "adapter": { "type": "wfs", "todo": "Find the wells WFS layer on the 'Files interactive map' page" } },
-        { "kind": "logs", "access": "free", "description": "Digital logs (LIS/LAS), core measurements, lithostratigraphy and deviation data, once the confidentiality period has passed", "format": "LAS/LIS and spreadsheets", "url": "https://www.nlog.nl/en/boreholes" },
-        { "kind": "production", "access": "free", "description": "Production and injection data", "format": "Datacenter", "url": "https://nlog.nl/en/data" }
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Administrative borehole data, public immediately",
+          "format": "Datacenter, WFS/WMS",
+          "url": "https://nlog.nl/en/data",
+          "adapter": {
+            "type": "wfs",
+            "todo": "Find the wells WFS layer on the 'Files interactive map' page"
+          }
+        },
+        {
+          "kind": "logs",
+          "access": "free",
+          "description": "Digital logs (LIS/LAS), core measurements, lithostratigraphy and deviation data, once the confidentiality period has passed",
+          "format": "LAS/LIS and spreadsheets",
+          "url": "https://www.nlog.nl/en/boreholes"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Production and injection data",
+          "format": "Datacenter",
+          "url": "https://nlog.nl/en/data"
+        }
       ],
       "missing": [
         {
@@ -593,10 +790,25 @@
       "status": "planned",
       "verification": "verified",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://nopta.gov.au/maps-and-public-data/nopims-info.html", "https://ga.gov.au/about/projects/resources/the-repository"],
+      "verified_from": [
+        "https://nopta.gov.au/maps-and-public-data/nopims-info.html",
+        "https://ga.gov.au/about/projects/resources/the-repository"
+      ],
       "datasets": [
-        { "kind": "locations", "access": "free", "description": "Offshore well locations and spatial feature services (NOPIMS Direct Access)", "format": "Feature services, shapefile", "url": "https://nopta.gov.au/maps-and-public-data/nopims-info.html" },
-        { "kind": "documents", "access": "free", "description": "Well completion reports, logs, vertical seismic profiles and core photography", "format": "Downloads", "url": "https://www.ga.gov.au/nopims" }
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Offshore well locations and spatial feature services (NOPIMS Direct Access)",
+          "format": "Feature services, shapefile",
+          "url": "https://nopta.gov.au/maps-and-public-data/nopims-info.html"
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Well completion reports, logs, vertical seismic profiles and core photography",
+          "format": "Downloads",
+          "url": "https://www.ga.gov.au/nopims"
+        }
       ],
       "missing": [
         {
@@ -640,10 +852,25 @@
       "status": "planned",
       "verification": "verified",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue", "https://nzpam.govt.nz/our-industry/nz-petroleum/petroleum-data/"],
+      "verified_from": [
+        "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue",
+        "https://nzpam.govt.nz/our-industry/nz-petroleum/petroleum-data/"
+      ],
       "datasets": [
-        { "kind": "headers", "access": "free", "description": "Petroleum well list, including recently drilled wells, in the Geodata Catalogue Map", "format": "Web map", "url": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue" },
-        { "kind": "documents", "access": "free_registration", "description": "Well reports and data. Browsing is open; downloading needs a free RealMe account, which non-citizens can also create.", "format": "Downloads", "url": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue" }
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Petroleum well list, including recently drilled wells, in the Geodata Catalogue Map",
+          "format": "Web map",
+          "url": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue"
+        },
+        {
+          "kind": "documents",
+          "access": "free_registration",
+          "description": "Well reports and data. Browsing is open; downloading needs a free RealMe account, which non-citizens can also create.",
+          "format": "Downloads",
+          "url": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue"
+        }
       ],
       "missing": [
         {
@@ -671,9 +898,32 @@
         "https://www.datos.gob.ar/th/dataset?tags=Pozos"
       ],
       "datasets": [
-        { "kind": "production", "access": "free", "description": "Monthly production per well (Capítulo IV): oil and water in m³, gas in thousand m³", "format": "CSV, shapefile", "update_frequency": "monthly", "url": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv", "adapter": { "type": "csv", "todo": "One CSV per year, plus the wells shapefile" } },
-        { "kind": "locations", "access": "free", "description": "Wells shapefile", "format": "Shapefile", "url": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv" },
-        { "kind": "completions", "access": "free", "description": "Drilling detail per well (horizontal length, number of frac stages, completion type, tonnes of sand) and frac data (Adjunto IV)", "format": "CSV", "url": "https://datos.gob.ar/ar/dataset?tags=Pozos" }
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well (Capítulo IV): oil and water in m³, gas in thousand m³",
+          "format": "CSV, shapefile",
+          "update_frequency": "monthly",
+          "url": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv",
+          "adapter": {
+            "type": "csv",
+            "todo": "One CSV per year, plus the wells shapefile"
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells shapefile",
+          "format": "Shapefile",
+          "url": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv"
+        },
+        {
+          "kind": "completions",
+          "access": "free",
+          "description": "Drilling detail per well (horizontal length, number of frac stages, completion type, tonnes of sand) and frac data (Adjunto IV)",
+          "format": "CSV",
+          "url": "https://datos.gob.ar/ar/dataset?tags=Pozos"
+        }
       ],
       "missing": []
     },
@@ -692,9 +942,29 @@
         "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/gcep/metadados-indicios-hidrocarbonetos-constatados.pdf/@@download/file"
       ],
       "datasets": [
-        { "kind": "headers", "access": "free", "description": "Well table for every E&P well in ANP's collection: location, status and which digital data exists (logs, tests and so on)", "format": "CDP (Consulta de Dados Públicos)", "url": "https://cdp.anp.gov.br/ords/r/cdp_apex/consulta-dados-publicos-cdp/consulta-de-poços" },
-        { "kind": "production", "access": "free", "description": "Monthly production per well", "format": "CDP", "update_frequency": "monthly", "url": "https://cdp.anp.gov.br/ords/r/cdp_apex/consulta-dados-publicos-cdp/consulta-produção-por-poço" },
-        { "kind": "headers", "access": "free", "description": "Wells with confirmed hydrocarbon shows", "format": "CSV", "update_frequency": "real time", "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/gestao-contratos-exploracao-producao-dados-e-p" }
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Well table for every E&P well in ANP's collection: location, status and which digital data exists (logs, tests and so on)",
+          "format": "CDP (Consulta de Dados Públicos)",
+          "url": "https://cdp.anp.gov.br/ords/r/cdp_apex/consulta-dados-publicos-cdp/consulta-de-poços"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well",
+          "format": "CDP",
+          "update_frequency": "monthly",
+          "url": "https://cdp.anp.gov.br/ords/r/cdp_apex/consulta-dados-publicos-cdp/consulta-produção-por-poço"
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Wells with confirmed hydrocarbon shows",
+          "format": "CSV",
+          "update_frequency": "real time",
+          "url": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/gestao-contratos-exploracao-producao-dados-e-p"
+        }
       ],
       "missing": [
         {
@@ -716,7 +986,10 @@
       "status": "unknown",
       "verification": "partial",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://whitecase.com/insight-alert/new-energy-laws", "https://cms.law/en/mex/publication/realignment-of-responsibilities-between-sener-and-the-cne-publication-of-internal-regulations"],
+      "verified_from": [
+        "https://whitecase.com/insight-alert/new-energy-laws",
+        "https://cms.law/en/mex/publication/realignment-of-responsibilities-between-sener-and-the-cne-publication-of-internal-regulations"
+      ],
       "datasets": [],
       "missing": [
         {
@@ -739,9 +1012,22 @@
       "verification": "verified",
       "last_verified": "2026-12-10",
       "license": "CC BY 4.0, unless noted otherwise",
-      "verified_from": ["https://globalenergymonitor.org/explore-global-oil-and-gas-extraction-tracker", "https://globalenergymonitor.org/projects/asia-gas-tracker/download-data/"],
+      "verified_from": [
+        "https://globalenergymonitor.org/explore-global-oil-and-gas-extraction-tracker",
+        "https://globalenergymonitor.org/projects/asia-gas-tracker/download-data/"
+      ],
       "datasets": [
-        { "kind": "locations", "access": "free_registration", "description": "Field-level (not well-level) extraction areas worldwide, with status. Download through a short form.", "format": "Spreadsheet", "url": "https://globalenergymonitor.org/explore-global-oil-and-gas-extraction-tracker", "adapter": { "type": "manual_upload", "todo": "Download the file through the form, then commit it to data/manual/" } }
+        {
+          "kind": "locations",
+          "access": "free_registration",
+          "description": "Field-level (not well-level) extraction areas worldwide, with status. Download through a short form.",
+          "format": "Spreadsheet",
+          "url": "https://globalenergymonitor.org/explore-global-oil-and-gas-extraction-tracker",
+          "adapter": {
+            "type": "manual_upload",
+            "todo": "Download the file through the form, then commit it to data/manual/"
+          }
+        }
       ],
       "missing": [
         {
@@ -764,9 +1050,21 @@
       "verification": "verified",
       "last_verified": "2026-12-10",
       "license": "ODbL",
-      "verified_from": ["https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well"],
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well"
+      ],
       "datasets": [
-        { "kind": "locations", "access": "free", "description": "Points tagged man_made=petroleum_well. Coverage is patchy and unofficial.", "format": "Overpass API / planet extracts", "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well", "adapter": { "type": "overpass", "query": "node[\"man_made\"=\"petroleum_well\"]" } }
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Points tagged man_made=petroleum_well. Coverage is patchy and unofficial.",
+          "format": "Overpass API / planet extracts",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "query": "node[\"man_made\"=\"petroleum_well\"]"
+          }
+        }
       ],
       "missing": []
     },
@@ -780,9 +1078,18 @@
       "status": "paid_only",
       "verification": "verified",
       "last_verified": "2026-12-10",
-      "verified_from": ["https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html", "https://yespress.io/enverus"],
+      "verified_from": [
+        "https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html",
+        "https://yespress.io/enverus"
+      ],
       "datasets": [
-        { "kind": "headers", "access": "paid", "description": "S&P Global International E&P Database: more than 850,000 exploration, appraisal and development wells outside North America", "format": "Licensed database / API", "url": "https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html" }
+        {
+          "kind": "headers",
+          "access": "paid",
+          "description": "S&P Global International E&P Database: more than 850,000 exploration, appraisal and development wells outside North America",
+          "format": "Licensed database / API",
+          "url": "https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html"
+        }
       ],
       "missing": [
         {

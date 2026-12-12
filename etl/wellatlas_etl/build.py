@@ -68,7 +68,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                 props = {k: v for k, v in {"id": r["id"], "n": r.get("name"), "o": r.get("operator"),
                          "s": r.get("status"), "t": r.get("well_type"), "k": r.get("kind"),
                          "r": r.get("region"), "src": safe,
-                         "c": status_category(r.get("status"), r.get("kind", "well"))}.items() if v not in (None, "")}
+                         "c": status_category(r.get("status"), r.get("kind", "well"), r.get("well_type"))}.items() if v not in (None, "")}
                 feat = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
                         "properties": props}
                 seq.write(json.dumps(feat, ensure_ascii=False) + "\n")

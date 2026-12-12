@@ -100,7 +100,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Mexico | Unclear since the CNH was dissolved in 2025 | Registries are moving to SENER/CNE |
 | Everywhere else | Field-level fallback (GEM GOGET), OpenStreetMap wells | Usually held by national oil companies; commercial databases are quote-only |
 
-Live feeds today: **North Dakota rigs** and **Colorado wells**. Every other region above is catalogued with its source verified, and its adapter is the next step. The app labels each one "Free source found, loading soon" until it's live.
+Live feeds today: **North Dakota wells (about 44,000, refreshed hourly)** and **North Dakota active rigs**. Colorado's map service started requiring a login in December 2026, so it needs the shapefile download instead. Every other region above is catalogued with its source verified, and its adapter is the next step. The app labels each one "Free source found, loading soon" until it's live.
 
 ## Data use
 

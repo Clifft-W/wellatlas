@@ -122,7 +122,7 @@ def test_registry_entries_are_complete(region):
 
 def test_runnable_sources_have_urls():
     rs = registry.runnable_sources(REG)
-    assert {r.key for r in rs} >= {"US-ND:rigs", "US-CO:wells"}
+    assert {r.key for r in rs} >= {"US-ND:rigs", "US-ND:wells"}
     assert all(r.cfg["url"].startswith("https://") for r in rs)
 
 

@@ -114,9 +114,17 @@ def read_layer(region: str, source: str, cfg: dict[str, Any],
     fmap = auto_field_map(layer.meta.get("fields", [])) if fields_cfg == "auto" else dict(fields_cfg)
     log.info("%s field map: %s", source, fmap)
     kind = "rig" if cfg.get("layer") == "rigs" else "well"
+    st_labels, ty_labels = cfg.get("status_labels", {}), cfg.get("type_labels", {})
     for feat in layer.features(where=cfg.get("where", "1=1")):
         lat, lon = _point(feat.get("geometry"))
         w = build_well(region, source, feat.get("attributes", {}), fmap, labels,
                        lat, lon, kind=kind, source_url=cfg["url"])
         if w:
+            # agency codes -> plain words, keeping the code: "Plugged and abandoned (PA)"
+            if w.status in st_labels:
+                lab = st_labels[w.status]
+                w.status = lab if lab == w.status else f"{lab} ({w.status})"
+            if w.well_type in ty_labels:
+                lab = ty_labels[w.well_type]
+                w.well_type = lab if lab == w.well_type else f"{lab} ({w.well_type})"
             yield w

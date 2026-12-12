@@ -85,20 +85,23 @@ def to_iso_date(v: Any) -> str | None:
 
 
 _CATS = [
+    ("shut_in", ("temporarily", "shut", "inactive", "suspend", "ta ", "idle", "dormant")),
     ("plugged", ("plug", "p&a", "pa ", "abandon", "dry", "reclaim")),
     ("injection", ("inject", "disposal", "swd", "storage")),
-    ("shut_in", ("shut", "inactive", "suspend", "temporarily", "ta ", "idle", "dormant")),
-    ("drilling", ("drill", "spud", "rig", "waiting on completion", "wo")),
     ("permitted", ("permit", "licen", "location", "proposed", "approved", "expired")),
+    ("drilling", ("drill", "spud", "rig", "waiting on completion", "wo")),
     ("producing", ("produc", "active", "pr", "flowing", "pumping", "online")),
 ]
 
 
-def status_category(status: str | None, kind: str = "well") -> str:
+def status_category(status: str | None, kind: str = "well", well_type: str | None = None) -> str:
     """Bucket wildly different agency status codes into a few map colors."""
     if kind == "rig":
         return "rig"
     s = f"{(status or '').lower()} "
+    t = (well_type or "").lower()
+    if any(k in t for k in ("inject", "disposal", "storage")) and not any(k in s for k in ("plug", "abandon", "dry", "permit", "location", "expired", "cancel")):
+        return "injection"
     for cat, needles in _CATS:
         if any(s.startswith(n) or f" {n}" in f" {s}" for n in needles):
             return cat
