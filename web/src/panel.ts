@@ -1,6 +1,6 @@
 import type { Manifest, Missing, Region, Registry, Well, Dataset } from "./data";
 import { ask } from "./data";
-import { ago, COVERAGE_LABEL, css, esc, fmtValue, safeUrl, STATUS_LABEL } from "./util";
+import { ago, COVERAGE_LABEL, css, esc, fmtValue, safeUrl, STATUS_LABEL, valueHtml } from "./util";
 
 const panel = document.getElementById("panel")!;
 let onClose: () => void = () => {};
@@ -52,7 +52,7 @@ function tabs(names: [string, string, number?][], body: Record<string, () => str
 export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
   const region = reg.regions.find((r) => r.id === w.region);
   const srcStatus = Object.values(m.sources).find((s) => s.path === srcPath);
-  const cat = w.kind === "rig" ? "rig" : categoryOf(w.status);
+  const cat = w.category || (w.kind === "rig" ? "rig" : categoryOf(w.status));
   const rawKeys = Object.keys(w.raw);
   const gaps = gapList(w, region, reg);
   const nGaps = gaps.filter((g) => g.state !== "have").length;
@@ -89,18 +89,30 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
       const v = fmtValue(w.raw[k]);
       const label = w.labels[k] && w.labels[k] !== k ? w.labels[k] : k;
       return `<tr data-k="${esc((label + " " + k + " " + v).toLowerCase())}"><td>${esc(label)}${label !== k ? `<small>${esc(k)}</small>` : ""}</td>${
-        v ? `<td>${esc(v)}</td>` : `<td class="empty">blank in source</td>`}</tr>`;
+        v ? `<td>${valueHtml(w.raw[k])}</td>` : `<td class="empty">blank in source</td>`}</tr>`;
     }).join("")}</tbody></table>`;
 
   const gapsView = () => `<p class="note">Every type of well data, what WellAtlas has for this well, and how to get what's missing.</p>` +
     gaps.map((g) => `<div class="gap"><div class="gap-head"><b>${esc(reg.kinds[g.kind]?.split(":")[0] || g.kind)}</b>${accessBadge(g.state)}</div>
-      ${g.state === "have" ? `<p class="note" style="margin:0">Loaded from ${esc(region?.agency || "source")}.</p>` : ""}
-      ${g.dataset ? `<p class="note" style="margin:0 0 6px">${esc(g.dataset.description)}${g.dataset.update_frequency ? `. Updated ${esc(g.dataset.update_frequency)}` : ""}. ${link(g.dataset.url, "Get it here")}${
+      ${g.state === "have" ? `<p class="note" style="margin:0">Loaded from ${esc(region?.agency || "source")}.${g.missing ? " Partly: see below." : ""}</p>` : ""}
+      ${g.dataset && g.state !== "have" ? `<p class="note" style="margin:0 0 6px">${esc(g.dataset.description)}${g.dataset.update_frequency ? `. Updated ${esc(g.dataset.update_frequency)}` : ""}. ${link(g.dataset.url, "Get it here")}${
         g.dataset.adapter?.todo ? `<br><i>Not loaded into WellAtlas yet: ${esc(g.dataset.adapter.todo)}</i>` : ""}</p>` : ""}
       ${g.missing ? missingDl(g.missing) : ""}</div>`).join("");
 
-  tabs([["overview", "Overview"], ["fields", "All fields", rawKeys.length], ["gaps", "Data gaps", nGaps], ["ask", "Ask AI"]],
-    { overview, fields: allFields, gaps: gapsView, ask: () => askView(w) },
+  const rel = Object.entries(w.related || {});
+  const nRows = rel.reduce((n, [, t]) => n + t.rows.length, 0);
+  const records = () => `<p class="note">Every related table the source publishes for this well. ${nRows.toLocaleString()} rows.</p>` +
+    rel.map(([name, t]) => {
+      const cols = Object.keys(t.labels).filter((c) => t.rows.some((r) => r[c] !== null && r[c] !== undefined && r[c] !== ""));
+      const long = cols.some((c) => t.rows.some((r) => String(r[c] ?? "").length > 160));
+      return `<details class="rec" ${t.rows.length <= 25 ? "open" : ""}><summary><b>${esc(name)}</b> <span class="count">${t.rows.length}</span></summary>${
+        long ? t.rows.map((r) => `<div class="longtext">${cols.map((c) => `<p><b>${esc(t.labels[c])}:</b> ${valueHtml(r[c])}</p>`).join("")}</div>`).join("")
+        : `<div class="scroll"><table class="ds"><thead><tr>${cols.map((c) => `<th>${esc(t.labels[c])}</th>`).join("")}</tr></thead><tbody>${
+          t.rows.map((r) => `<tr>${cols.map((c) => `<td>${valueHtml(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</details>`;
+    }).join("");
+  tabs([["overview", "Overview"], ["fields", "All fields", rawKeys.length], ...(rel.length ? [["records", "Records", nRows] as [string, string, number]] : []),
+        ["gaps", "Data gaps", nGaps], ["ask", "Ask AI"]],
+    { overview, fields: allFields, records, gaps: gapsView, ask: () => askView(w) },
     (t) => {
       if (t === "fields") {
         const inp = panel.querySelector<HTMLInputElement>("#ff")!;
@@ -124,11 +136,12 @@ const categoryOf = (s: string | null) => {
 
 interface Gap { kind: string; state: "have" | Dataset["access"] | "none"; dataset?: Dataset; missing?: Omit<Missing, "kind"> }
 function gapList(w: Well, region: Region | undefined, reg: Registry): Gap[] {
-  const have = new Set(["locations", "headers", ...(w.kind === "rig" ? ["rigs"] : [])]);
+  const have = new Set(["locations", "headers", ...(w.kind === "rig" ? ["rigs"] : []),
+    ...Object.values(w.related || {}).map((t) => t.kind)]);
   const out: Gap[] = [];
   for (const kind of Object.keys(reg.kinds)) {
     if (kind === "rigs" && w.kind !== "rig") continue;
-    if (have.has(kind)) { out.push({ kind, state: "have" }); continue; }
+    if (have.has(kind)) { out.push({ kind, state: "have", missing: region?.missing.find((x) => x.kind === kind) }); continue; }
     const ds = region?.datasets.find((d) => d.kind === kind);
     const miss = region?.missing.find((x) => x.kind === kind);
     if (ds || miss) out.push({ kind, state: ds ? ds.access : "paid", dataset: ds, missing: miss });

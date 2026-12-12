@@ -130,11 +130,18 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext) {
 Answer ONLY from the CONTEXT below: the well's published record, its region's source catalog, and document passages.
 If the context doesn't contain the answer, say so plainly, then explain where that data could be obtained using the region catalog (including cost).
 Never invent production numbers, dates, depths or operators. Quote field names when you use them. Keep answers short and concrete; use units the source uses.`;
+  // Related tables: full history text, up to 25 rows of everything else (keeps tokens, and free AI quota, small)
+  const related: Record<string, unknown> = {};
+  for (const [name, t] of Object.entries((well.related || {}) as Record<string, { rows: unknown[]; labels: Record<string, string> }>)) {
+    if (name === "Core photos") { related[name] = `${t.rows.length} core photos (links in the Records tab)`; continue; }
+    related[name] = { columns: t.labels, rows: name === "Wellbore history" ? t.rows : t.rows.slice(0, 25), total_rows: t.rows.length };
+  }
   const context = JSON.stringify({
-    well: { ...well, raw: well.raw, labels: well.labels },
+    well: { ...well, related: undefined, raw: well.raw, labels: well.labels },
+    related_tables: related,
     region_catalog: region ?? reg?.default_missing,
     document_passages: passages.map((p, i) => ({ n: i + 1, title: p.title, text: p.text })),
-  }).slice(0, 24000);
+  }).slice(0, 30000);
   const history = (body.history || []).slice(-6).map((h) => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content).slice(0, 1500) }));
 
   const out = (await env.AI.run(env.LLM_MODEL as any, {

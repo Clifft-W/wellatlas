@@ -22,6 +22,8 @@ export interface Well {
   name: string | null; operator: string | null; status: string | null; well_type: string | null;
   spud_date: string | null; total_depth: number | null; county: string | null; field_name: string | null;
   kind: string; raw: Record<string, unknown>; labels: Record<string, string>; source_url: string | null; fetched_at?: string;
+  category?: string;
+  related?: Record<string, { kind: string; labels: Record<string, string>; rows: Record<string, unknown>[] }>;
 }
 export interface Hit { id: string; name: string | null; operator: string | null; native_id: string; region: string; lat: number; lon: number; src?: string }
 
@@ -57,29 +59,42 @@ const fold = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\
 const words = (s: string | null) => fold(s || "").match(/[a-z0-9]+/g) || [];
 const compact = (s: string | null) => fold(s || "").replace(/[^0-9a-z]/g, "");
 
-/** Which shard file a query lives in, or null if the query is too vague. */
-export function searchKey(q: string): string | null {
+/** Which shard files a query lives in (empty if the query is too vague). Mirrors build.py search_keys(). */
+export function searchKeys(q: string): string[] {
   const c = compact(q);
-  if (/^[0-9]{6,}$/.test(c)) return "id-" + c.slice(0, 6);
-  const w = words(q).filter((x) => x.length >= 2 && /^[a-z]/.test(x) && !STOP.has(x)).sort((a, b) => b.length - a.length)[0];
-  return w ? w.slice(0, 3) : null;
+  const keys: string[] = [];
+  if (/^[0-9]{6,}$/.test(c)) keys.push("id-" + c.slice(0, 6));            // API / UWI numbers
+  if (/^[0-9]/.test(c) && c.length >= 3) keys.push("n-" + c.slice(0, 3)); // names like Norway's "6507/7-4"
+  if (!keys.length) {
+    const w = words(q).filter((x) => x.length >= 2 && /^[a-z]/.test(x) && !STOP.has(x)).sort((a, b) => b.length - a.length)[0];
+    if (w) keys.push(w.slice(0, 3));
+  }
+  return keys;
 }
 
 type Row = [string, string | null, string | null, string | null, string, number, number, string];
 const searchCache = new Map<string, Promise<Row[]>>();
+const shard = (key: string) => {
+  if (!searchCache.has(key)) searchCache.set(key, fetch(`${DATA_BASE}search/${key}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
+  return searchCache.get(key)!;
+};
 export async function search(q: string): Promise<Hit[] | null> {
   q = q.trim();
-  const key = searchKey(q);
-  if (!key) return null; // caller shows "type a more specific name"
-  if (!searchCache.has(key)) searchCache.set(key, fetch(`${DATA_BASE}search/${key}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
-  const rows = await searchCache.get(key)!;
+  const keys = searchKeys(q);
+  if (!keys.length) return null; // caller shows "type a more specific name"
   const c = compact(q);
   const qw = words(q);
-  const hits = rows.filter((r) => {
-    if (/^[0-9]{6,}$/.test(c)) return compact(r[3]).startsWith(c);
-    const hay = [...words(r[1]), ...words(r[2]), ...words(r[3])];
-    return qw.every((t) => hay.some((h) => h.startsWith(t)));
-  });
+  const seen = new Set<string>();
+  const hits: Row[] = [];
+  for (const key of keys) {
+    for (const r of await shard(key)) {
+      if (seen.has(r[0])) continue;
+      const ok = key.startsWith("id-") ? compact(r[3]).startsWith(c)
+        : key.startsWith("n-") ? compact(r[1]).startsWith(c)
+        : qw.every((t) => [...words(r[1]), ...words(r[2]), ...words(r[3])].some((h) => h.startsWith(t)));
+      if (ok) { seen.add(r[0]); hits.push(r); }
+    }
+  }
   return hits.slice(0, 25).map(([id, name, operator, native_id, region, lat, lon, src]) =>
     ({ id, name, operator, native_id: native_id || "", region, lat, lon, src }));
 }

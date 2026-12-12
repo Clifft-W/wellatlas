@@ -32,3 +32,11 @@ export function fmtValue(v: unknown): string {
   }
   return typeof v === "object" ? JSON.stringify(v) : String(v);
 }
+
+/** Render a value, turning web links into clickable links (escaped). */
+export function valueHtml(v: unknown): string {
+  const t = fmtValue(v);
+  return /^https?:\/\/\S+$/i.test(t)
+    ? `<a href="${esc(t)}" target="_blank" rel="noopener">${esc(t.replace(/^https?:\/\//, "").slice(0, 60))}${t.length > 68 ? "…" : ""}</a>`
+    : esc(t);
+}

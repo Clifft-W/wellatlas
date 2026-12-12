@@ -611,41 +611,157 @@
       "homepage": "https://www.sodir.no/en/about-us/open-data",
       "status": "planned",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-12",
       "license": "Norwegian Licence for Open Government Data (NLOD)",
       "verified_from": [
         "https://www.sodir.no/en/about-us/open-data",
         "https://www.sodir.no/en/facts/about-us/open-data/",
-        "https://sodir.no/en/facts/wells"
+        "https://sodir.no/en/facts/wells",
+        "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer?f=json"
       ],
       "datasets": [
         {
-          "kind": "headers",
+          "kind": "locations",
           "access": "free",
-          "description": "Every wellbore (exploration, development, other) with its attributes, through FactPages and the FactMaps DataService REST API",
-          "format": "Esri REST JSON, WFS, CSV, XLS, XML, shapefile",
-          "url": "https://factmaps.sodir.no/api/rest/services/DataService/data",
+          "description": "Every wellbore on the Norwegian shelf (about 9,900): exploration, development and other, with 120+ published attributes",
+          "format": "ArcGIS FeatureServer (FactMaps DataService)",
+          "update_frequency": "daily",
+          "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5000",
           "adapter": {
             "type": "arcgis",
-            "url": "https://factmaps.sodir.no/api/rest/services/DataService/data",
+            "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5000",
             "layer": "wellbore",
-            "fields": "auto",
-            "todo": "Look up the wellbore table id from the DataService metadata endpoint"
+            "join_field": "wlbNpdidWellbore",
+            "fields": {
+              "native_id": "wlbNpdidWellbore",
+              "name": "wlbWellboreName",
+              "operator": "wlbDrillingOperator",
+              "status": "wlbStatus",
+              "well_type": "wlbPurpose",
+              "spud_date": "wlbEntryDate",
+              "total_depth": "wlbTotalDepth",
+              "county": "wlbMainArea",
+              "field_name": "wlbField"
+            },
+            "related": [
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5050",
+                "label": "Wellbore history",
+                "kind": "documents",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5007",
+                "label": "Documents",
+                "kind": "documents",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5001",
+                "label": "Casing and leak-off tests",
+                "kind": "completions",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5008",
+                "label": "Drill stem tests",
+                "kind": "completions",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5011",
+                "label": "Log inventory",
+                "kind": "logs",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/2101",
+                "label": "Formation tops",
+                "kind": "logs",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5003",
+                "label": "Cores",
+                "kind": "logs",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5004",
+                "label": "Core photos",
+                "kind": "logs",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              },
+              {
+                "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5012",
+                "label": "Drilling mud",
+                "kind": "completions",
+                "key": "wlbNpdidWellbore",
+                "drop": [
+                  "wlbName"
+                ]
+              }
+            ]
           }
         },
         {
-          "kind": "production",
+          "kind": "headers",
           "access": "free",
-          "description": "Field-level production",
-          "format": "FactPages tables",
-          "url": "https://factpages.sodir.no/"
+          "description": "Wellbore attributes: operator, licence, purpose, status, content, dates, depths, formations, discovery, facility",
+          "format": "Same service",
+          "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5000"
+        },
+        {
+          "kind": "completions",
+          "access": "free",
+          "description": "Casing and leak-off tests, drill stem tests and drilling mud for each wellbore",
+          "format": "Same service (related tables)",
+          "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5001"
+        },
+        {
+          "kind": "logs",
+          "access": "free",
+          "description": "Log inventory (log types and depth ranges), formation tops, cores and core photos. Log curves themselves are in DISKOS.",
+          "format": "Same service (related tables)",
+          "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5011"
         },
         {
           "kind": "documents",
           "access": "free",
-          "description": "Well Data Summary Sheets (WDSS) for exploration wellbores more than two years old",
-          "format": "PDF",
-          "url": "https://sodir.no/en/facts/wells"
+          "description": "Wellbore history text and document links (Well Data Summary Sheets, geochemical reports and more)",
+          "format": "PDF/TXT links",
+          "url": "https://factmaps.sodir.no/api/rest/services/DataService/Data/FeatureServer/5007"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Production by field (not by wellbore)",
+          "format": "FactPages tables",
+          "url": "https://factpages.sodir.no/"
         }
       ],
       "missing": [

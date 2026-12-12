@@ -85,7 +85,9 @@ def to_iso_date(v: Any) -> str | None:
 
 
 _CATS = [
-    ("shut_in", ("temporarily", "shut", "inactive", "suspend", "ta ", "idle", "dormant")),
+    ("other", ("never", "predrill", "re-class", "reclass", "blowout")),
+    ("plugged", ("junk",)),
+    ("shut_in", ("temporarily", "shut", "closed", "inactive", "suspend", "ta ", "idle", "dormant")),
     ("plugged", ("plug", "p&a", "pa ", "abandon", "dry", "reclaim")),
     ("injection", ("inject", "disposal", "swd", "storage")),
     ("permitted", ("permit", "licen", "location", "proposed", "approved", "expired")),
@@ -135,6 +137,9 @@ class Well:
     kind: str = "well"        # "well" | "rig" | "field"
     raw: dict[str, Any] = field(default_factory=dict)
     labels: dict[str, str] = field(default_factory=dict)
+    # Related tables published by the source, e.g. {"Casing and leak-off tests": {"kind": "completions",
+    #   "labels": {...}, "rows": [...]}}. Every column is kept.
+    related: dict[str, Any] = field(default_factory=dict)
     source_url: str | None = None
     fetched_at: str = field(default_factory=lambda: datetime.now(timezone.utc).isoformat(timespec="seconds"))
 
@@ -159,8 +164,8 @@ def build_well(region: str, source: str, attrs: dict[str, Any], fmap: dict[str, 
         src = fmap.get(key)
         return attrs.get(src) if src else None
 
-    lat = lat if lat is not None else to_float(g("lat"))
-    lon = lon if lon is not None else to_float(g("lon"))
+    lat = to_float(lat) if lat is not None else to_float(g("lat"))
+    lon = to_float(lon) if lon is not None else to_float(g("lon"))
     if lat is None or lon is None:
         return None
     native = g("native_id") or attrs.get("OBJECTID") or attrs.get("objectid")

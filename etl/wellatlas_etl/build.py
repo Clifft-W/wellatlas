@@ -29,7 +29,8 @@ from typing import Any
 from .schema import shard_of, status_category
 
 log = logging.getLogger(__name__)
-SHARD_TARGET = 2000          # wells per detail shard
+SHARD_TARGET = 2000          # max wells per detail shard
+SHARD_BYTES = 700_000        # ...and roughly this many bytes, so one click downloads ~100-200 KB gzipped
 VOLATILE = {"fetched_at"}    # changes every run; kept out of shards so files stay identical
 
 # Words too common to be useful as a search shard key (they'd make giant shards)
@@ -63,6 +64,9 @@ def search_keys(name: str | None, operator: str | None, native_id: str | None) -
     compact = digits(native_id)
     if len(compact) >= 6:
         keys.add("id-" + compact[:6])
+    cname = digits(name)
+    if len(cname) >= 3 and cname[0].isdigit():
+        keys.add("n-" + cname[:3])
     return keys
 
 
@@ -91,7 +95,8 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                     seen.add(r["id"])
                     uniq.append(r)
             uniq.sort(key=lambda r: r["id"])
-            buckets = max(1, math.ceil(len(uniq) / SHARD_TARGET))
+            approx = sum(len(_dump({k: v for k, v in r.items() if k not in VOLATILE})) + 24 for r in uniq)
+            buckets = max(1, math.ceil(len(uniq) / SHARD_TARGET), math.ceil(approx / SHARD_BYTES))
             shards: dict[int, dict[str, Any]] = defaultdict(dict)
             safe = key.replace(":", "__")
             for r in uniq:
@@ -105,7 +110,9 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                 seq.write(_dump(feat) + "\n")
                 fallback.append(feat)
                 total += 1
-                shards[shard_of(r["id"], buckets)][r["id"]] = {k: v for k, v in r.items() if k not in VOLATILE}
+                rec = {k: v for k, v in r.items() if k not in VOLATILE}
+                rec["category"] = props["c"]  # same color category as the map dot
+                shards[shard_of(r["id"], buckets)][r["id"]] = rec
                 entry = [r["id"], r.get("name"), r.get("operator"), r.get("native_id"), r.get("region"),
                          r["lat"], r["lon"], safe]
                 for sk in search_keys(r.get("name"), r.get("operator"), r.get("native_id")):

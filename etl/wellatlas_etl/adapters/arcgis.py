@@ -106,7 +106,48 @@ def _point(geom: dict[str, Any] | None) -> tuple[float | None, float | None]:
     return None, None
 
 
+def read_related(cfg: dict[str, Any], session: requests.Session | None) -> dict[str, dict[str, Any]]:
+    """Fetch one related table and group its rows by the join key.
+
+    cfg: {"url": ".../FeatureServer/5001", "label": "Casing", "kind": "completions",
+          "key": "wlbNpdidWellbore", "drop": ["wlbName"]}
+    """
+    t = ArcGISLayer(cfg["url"], session=session)
+    labels = t.labels()
+    oid = t._oid_field()
+    drop = {oid, cfg["key"], *cfg.get("drop", [])}
+    grouped: dict[str, list[dict[str, Any]]] = {}
+    for feat in t.features():
+        a = feat.get("attributes", {})
+        k = a.get(cfg["key"])
+        if k is None:
+            continue
+        grouped.setdefault(str(k), []).append((a.get(oid) or 0, {c: v for c, v in a.items() if c not in drop}))
+    return {k: {"kind": cfg.get("kind", "other"),
+                "labels": {c: labels.get(c, c) for c in labels if c not in drop},
+                "rows": [r for _, r in sorted(rows, key=lambda x: x[0])]}
+            for k, rows in grouped.items()}
+
+
 def read_layer(region: str, source: str, cfg: dict[str, Any],
+               session: requests.Session | None = None) -> Iterator[Well]:
+    if cfg.get("related"):
+        # Small enough to hold in memory: read wells, then attach every related table to its well
+        wells = list(_read_main(region, source, cfg, session))
+        join = cfg.get("join_field") or cfg["related"][0]["key"]
+        for rc in cfg["related"]:
+            table = read_related(rc, session)
+            log.info("%s related '%s': %d wells have rows", source, rc["label"], len(table))
+            for w in wells:
+                hit = table.get(str(w.raw.get(join)))
+                if hit:
+                    w.related[rc["label"]] = hit
+        yield from wells
+        return
+    yield from _read_main(region, source, cfg, session)
+
+
+def _read_main(region: str, source: str, cfg: dict[str, Any],
                session: requests.Session | None = None) -> Iterator[Well]:
     layer = ArcGISLayer(cfg["url"], session=session)
     labels = layer.labels()
