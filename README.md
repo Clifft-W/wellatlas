@@ -88,12 +88,12 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | North Dakota (**live**) | Every well (hourly), basic headers, rigs | Production, well files and logs: NDIC subscription, $175/yr |
 | Texas | Wellbores (weekly), locations (nightly), imaged records | Production is by lease, not by well |
 | Oklahoma | RBDMS wells (nightly) | Production is kept by the Oklahoma Tax Commission |
-| Colorado | Well spots (daily), production summaries | none known |
+| Colorado (**live**) | Every well (daily file), production summaries | Production not loaded yet |
 | New Mexico, Montana | Well data (needs more research) | |
 | Alberta | ST37 well list (monthly), Petrinex production | Historical snapshots cost $10 each |
 | British Columbia | Well index, production, drilling, directional surveys | Other items by request |
 | Norway (**live**) | Every wellbore plus 9 related tables (NLOD licence) | Production is by field; log curves are in DISKOS |
-| United Kingdom | Offshore and England onshore wells; BGS onshore well data | NSTA doesn't publish Scotland, Wales or NI onshore |
+| United Kingdom (**live**) | Every offshore wellbore and England onshore wells; BGS onshore well data | Production is by field; NSTA doesn't publish Scotland, Wales or NI onshore |
 | Netherlands | Admin data, logs and cores after 5 years | Confidential for 5 years |
 | Australia (offshore) | NOPIMS reports, logs, core photos | Not everything is digitized yet |
 | New Zealand | Well list, reports (free RealMe login) | Released after 5 years or when the permit ends |
@@ -102,7 +102,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Mexico | Unclear since the CNH was dissolved in 2025 | Registries are moving to SENER/CNE |
 | Everywhere else | Field-level fallback (GEM GOGET), OpenStreetMap wells | Usually held by national oil companies; commercial databases are quote-only |
 
-Live feeds today: **North Dakota wells (about 44,000, refreshed hourly)**, **North Dakota active rigs**, and **every Norwegian wellbore (about 9,800)** with its history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos and mud data. Colorado's map service started requiring a login in December 2026, so it needs the shapefile download instead. Every other region above is catalogued with its source verified, and its adapter is the next step. The app labels each one "Free source found, loading soon" until it's live.
+Live feeds today (about **194,000 wells**, refreshed hourly): **North Dakota** (every well + active rigs), **Colorado** (every well, from ECMC's daily file), **Norway** (every wellbore plus 9 related tables: history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos, mud) and the **UK** (every offshore wellbore plus England's onshore wells). Argentina is next; its open-data portals were down when last tried (2026-12-12).
 
 ## Data use
 
