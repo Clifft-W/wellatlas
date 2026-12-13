@@ -884,7 +884,8 @@
       "last_verified": "2026-12-13",
       "verified_from": [
         "https://gis.conservation.ca.gov/server/rest/services/WellSTAR/Wells/MapServer/0",
-        "https://catalog.data.gov/dataset/wellstar-oil-and-gas-wells"
+        "https://catalog.data.gov/dataset/wellstar-oil-and-gas-wells",
+        "https://www.conservation.ca.gov/calgem/Pages/Wellstar-Public.aspx"
       ],
       "datasets": [
         {
@@ -931,9 +932,24 @@
           "description": "Well records (scanned files, logs) per well through CalGEM's Well Finder and WellSTAR public search",
           "format": "Web viewer",
           "url": "https://maps.conservation.ca.gov/doggr/wellfinder/"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production, injection and disposition per well (forms OG110, OG110B, OG110D) through WellSTAR's Bulk Data Download tool and the WellSTAR data dashboards",
+          "format": "Interactive download (CSV)",
+          "url": "https://wellstar-dashboard.conservation.ca.gov/"
         }
       ],
-      "missing": []
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "California publishes production per well only through WellSTAR's interactive Bulk Data Download and dashboards, which block automated access, so WellAtlas doesn't load it.",
+          "how_to_get": "Open WellSTAR (public entry, no login), go to Tools > Bulk Data Download, pick the production report and filter by API or field; or browse a well on the WellSTAR dashboards.",
+          "price": "Free",
+          "where": "https://wellstar-public.conservation.ca.gov/General/Account/PublicEntry"
+        }
+      ]
     },
     {
       "id": "US-FRACFOCUS",
