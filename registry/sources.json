@@ -283,7 +283,7 @@
       "iso": "US-OK",
       "agency": "Oklahoma Corporation Commission (OCC), Oil and Gas Conservation Division",
       "homepage": "https://oklahoma.gov/occ/divisions/oil-gas.html",
-      "status": "live",
+      "status": "partial",
       "verification": "verified",
       "last_verified": "2026-12-12",
       "verified_from": [
@@ -592,7 +592,7 @@
       "iso": "US-NM",
       "agency": "New Mexico Oil Conservation Division (OCD), Energy, Minerals and Natural Resources Department",
       "homepage": "https://www.emnrd.nm.gov/ocd/ocd-data/",
-      "status": "live",
+      "status": "partial",
       "verification": "verified",
       "last_verified": "2026-12-12",
       "verified_from": [
