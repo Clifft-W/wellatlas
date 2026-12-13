@@ -3,10 +3,15 @@ import type { ProdMeta, Production } from "./data";
 import { esc } from "./util";
 
 const SERIES = [
-  { key: "oil", idx: 6, label: "Oil", unit: "bbl", color: "#1f9d55" },
-  { key: "gas", idx: 10, label: "Gas", unit: "mcf", color: "#d9482b" },
-  { key: "water", idx: 18, label: "Water", unit: "bbl", color: "#2f7fd8" },
+  { key: "oil", label: "Oil", unit: "bbl", color: "#1f9d55" },
+  { key: "gas", label: "Gas", unit: "mcf", color: "#d9482b" },
+  { key: "water", label: "Water", unit: "bbl", color: "#2f7fd8" },
 ] as const;
+type Ix = { oil: number; gas: number; water: number; days: number };
+const indexOf = (meta: ProdMeta): Ix => {
+  const f = (k: string) => meta.columns.findIndex((c) => c.key === k);
+  return { oil: f("oil"), gas: f("gas"), water: f("water"), days: f("days") };
+};
 const ymLabel = (ym: number) => `${Math.floor(ym / 100)}-${String(ym % 100).padStart(2, "0")}`;
 const fmt = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
@@ -14,20 +19,21 @@ export interface ProdSummary { first: string; last: string; months: number; tota
   annual: Record<string, Record<string, number>>; recent: Record<string, unknown>[]; formations: string[] }
 
 /** Monthly totals across sidetracks and formations. */
-function monthly(p: Production) {
+function monthly(p: Production, ix: Ix) {
   const m = new Map<number, { oil: number; gas: number; water: number; days: number }>();
+  const v = (r: (string | number | null)[], i: number) => (i >= 0 ? (r[i] as number) || 0 : 0);
   for (const r of p.rows) {
     const ym = r[0] as number;
     const t = m.get(ym) || { oil: 0, gas: 0, water: 0, days: 0 };
-    t.oil += (r[6] as number) || 0; t.gas += (r[10] as number) || 0; t.water += (r[18] as number) || 0;
-    t.days = Math.max(t.days, (r[5] as number) || 0);
+    t.oil += v(r, ix.oil); t.gas += v(r, ix.gas); t.water += v(r, ix.water);
+    t.days = Math.max(t.days, v(r, ix.days));
     m.set(ym, t);
   }
   return [...m.entries()].sort((a, b) => a[0] - b[0]);
 }
 
-export function summarize(p: Production): ProdSummary {
-  const mon = monthly(p);
+export function summarize(p: Production, meta: ProdMeta): ProdSummary {
+  const mon = monthly(p, indexOf(meta));
   const totals = { oil: 0, gas: 0, water: 0 };
   const annual: Record<string, Record<string, number>> = {};
   for (const [ym, t] of mon) {
@@ -48,8 +54,10 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
       plugged before ${esc(meta.years[0])}, or used only for injection have no production reports.</p>`;
     return;
   }
-  const s = summarize(p);
-  const mon = monthly(p);
+  const s = summarize(p, meta);
+  const mon = monthly(p, indexOf(meta));
+  // hide columns that are empty for this well (e.g. sidetrack/status in North Dakota's files)
+  const show = meta.columns.map((_, i) => i === 0 || p.rows.some((r) => r[i] !== null && r[i] !== ""));
   const peak = mon.reduce((a, b) => (b[1].oil > a[1].oil ? b : a));
   el.innerHTML = `
     <dl class="facts">
@@ -68,10 +76,10 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
     ${meta.missing_years?.length ? `<p class="note"><b>Not loaded:</b> reports received in ${esc(meta.missing_years.join(", "))}. The source file couldn't be downloaded on the last sync, so totals may be low.</p>` : ""}
     <div class="chart-head"><h3>Every report <span class="count">${p.rows.length}</span></h3>
       <button class="linkish" id="prod-csv">Copy as CSV</button></div>
-    <div class="scroll prod-table"><table class="ds"><thead><tr>${meta.columns.map((c) =>
-      `<th>${esc(c.label)}${c.unit ? ` <small>(${esc(c.unit)})</small>` : ""}</th>`).join("")}</tr></thead><tbody>${
-      p.rows.slice().reverse().slice(0, 600).map((r) => `<tr>${r.map((v, i) =>
-        `<td>${esc(i === 0 ? ymLabel(v as number) : i === 4 ? p.ops[v as number] : v ?? "")}</td>`).join("")}</tr>`).join("")}</tbody></table>
+    <div class="scroll prod-table"><table class="ds"><thead><tr>${meta.columns.map((c, i) => show[i] ?
+      `<th>${esc(c.label)}${c.unit ? ` <small>(${esc(c.unit)})</small>` : ""}</th>` : "").join("")}</tr></thead><tbody>${
+      p.rows.slice().reverse().slice(0, 600).map((r) => `<tr>${r.map((v, i) => show[i] ?
+        `<td>${esc(i === 0 ? ymLabel(v as number) : i === 4 ? p.ops[v as number] : v ?? "")}</td>` : "").join("")}</tr>`).join("")}</tbody></table>
       ${p.rows.length > 600 ? `<p class="note">Showing the 600 most recent of ${p.rows.length} reports. Copy as CSV includes all of them.</p>` : ""}</div>`;
 
   const svg = el.querySelector<SVGSVGElement>("svg")!;

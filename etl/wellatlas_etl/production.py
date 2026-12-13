@@ -47,6 +47,15 @@ CO_COLUMNS = [  # (key, label, unit) in row order
 ]
 
 
+ND_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Sidetrack", ""), ("formation", "Pool", ""), ("status", "Status", ""),
+    ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "bbl"),
+    ("oil_sales", "Oil runs (sold)", "bbl"), ("gas", "Gas produced", "mcf"), ("gas_sales", "Gas sold", "mcf"),
+    ("flared", "Gas flared", "mcf"), ("water", "Water produced", "bbl"),
+]
+COLUMNS = {"co_production": CO_COLUMNS, "nd_production": ND_COLUMNS}
+
+
 def _num(v: str | None) -> int | float | None:
     if v in (None, "", "NULL"):
         return None
@@ -116,31 +125,79 @@ def split_co_year(data: bytes, out_dir: Path) -> int:
     return n
 
 
+def split_nd_month(data: bytes, out_dir: Path) -> int:
+    """Split one North Dakota Monthly Production Report workbook (sheet 'Oil') into bucket files."""
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True)
+    ws = wb["Oil"] if "Oil" in wb.sheetnames else wb[wb.sheetnames[0]]
+    it = ws.iter_rows(values_only=True)
+    head = [str(h) for h in next(it)]
+    ix = {h: i for i, h in enumerate(head)}
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    for r in it:
+        api, rd = r[ix["API_WELLNO"]], r[ix["ReportDate"]]
+        if api is None or rd is None:
+            continue
+        a = str(int(api)).rjust(14, "0")
+        wid = f"US-ND:{a[0:2]}-{a[2:5]}-{a[5:10]}-{a[10:12]}-{a[12:14]}"
+        ym = rd.year * 100 + rd.month
+        w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+        op = str(r[ix["Company"]] or "").strip()
+        if op not in w["ops"]:
+            w["ops"].append(op)
+        g = lambda c: _num(None if r[ix[c]] is None else str(r[ix[c]]))  # noqa: E731
+        w["rows"].append([ym, "", str(r[ix["Pool"]] or "").strip(), "", w["ops"].index(op),
+                          g("Days"), g("Oil"), g("Runs"), g("Gas"), g("GasSold"), g("Flared"), g("Wtr")])
+        n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+def nd_monthly_files(index_url: str, session: requests.Session) -> dict[str, str]:
+    """Discover North Dakota's monthly Excel files from its index page (new months appear monthly)."""
+    import re
+    html = session.get(index_url, timeout=120).text
+    base = index_url.rsplit("/", 1)[0] + "/mpr/"
+    return {f"{y}_{m}": base + fn for y, m, fn in
+            re.findall(r'year: "(\d{4})", month: "(\d{2})", fileName: "([^"]+\.xlsx)"', html)}
+
+
+SPLITTERS = {"co_production": split_co_year, "nd_production": split_nd_month}
+
+
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,
                     session: requests.Session | None = None) -> dict[str, Any]:
     """Refresh changed years. Returns a status dict for the manifest."""
     s = session or requests.Session()
     s.headers.setdefault("User-Agent", UA)
     cache = cache_root / key.replace(":", "__")
+    files = cfg.get("year_urls") or nd_monthly_files(cfg["index_url"], s)
+    split = SPLITTERS[cfg["type"]]
     changed, rows = [], 0
-    for year, url in sorted(cfg["year_urls"].items()):
+    for name, url in sorted(files.items()):
         data = fetch_if_changed(url, cache, s)
         if data is None:
             continue
-        n = split_co_year(data, cache / str(year))
-        changed.append(year)
+        n = split(data, cache / str(name))
+        changed.append(name)
         rows += n
-        log.info("%s %s: %d production rows", key, year, n)
+        log.info("%s %s: %d production rows", key, name, n)
     years = sorted(p.name for p in cache.iterdir() if p.is_dir()) if cache.exists() else []
     from datetime import date
-    expected = [y for y in cfg["year_urls"] if int(y) < date.today().year]  # the current year's file may not exist yet
+    # the current year's file may not exist yet (yearly sources); monthly sources are discovered, so all are expected
+    expected = [y for y in files if not cfg.get("year_urls") or int(y) < date.today().year]
     missing = sorted(set(expected) - set(years))
     if missing:
         log.warning("%s: no data for years %s (download failed or file not found)", key, missing)
     return {"changed_years": changed, "rows_processed": rows, "years": years, "missing_years": missing}
 
 
-def build_production(cache_root: Path, out_root: Path, key: str) -> dict[str, Any] | None:
+def build_production(cache_root: Path, out_root: Path, key: str, kind: str = "co_production") -> dict[str, Any] | None:
     """Merge cached years into per-bucket gzip files. Returns manifest info or None if no data."""
     cache = cache_root / key.replace(":", "__")
     years = sorted(p for p in cache.iterdir() if p.is_dir()) if cache.exists() else []
@@ -179,4 +236,4 @@ def build_production(cache_root: Path, out_root: Path, key: str) -> dict[str, An
         (out / f"{b}.json.gz").write_bytes(_gz(merged))
     return {"path": f"prod/{safe}", "buckets": PROD_BUCKETS, "wells": wells_with_data,
             "first_month": first, "last_month": last, "years": [p.name for p in years],
-            "columns": [{"key": k, "label": l, "unit": u} for k, l, u in CO_COLUMNS]}
+            "columns": [{"key": k, "label": l, "unit": u} for k, l, u in COLUMNS[kind]]}

@@ -29,12 +29,13 @@
       "homepage": "https://www.dmr.nd.gov/oilgas/",
       "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-11",
+      "last_verified": "2026-12-12",
       "verified_from": [
         "https://www.dmr.nd.gov/oilgas/publications.pdf",
         "https://www.dmr.nd.gov/oilgas/feeservices/flatfiles/flatfiles.asp",
         "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/OilGasPublicMapDataVectorTiles/Rigs/FeatureServer/0",
-        "https://gis.dmr.nd.gov/dmrpublicservices/rest/services?f=json"
+        "https://gis.dmr.nd.gov/dmrpublicservices/rest/services?f=json",
+        "https://www.dmr.nd.gov/oilgas/mprindex.asp"
       ],
       "datasets": [
         {
@@ -154,29 +155,49 @@
             "url": "https://gis.dmr.nd.gov/dmrpublicservices/rest/services/Horizontal_Well_Bore/FeatureServer",
             "todo": "Draw lateral paths as lines on the map"
           }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly Production Report: every well capable of producing, with oil, water, gas, gas sold, flared gas, oil runs and days produced, by pool and operator. Excel from May 2015; PDF only from 2003 to April 2015",
+          "format": "Excel (monthly) and PDF",
+          "update_frequency": "monthly",
+          "url": "https://www.dmr.nd.gov/oilgas/mprindex.asp",
+          "adapter": {
+            "type": "nd_production",
+            "for_source": "US-ND:wells",
+            "index_url": "https://www.dmr.nd.gov/oilgas/mprindex.asp"
+          }
         }
       ],
       "missing": [
         {
           "kind": "production",
-          "reason": "Well-level production, scout tickets, decline curves and statewide production files are part of NDIC's paid Basic Subscription.",
-          "how_to_get": "Buy the NDIC Basic Subscription from the Oil and Gas Division website.",
-          "price": "$175.00 per year",
-          "where": "https://www.dmr.nd.gov/oilgas/"
+          "reason": "Free monthly well-level production is published as Excel only from May 2015. Earlier months (2003 to April 2015) are free PDFs, which WellAtlas doesn't parse; complete histories, cumulative volumes and decline curves are subscription data.",
+          "how_to_get": "Read the free PDFs on the Monthly Production Report page, or buy the Basic subscription (per-well production and injection histories) or the Premium subscription (statewide well production).",
+          "price": "Basic $100/year; Premium $500/year",
+          "where": "https://www.dmr.nd.gov/oilgas/publications.pdf"
         },
         {
           "kind": "documents",
-          "reason": "Scanned well files, case files and hearing audio are in the paid subscription tiers.",
-          "how_to_get": "NDIC Basic Subscription. Check its terms before republishing anything in a public app.",
-          "price": "$175.00 per year (Basic)",
-          "where": "https://www.dmr.nd.gov/oilgas/"
+          "reason": "Scanned well files (forms, geological reports, DST and core analysis reports) are part of the paid Basic subscription.",
+          "how_to_get": "NDIC Basic subscription. Check its terms before republishing anything in a public app.",
+          "price": "$100/year (Basic)",
+          "where": "https://www.dmr.nd.gov/oilgas/publications.pdf"
         },
         {
           "kind": "logs",
-          "reason": "Digital and image well logs, log tops, core photos and thin sections are subscription-only.",
-          "how_to_get": "NDIC Basic Subscription.",
-          "price": "$175.00 per year (Basic)",
-          "where": "https://www.dmr.nd.gov/oilgas/"
+          "reason": "Digital and image well logs, NDIC log tops, cored intervals, core and thin-section photos are Premium subscription data.",
+          "how_to_get": "NDIC Premium subscription.",
+          "price": "$500/year (Premium)",
+          "where": "https://www.dmr.nd.gov/oilgas/publications.pdf"
+        },
+        {
+          "kind": "completions",
+          "reason": "Completion data and initial production tests are in the scout tickets, part of the paid Basic subscription.",
+          "how_to_get": "NDIC Basic subscription.",
+          "price": "$100/year (Basic)",
+          "where": "https://www.dmr.nd.gov/oilgas/publications.pdf"
         }
       ]
     },

@@ -86,7 +86,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 
 | Region | Free well-level data | Main gap |
 |---|---|---|
-| North Dakota (**live**) | Every well (hourly), basic headers, rigs | Production, well files and logs: NDIC subscription, $175/yr |
+| North Dakota (**live**) | Every well, active rigs, **monthly production per well since May 2015** | Pre-2015 production is PDF-only; well files $100/yr, logs $500/yr subscriptions |
 | Texas | Wellbores (weekly), locations (nightly), imaged records | Production is by lease, not by well |
 | Oklahoma | RBDMS wells (nightly) | Production is kept by the Oklahoma Tax Commission |
 | Colorado (**live**) | Every well (daily file) and **every monthly production report since 1999** | none known |

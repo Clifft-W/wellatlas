@@ -124,7 +124,7 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
         inp.oninput = () => panel.querySelectorAll<HTMLTableRowElement>("tr[data-k]").forEach((tr) =>
           (tr.hidden = !tr.dataset.k!.includes(inp.value.toLowerCase())));
       }
-      if (t === "ask") wireAsk(w, srcPath, prodMeta ? () => getProduction(prodMeta, w.id).then((p) => (p ? summarize(p) : null)) : undefined);
+      if (t === "ask") wireAsk(w, srcPath, prodMeta ? () => getProduction(prodMeta, w.id).then((p) => (p ? summarize(p, prodMeta) : null)) : undefined);
       if (t === "production" && prodMeta) {
         const box = panel.querySelector<HTMLElement>("#prod")!;
         getProduction(prodMeta, w.id)

@@ -84,7 +84,7 @@ def cmd_build(_: argparse.Namespace) -> int:
     manifest = build_all(DATA, reg)
     status = json.loads((DATA / "sync_status.json").read_text()) if (DATA / "sync_status.json").exists() else {}
     for src in registry.production_sources(reg):
-        info = production.build_production(DATA / "cache" / "prod", DATA / "out", src.key)
+        info = production.build_production(DATA / "cache" / "prod", DATA / "out", src.key, src.cfg["type"])
         if info and src.key in manifest["sources"]:
             st = status.get(f"prod:{src.key}", {})
             manifest["sources"][src.key]["prod"] = {**info, "synced_at": st.get("synced_at"), "ok": st.get("ok", True),
