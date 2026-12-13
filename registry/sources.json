@@ -952,6 +952,214 @@
       ]
     },
     {
+      "id": "US-UT",
+      "name": "Utah, USA",
+      "level": "subdivision",
+      "iso": "US-UT",
+      "agency": "Utah Division of Oil, Gas and Mining (DOGM), published by the Utah Geospatial Resource Center",
+      "homepage": "https://gis.utah.gov/products/sgid/energy/oil-gas-wells",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-13",
+      "verified_from": [
+        "https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/viewAGRC_WellData_Surf/FeatureServer/0",
+        "https://gis.utah.gov/products/sgid/energy/oil-gas-wells"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well in DOGM's database (about 40,500), harvested nightly: API, name, operator, field, county, status, type, elevations, legal location, lease and surface owner, directional flags, unit, and lifetime cumulative oil, gas and water",
+          "format": "ArcGIS FeatureServer (UGRC SGID)",
+          "update_frequency": "nightly",
+          "url": "https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/viewAGRC_WellData_Surf/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/viewAGRC_WellData_Surf/FeatureServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "operator": "Operator",
+              "status": "WellStatus",
+              "well_type": "WellType",
+              "county": "County",
+              "field_name": "FieldName"
+            },
+            "status_categories": {
+              "Producing": "producing",
+              "Active": "producing",
+              "Producing oil or gas zone or lateral/Active Injection zone or lateral": "producing",
+              "Shut-in": "shut_in",
+              "Inactive": "shut_in",
+              "Temporarily-abandoned": "shut_in",
+              "Drilling Operations Suspended": "drilling",
+              "Drilling Operations Suspended Conductor": "drilling",
+              "Drilling": "drilling",
+              "Approved Permit": "permitted",
+              "New Permit": "permitted",
+              "Plugged & Abandoned": "plugged",
+              "Location Abandoned - APD rescinded": "other",
+              "Returned APD (Unapproved)": "other",
+              "Test Well or Monitor Well": "other",
+              "Not available": "other"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well through DOGM's Oil and Gas Data Mining application (per-well queries and downloads); lifetime cumulatives are included in the well layer",
+          "format": "Web app",
+          "url": "https://oilgas.ogm.utah.gov/oilgasweb/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Utah shows monthly production per well through an interactive app; only lifetime cumulative oil, gas and water are in the bulk well layer that WellAtlas loads.",
+          "how_to_get": "Look the well up by API in DOGM's Oil and Gas data app and open its production tab (CSV export).",
+          "price": "Free",
+          "where": "https://oilgas.ogm.utah.gov/oilgasweb/"
+        }
+      ]
+    },
+    {
+      "id": "US-WY",
+      "name": "Wyoming, USA",
+      "level": "subdivision",
+      "iso": "US-WY",
+      "agency": "Wyoming Oil and Gas Conservation Commission (WOGCC); layer published by the Wyoming State Geological Survey",
+      "homepage": "https://wogcc.wyo.gov/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-13",
+      "verified_from": [
+        "https://portal.wsgs.wyo.gov/ags/rest/services/OilGas/SDE_All_WOGCCWells/FeatureServer/5",
+        "https://wogcc.wyo.gov/public-resources/help-with-website/codes-and-symbols"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well in WOGCC's well header download (about 208,000) as republished by WSGS: API, operator, well name, unit/lease, field, county, legal and bottom-hole location, bottom formation, class, status, measured and total depth, elevations",
+          "format": "ArcGIS FeatureServer (WSGS copy of the WOGCC well header download)",
+          "update_frequency": "periodic snapshot",
+          "url": "https://portal.wsgs.wyo.gov/ags/rest/services/OilGas/SDE_All_WOGCCWells/FeatureServer/5",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://portal.wsgs.wyo.gov/ags/rest/services/OilGas/SDE_All_WOGCCWells/FeatureServer/5",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "APINO",
+              "name": "WN",
+              "operator": "COMPANY",
+              "status": "STATUS",
+              "well_type": "WELL_CLASS",
+              "total_depth": "TD",
+              "county": "COUNTYTXT",
+              "field_name": "FIELD_NAME"
+            },
+            "name_fields": [
+              "UNIT_LEASE",
+              "WN"
+            ],
+            "status_labels": {
+              "PO": "Producing oil well",
+              "PG": "Producing gas well",
+              "DH": "Dry hole",
+              "SI": "Shut-in",
+              "TA": "Temporarily abandoned",
+              "PA": "Permanently abandoned",
+              "AI": "Active injector",
+              "DR": "Dormant",
+              "NI": "Notice of intent to abandon",
+              "SR": "Subsequent report of abandonment",
+              "EP": "Expired permit",
+              "AP": "Permit to drill",
+              "SP": "Well spudded",
+              "WP": "Waiting on approval",
+              "NR": "No report",
+              "SO": "Suspended operations",
+              "NO": "Denied permit",
+              "WD": "Withdrawn permit",
+              "FL": "Flowing",
+              "GL": "Gas lift",
+              "MW": "Monitor well"
+            },
+            "status_categories": {
+              "PO": "producing",
+              "PG": "producing",
+              "FL": "producing",
+              "GL": "producing",
+              "AI": "injection",
+              "SI": "shut_in",
+              "TA": "shut_in",
+              "DR": "shut_in",
+              "SO": "shut_in",
+              "NI": "shut_in",
+              "DH": "plugged",
+              "PA": "plugged",
+              "SR": "plugged",
+              "AP": "permitted",
+              "WP": "permitted",
+              "SP": "drilling",
+              "EP": "other",
+              "NO": "other",
+              "WD": "other",
+              "NR": "other",
+              "MW": "other"
+            },
+            "type_labels": {
+              "O": "Oil well",
+              "G": "Gas well",
+              "C": "Condensate",
+              "I": "Injector well",
+              "S": "Source well",
+              "D": "Disposal",
+              "M": "Monitor well",
+              "MW": "Monitor well",
+              "ST": "Strat test",
+              "GS": "Gas storage",
+              "GO": "Gas well (orphaned)",
+              "OO": "Oil well (orphaned)",
+              "DO": "Disposal (orphaned)",
+              "IO": "Injector (orphaned)",
+              "MO": "Monitor well (orphaned)",
+              "LW": "Landowner water well",
+              "AP": "Active permit"
+            },
+            "api_state": "49"
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well and lease through WOGCC's Data Explorer (WYDE), with downloads",
+          "format": "Web app",
+          "url": "https://dataexplorer.wogcc.wyo.gov/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "The well layer WellAtlas loads is WSGS's periodic copy of WOGCC's well header download, so recent status changes and new permits can lag.",
+          "how_to_get": "Check the well in WOGCC's Data Explorer for its current status.",
+          "price": "Free",
+          "where": "https://dataexplorer.wogcc.wyo.gov/"
+        },
+        {
+          "kind": "production",
+          "reason": "Wyoming production per well is in WOGCC's interactive Data Explorer, not in a bulk file WellAtlas loads.",
+          "how_to_get": "Search the API number in WOGCC's Data Explorer and export its production.",
+          "price": "Free",
+          "where": "https://dataexplorer.wogcc.wyo.gov/"
+        }
+      ]
+    },
+    {
       "id": "US-FRACFOCUS",
       "name": "United States: frac chemical disclosures (overlay)",
       "level": "overlay",

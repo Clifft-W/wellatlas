@@ -16,7 +16,7 @@ from typing import Any, Iterator
 
 import requests
 
-from ..schema import Well, apply_codes, auto_field_map, build_well
+from ..schema import Well, apply_codes, auto_field_map, build_well, make_id
 
 log = logging.getLogger(__name__)
 UA = "WellAtlas/0.1 (open-source well map; contact via project repo)"
@@ -161,6 +161,12 @@ def _read_main(region: str, source: str, cfg: dict[str, Any],
                        lat, lon, kind=kind, source_url=cfg["url"])
         if w:
             apply_codes(w, cfg)
+            if cfg.get("api_state"):  # e.g. Wyoming stores 105001 for API 49-001-05001
+                d = "".join(ch for ch in str(w.native_id) if ch.isdigit())
+                if d and len(d) <= 8:
+                    d = d.zfill(8)
+                    w.native_id = f"{cfg['api_state']}-{d[:3]}-{d[3:]}"
+                    w.id = make_id(region, w.native_id)
             if cfg.get("name_fields"):  # e.g. California: LeaseName + WellNumber
                 a = feat.get("attributes", {})
                 w.name = " ".join(str(a.get(f) or "").strip() for f in cfg["name_fields"]).strip() or w.name
