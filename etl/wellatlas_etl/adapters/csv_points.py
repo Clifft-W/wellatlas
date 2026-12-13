@@ -19,7 +19,7 @@ from .arcgis import UA
 def read_layer(region: str, source: str, cfg: dict[str, Any],
                session: requests.Session | None = None) -> Iterator[Well]:
     s = session or requests.Session()
-    s.headers.setdefault("User-Agent", UA)
+    s.headers["User-Agent"] = UA
     r = s.get(cfg["url"], timeout=300)
     r.raise_for_status()
     text = r.content.decode(cfg.get("encoding", "utf-8-sig"), errors="replace")

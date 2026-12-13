@@ -24,7 +24,7 @@ from .arcgis import UA
 def read_layer(region: str, source: str, cfg: dict[str, Any],
                session: requests.Session | None = None) -> Iterator[Well]:
     s = session or requests.Session()
-    s.headers.setdefault("User-Agent", UA)
+    s.headers["User-Agent"] = UA
     r = s.get(cfg["url"], timeout=600)
     r.raise_for_status()
     yield from read_zip(region, source, cfg, r.content)

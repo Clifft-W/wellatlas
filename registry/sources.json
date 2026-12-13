@@ -774,30 +774,101 @@
       "level": "subdivision",
       "iso": "US-MT",
       "agency": "Montana Board of Oil and Gas Conservation",
-      "homepage": null,
-      "status": "planned",
-      "verification": "partial",
-      "last_verified": "2026-12-10",
+      "homepage": "https://bogapps.dnrc.mt.gov/dataminer/",
+      "status": "integrated",
+      "verification": "verified",
+      "last_verified": "2026-12-12",
       "verified_from": [
-        "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer/11"
+        "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/MapServer/11",
+        "https://bogwebfiles.dnrc.mt.gov/Reporting/",
+        "https://bogfiles.dnrc.mt.gov/Reporting/Production/Historical/MT_Historical_Production.zip",
+        "https://bogfiles.dnrc.mt.gov/Reporting/MonthlyUpdates/MT_MonthlyUpdate.zip"
       ],
       "datasets": [
         {
           "kind": "locations",
           "access": "free",
-          "description": "BOG DataMiner FeatureServer (several well-type layers)",
-          "format": "ArcGIS FeatureServer",
-          "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer",
+          "description": "Every well in the Board's database (about 42,000): API, operator, well name, status, type, legal location, completion date, field, total depth",
+          "format": "ArcGIS MapServer (DNRC)",
+          "update_frequency": "daily",
+          "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/MapServer/11",
           "adapter": {
             "type": "arcgis",
-            "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/FeatureServer",
-            "layer": "all",
-            "fields": "auto",
-            "todo": "Enumerate the well layers in this service and add one adapter per layer"
+            "url": "https://gis.dnrc.mt.gov/arcgis/rest/services/BOG/DataMiner/MapServer/11",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "API_WellNo",
+              "name": "Well_Nm",
+              "operator": "CoName",
+              "status": "Status",
+              "well_type": "Type",
+              "total_depth": "DTD",
+              "field_name": "Reg_Field"
+            },
+            "status_categories": {
+              "Producing": "producing",
+              "Completed": "producing",
+              "Active Injection": "injection",
+              "Permitted Injection Well": "injection",
+              "Shut In": "shut_in",
+              "Temporarily Abandoned": "shut_in",
+              "Abandoned - Unapproved": "shut_in",
+              "Abandoned": "shut_in",
+              "Revoked Inj. Permit": "shut_in",
+              "P&A - Approved": "plugged",
+              "Permit to Drill": "permitted",
+              "Spudded": "drilling",
+              "Expired, Not Released": "other",
+              "Not Completed": "other",
+              "Domestic": "other",
+              "Water Well, Completed": "other",
+              "Water Well, Released": "other",
+              "Other": "other",
+              "Unknown": "other"
+            }
           }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly oil/condensate, gas, water and days produced for every well and formation: the Board's full historical file plus its monthly update",
+          "format": "Zipped tab-delimited text (MBOGC)",
+          "update_frequency": "monthly",
+          "url": "https://bogfiles.dnrc.mt.gov/Reporting/Production/Historical/MT_Historical_Production.zip",
+          "adapter": {
+            "type": "mt_production",
+            "for_source": "US-MT:wells",
+            "file_urls": {
+              "historical": "https://bogfiles.dnrc.mt.gov/Reporting/Production/Historical/MT_Historical_Production.zip",
+              "update": "https://bogfiles.dnrc.mt.gov/Reporting/MonthlyUpdates/MT_MonthlyUpdate.zip"
+            }
+          }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Well history, formations, perforations, UIC monitoring and lease data through the Data Miner web app (CSV export per query)",
+          "format": "Web app (CSV export)",
+          "url": "https://bogapps.dnrc.mt.gov/dataminer/"
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Scanned well files and logs per well, linked from Data Miner's well pages",
+          "format": "Web viewer",
+          "url": "https://bogapps.dnrc.mt.gov/dataminer/"
         }
       ],
-      "missing": []
+      "missing": [
+        {
+          "kind": "documents",
+          "reason": "Scanned well files are viewable per well in Data Miner but aren't offered as a bulk download, so WellAtlas doesn't copy them.",
+          "how_to_get": "Search the well by API number in Montana's Data Miner and open its well files.",
+          "price": "Free",
+          "where": "https://bogapps.dnrc.mt.gov/dataminer/Wells/Wells.aspx"
+        }
+      ]
     },
     {
       "id": "US-FRACFOCUS",
@@ -841,17 +912,32 @@
       "level": "subdivision",
       "iso": "CA-AB",
       "agency": "Alberta Energy Regulator (AER)",
-      "homepage": "https://www.aer.ca/",
-      "status": "planned",
+      "homepage": "https://www.aer.ca/data-and-performance-reports/statistical-reports/st37",
+      "status": "integrated",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-12",
       "verified_from": [
+        "https://www.aer.ca/data-and-performance-reports/statistical-reports/st37",
+        "https://static.aer.ca/prd/documents/sts/st37/ST_37_Excel.zip",
         "https://www1.aer.ca/productcatalogue/10.html",
-        "https://www1.aer.ca/ProductCatalogue/19.html",
-        "https://www1.aer.ca/ProductCatalogue/219.html",
-        "https://www1.aer.ca/productcatalogue/395.html"
+        "https://www1.aer.ca/ProductCatalogue/718.html",
+        "https://www1.aer.ca/ProductCatalogue/514.html"
       ],
       "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well licence in Alberta (about 540,000) from AER's ST37 List of Wells: surface location, UWI, well name, licensee, licence status, spud and final drill dates, total depth, plus every drilling event and production string (fluid, mode, type, field and pool codes)",
+          "format": "Excel package (ST37, current month free)",
+          "update_frequency": "monthly",
+          "url": "https://static.aer.ca/prd/documents/sts/st37/ST_37_Excel.zip",
+          "adapter": {
+            "type": "ab_st37",
+            "url": "https://static.aer.ca/prd/documents/sts/st37/ST_37_Excel.zip",
+            "page_url": "https://www.aer.ca/data-and-performance-reports/statistical-reports/st37",
+            "layer": "wells"
+          }
+        },
         {
           "kind": "headers",
           "access": "free",
@@ -875,12 +961,26 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Well lists and production information published through Petrinex",
-          "format": "Petrinex public reports",
-          "url": "https://www1.aer.ca/productcatalogue/395.html"
+          "description": "Monthly volumes per well from Petrinex's public Conventional Volumetric data: oil, condensate, gas and water produced, water and gas injected, gas vented and flared, hours on. Petrinex keeps a rolling window (January 2022 onward when checked); WellAtlas keeps every month it has loaded, so the history grows.",
+          "format": "Zipped CSV per month (Petrinex public data)",
+          "url": "https://www1.aer.ca/ProductCatalogue/718.html",
+          "update_frequency": "monthly",
+          "adapter": {
+            "type": "ab_production",
+            "for_source": "CA-AB:wells",
+            "url_template": "https://www.petrinex.gov.ab.ca/publicdata/API/Files/AB/Vol/{month}/CSV",
+            "first_month": "2022-01"
+          }
         }
       ],
       "missing": [
+        {
+          "kind": "production",
+          "reason": "Petrinex's free files only go back to January 2022. Older monthly production per well is in AER's Well Production Data file, which is sold.",
+          "how_to_get": "Buy one well's full history by UWI or licence number, or the All-Alberta file, from AER's Products and Services Catalogue.",
+          "price": "$10.00 per well (PDF/CSV); All-Alberta file $750.00 per month",
+          "where": "https://www1.aer.ca/ProductCatalogue/514.html"
+        },
         {
           "kind": "headers",
           "reason": "Only the current ST37 file is free. Historical monthly snapshots are sold individually.",
@@ -903,51 +1003,107 @@
       "level": "subdivision",
       "iso": "CA-BC",
       "agency": "BC Energy Regulator (BCER)",
-      "homepage": "https://www.bc-er.ca/",
-      "status": "planned",
+      "homepage": "https://www.bc-er.ca/data-reports/data-centre/",
+      "status": "integrated",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-13",
       "verified_from": [
         "https://www.bc-er.ca/data-reports/data-centre/",
-        "https://www.bcogc.ca/data-reports/data-centre"
+        "https://geoweb-ags.bc-er.ca/arcgis/rest/services/PASR/PASR_WELL_SURFACE_STATE_PT/MapServer/0",
+        "https://iris.bcogc.ca/download/prod_csv.zip",
+        "https://iris.bcogc.ca/download/well_index.csv"
       ],
       "datasets": [
         {
-          "kind": "headers",
+          "kind": "locations",
           "access": "free",
-          "description": "Complete Well Index",
-          "format": "Download (several formats)",
-          "url": "https://www.bc-er.ca/data-reports/data-centre/"
+          "description": "Every permitted well's surface location (about 35,000) with well authority number, name, operator, activity status, bore fluid, operation type and key dates",
+          "format": "ArcGIS MapServer (BCER)",
+          "update_frequency": "daily",
+          "url": "https://geoweb-ags.bc-er.ca/arcgis/rest/services/PASR/PASR_WELL_SURFACE_STATE_PT/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://geoweb-ags.bc-er.ca/arcgis/rest/services/PASR/PASR_WELL_SURFACE_STATE_PT/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "m",
+            "fields": {
+              "native_id": "WELL_AUTHORITY_NUMBER",
+              "name": "WELL_NAME",
+              "operator": "OPERATOR_ABBREVIATION",
+              "status": "WELL_ACTIVITY",
+              "well_type": "OPERATION_TYPE",
+              "field_name": "WELL_AREA_NAME"
+            },
+            "status_labels": {
+              "ABAN": "Abandoned",
+              "ABNZ": "Abandoned zone",
+              "ACT": "Active",
+              "WAG": "Well authorization granted",
+              "SUSP": "Suspended",
+              "COMP": "Completed",
+              "CANC": "Cancelled",
+              "CASE": "Cased",
+              "DSUS": "Drilling suspended",
+              "DRIL": "Drilling"
+            },
+            "status_categories": {
+              "ABAN": "plugged",
+              "ABNZ": "shut_in",
+              "ACT": "producing",
+              "WAG": "permitted",
+              "SUSP": "shut_in",
+              "COMP": "shut_in",
+              "CANC": "other",
+              "CASE": "shut_in",
+              "DSUS": "drilling",
+              "DRIL": "drilling"
+            },
+            "type_labels": {
+              "PROD": "Production",
+              "INJ": "Injection",
+              "DISP": "Disposal",
+              "OBS": "Observation",
+              "SRC": "Water source",
+              "STOR": "Storage",
+              "UND": "Undefined"
+            }
+          }
         },
         {
           "kind": "production",
           "access": "free",
-          "description": "Production data for all wells in B.C.",
-          "format": "Download",
-          "url": "https://www.bc-er.ca/data-reports/data-centre/"
+          "description": "Monthly oil, condensate, gas and water volumes and days produced for every zone of every well since 1954",
+          "format": "Zipped CSV (BCER)",
+          "update_frequency": "monthly",
+          "url": "https://iris.bcogc.ca/download/prod_csv.zip",
+          "adapter": {
+            "type": "bc_production",
+            "for_source": "CA-BC:wells",
+            "url": "https://iris.bcogc.ca/download/prod_csv.zip"
+          }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Well index: UWI, bottom hole, rig release date, formation, pool, classification, confidential release date",
+          "format": "CSV",
+          "url": "https://iris.bcogc.ca/download/well_index.csv"
         },
         {
           "kind": "completions",
           "access": "free",
-          "description": "Drilling data for all wells: casing, cementing, completions and workovers, pressure tests, fluid analysis",
-          "format": "Download",
-          "url": "https://www.bc-er.ca/data-reports/data-centre/"
-        },
-        {
-          "kind": "locations",
-          "access": "free",
-          "description": "Directional survey data and well surface-hole locations",
-          "format": "Download",
-          "url": "https://www.bc-er.ca/data-reports/data-centre/"
+          "description": "Drilling data for all wells: casing and cementing, completions and workovers, reservoir pressure tests, fluid analysis; hydraulic fracture summaries; directional surveys",
+          "format": "Zipped CSV",
+          "url": "https://iris.bcogc.ca/download/drill_csv.zip"
         }
       ],
       "missing": [
         {
-          "kind": "documents",
-          "reason": "Data not in the bulk downloads is requested case by case.",
-          "how_to_get": "Submit the BCER Well Data Request Form.",
-          "price": "Not yet researched",
-          "where": "https://www.bc-er.ca/contact/well-data-request-form"
+          "kind": "completions",
+          "reason": "BCER's drilling, completion, frac and directional survey files are free but WellAtlas doesn't load them into the well panel yet.",
+          "how_to_get": "Download the Drilling Data for All Wells zip (CSV) from the BCER Data Centre and filter by well authority number.",
+          "price": "Free",
+          "where": "https://www.bc-er.ca/data-reports/data-centre/"
         }
       ]
     },

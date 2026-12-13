@@ -92,9 +92,9 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Colorado (**live**) | Every well (daily file) and **every monthly production report since 1999** | none known |
 | New Mexico (**live**) | Every well in OCD's database (nightly), with links to each well's details page and scanned well files; **yearly production per well since 2024** (from New Mexico Tech's GO-TECH file, daily) | Monthly volumes and older years are only in OCD's FTP database extracts (free, but OCD doesn't publish the server address) |
 | Pennsylvania (**live**) | Every well DEP has a record for (daily), incl. conventional vs unconventional, formations, pads | Production only via DEP's free report form (CSV export, no bulk file); 200,000+ pre-permit wells have no record |
-| Montana | Well data (needs more research) | |
-| Alberta | ST37 well list (monthly), Petrinex production | Historical snapshots cost $10 each |
-| British Columbia | Well index, production, drilling, directional surveys | Other items by request |
+| Montana (**live**) | Every well (daily) and **monthly production per well and formation since 1986** | Scanned well files are per well in Data Miner (no bulk download) |
+| Alberta (**live**) | Every well licence from AER's ST37 (monthly) with drilling events and production strings; **monthly production per well from Petrinex since Jan 2022** (kept as it grows) | Production before 2022 is sold by AER ($10 per well, $750 for all of Alberta) |
+| British Columbia (**live**) | Every permitted well (daily) and **monthly production per zone since 1954** | Drilling, completion and frac files are free but not loaded yet |
 | Norway (**live**) | Every wellbore plus 9 related tables (NLOD licence) | Production is by field; log curves are in DISKOS |
 | United Kingdom (**live**) | Every offshore wellbore and England onshore wells; BGS onshore well data | Production is by field; NSTA doesn't publish Scotland, Wales or NI onshore |
 | Netherlands | Admin data, logs and cores after 5 years | Confidential for 5 years |
@@ -105,7 +105,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Mexico | Unclear since the CNH was dissolved in 2025 | Registries are moving to SENER/CNE |
 | Everywhere else | Field-level fallback (GEM GOGET), OpenStreetMap wells | Usually held by national oil companies; commercial databases are quote-only |
 
-Live feeds today (about **1,000,000 wells**, refreshed about every 1–2 hours; GitHub runs scheduled jobs on a best-effort basis): **North Dakota** (every well + active rigs), **Colorado** (every well, from ECMC's daily file), **Oklahoma** (every well in OCC's RBDMS file), **New Mexico** (every well in OCD's database), **Pennsylvania** (every well DEP has a record for), **Norway** (every wellbore plus 9 related tables: history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos, mud) and the **UK** (every offshore wellbore plus England's onshore wells). Argentina is next; its open-data portals were down when last tried (2026-12-12).
+Live feeds today (about **1,620,000 wells**, refreshed about every 1–2 hours; GitHub runs scheduled jobs on a best-effort basis): **North Dakota** (every well + active rigs), **Colorado** (every well, from ECMC's daily file), **Oklahoma** (every well in OCC's RBDMS file), **New Mexico** (every well in OCD's database), **Pennsylvania** (every well DEP has a record for), **Montana**, **Alberta**, **British Columbia**, **Norway** (every wellbore plus 9 related tables: history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos, mud) and the **UK** (every offshore wellbore plus England's onshore wells). Argentina is next; its open-data portals were still down when last tried (2026-12-13).
 
 ## Data use
 

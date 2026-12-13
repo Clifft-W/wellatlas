@@ -30,6 +30,8 @@ from .schema import shard_of
 
 log = logging.getLogger(__name__)
 PROD_BUCKETS = 1024
+_t = __import__("datetime").date.today()
+NOW_YM = _t.year * 100 + _t.month
 
 CO_NUMERIC = ["DaysProduced", "OilProduced", "OilSales", "OilAdjustment", "OilGravity", "GasProduced", "GasSales",
               "GasBtuSales", "GasUsedOnLease", "GasSrinkage", "GasPressureTubing", "GasPressureCasing", "FlaredVented",
@@ -58,7 +60,24 @@ NM_COLUMNS = [  # New Mexico Tech's GO-TECH file has yearly totals per well (fro
     ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "bbl"),
     ("gas", "Gas produced", "mcf"), ("water", "Water produced", "bbl"), ("water_inj", "Water injected", "bbl"),
 ]
-COLUMNS = {"co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS}
+MT_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Sidetrack", ""), ("formation", "Formation", ""), ("status", "Lease / unit", ""),
+    ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil + condensate", "bbl"),
+    ("gas", "Gas produced", "mcf"), ("water", "Water produced", "bbl"),
+]
+AB_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "UWI event", ""), ("formation", "Reporting facility", ""), ("status", "Facility type", ""),
+    ("operator", "Operator", ""), ("hours", "Hours on", "h"), ("oil", "Oil produced", "m³"), ("cond", "Condensate produced", "m³"),
+    ("gas", "Gas produced", "e³m³"), ("water", "Water produced", "m³"), ("water_inj", "Water injected", "m³"),
+    ("gas_inj", "Gas injected", "e³m³"), ("vent", "Gas vented", "e³m³"), ("flared", "Gas flared", "e³m³"),
+]
+BC_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Completion event", ""), ("formation", "Formation / pool", ""), ("status", "Area", ""),
+    ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "m³"),
+    ("cond", "Condensate produced", "m³"), ("gas", "Gas produced", "e³m³"), ("water", "Water produced", "m³"),
+]
+COLUMNS = {"bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+           "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year"}  # default: month
 
 
@@ -101,6 +120,14 @@ def fetch_if_changed(url: str, cache: Path, session: requests.Session) -> bytes 
     meta_p.parent.mkdir(parents=True, exist_ok=True)
     meta_p.write_text(json.dumps(meta, indent=1))
     return r.content
+
+
+def forget(url: str, cache: Path) -> None:
+    meta_p = cache / "http_meta.json"
+    if meta_p.exists():
+        meta = json.loads(meta_p.read_text())
+        meta.pop(url, None)
+        meta_p.write_text(json.dumps(meta, indent=1))
 
 
 def split_co_year(data: bytes, out_dir: Path) -> int:
@@ -214,33 +241,244 @@ def split_nm_gotech(data: bytes, out_dir: Path) -> int:
     return n
 
 
-SPLITTERS = {"co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+def split_mt(data: bytes, out_dir: Path) -> int:
+    """Split a Montana BOGC production zip (MT_HistoricalWellProduction.tab or MT_Update_Production_Well.tab)."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    # historical: MT_HistoricalWellProduction.tab; monthly: MT_Update_Production_Well.tab (skip PRU/lease and well-list files)
+    name = next(n for n in z.namelist() if n.lower().endswith(".tab") and "production" in n.lower()
+                and "pru" not in n.lower() and "welllist" not in n.lower().replace("_", ""))
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    with z.open(name) as fh:
+        for x in csv.DictReader(io.TextIOWrapper(fh, encoding="latin-1"), delimiter="\t"):
+            api, rd = (x.get("API_WellNo") or "").strip(), (x.get("Rpt_Date") or "").strip()
+            try:
+                mo, _, yr = rd.split("/")
+                ym = int(yr) * 100 + int(mo)
+            except ValueError:
+                continue
+            if not api:
+                continue
+            wid = f"US-MT:{api}"
+            w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+            op = (x.get("CoName") or "").strip()
+            if op not in w["ops"]:
+                w["ops"].append(op)
+            w["rows"].append([ym, "", (x.get("Formation") or "").strip(), (x.get("Lease_Unit") or "").strip(),
+                              w["ops"].index(op), _num(x.get("DAYS_PROD")), _num(x.get("BBLS_OIL_COND")),
+                              _num(x.get("MCF_GAS")), _num(x.get("BBLS_WTR"))])
+            n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+def ab_uwi(compact: str) -> str | None:
+    """Petrinex '100010206504W400' -> ST37 '00/01-02-065-04W4/0'."""
+    c = compact.strip()
+    if len(c) != 16 or c[0] != "1":
+        return None
+    return f"{c[1:3]}/{c[3:5]}-{c[5:7]}-{c[7:10]}-{c[10:12]}{c[12:14]}/{c[15]}"
+
+
+_AB_MAP: dict[str, str] = {}
+
+
+def _ab_wells(data_root: Path) -> dict[str, str]:
+    """UWI -> WellAtlas id for Alberta, from the wells file synced just before (every drilling event of a licence)."""
+    if not _AB_MAP:
+        raw = data_root / "raw" / "CA-AB__wells.ndjson"
+        if raw.exists():
+            with raw.open(encoding="utf-8") as fh:
+                for line in fh:
+                    r = json.loads(line)
+                    rel = r.get("related") or {}
+                    for u in ([r.get("native_id")]
+                              + [e.get("Well_UWI") for e in rel.get("Drilling events (bottom holes)", {}).get("rows", [])]
+                              + [e.get("Prod_String_UWI") for e in rel.get("Production strings", {}).get("rows", [])]):
+                        if u:
+                            _AB_MAP.setdefault(str(u), r["id"])
+                            _AB_MAP.setdefault(str(u).rsplit("/", 1)[0], r["id"])  # same location, any event
+            _AB_MAP["__loaded__"] = "1"
+        else:
+            log.warning("Alberta wells file not found; production will use UWI-based ids only")
+    return _AB_MAP
+
+
+AB_PRODUCTS = {("PROD", "OIL"): 6, ("PROD", "COND"): 7, ("PROD", "GAS"): 8, ("PROD", "WATER"): 9,
+               ("INJ", "WATER"): 10, ("INJ", "GAS"): 11, ("VENT", "GAS"): 12, ("FLARE", "GAS"): 13}
+
+
+def split_ab_month(data: bytes, out_dir: Path) -> int:
+    """Split one Petrinex Alberta Conventional Volumetric month (zip in zip, CSV) into bucket files.
+    Only rows whose From/To is a well (type WI) are kept; volumes are summed per well and month."""
+    from .schema import make_id
+    wells_map = _ab_wells(out_dir.parents[3])
+    z = zipfile.ZipFile(io.BytesIO(data))
+    inner = z.read(z.namelist()[0])
+    if inner[:2] == b"PK":
+        z2 = zipfile.ZipFile(io.BytesIO(inner))
+        inner = z2.read(next(n for n in z2.namelist() if n.lower().endswith(".csv")))
+    acc: dict[tuple[str, str], list[Any]] = {}
+    for x in csv.DictReader(io.StringIO(inner.decode("latin-1"))):
+        if x.get("FromToIDType") != "WI":
+            continue
+        col = AB_PRODUCTS.get((x.get("ActivityID") or "", x.get("ProductID") or ""))
+        hours = _num(x.get("Hours"))
+        if col is None and hours is None:
+            continue
+        uwi = ab_uwi(x.get("FromToIDIdentifier") or "")
+        if not uwi:
+            continue
+        wid = wells_map.get(uwi) or wells_map.get(uwi.rsplit("/", 1)[0]) or make_id("CA-AB", uwi)
+        y, m = (x.get("ProductionMonth") or "0-0").split("-")[:2]
+        key = (wid, uwi + "|" + (x.get("ReportingFacilityID") or ""))
+        row = acc.get(key)
+        if row is None:
+            row = acc[key] = [int(y) * 100 + int(m), uwi.rsplit("/", 1)[0], (x.get("ReportingFacilityName") or "").strip(),
+                              (x.get("ReportingFacilitySubTypeDesc") or "").strip(), (x.get("OperatorName") or "").strip()] + [None] * 9
+        if hours is not None:
+            row[5] = max(row[5] or 0, hours)
+        if col is not None:
+            v = _num(x.get("Volume"))
+            if v is not None:
+                row[col] = round((row[col] or 0) + v, 3)
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    for (wid, _), row in acc.items():
+        w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+        if row[4] not in w["ops"]:
+            w["ops"].append(row[4])
+        row[4] = w["ops"].index(row[4])
+        w["rows"].append(row)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return len(acc)
+
+
+def ab_monthly_files(cfg: dict[str, Any], cache: Path) -> dict[str, str]:
+    """Petrinex keeps a rolling window (2022-01 onward when checked). It sends no ETag, so: fetch a month
+    once, and re-fetch only the latest 3 months, at most weekly (operators amend recent months)."""
+    import datetime as _dt
+    today = _dt.date.today()
+    first = cfg.get("first_month", "2022-01")
+    y, m = map(int, first.split("-"))
+    months = []
+    while (y, m) <= (today.year, today.month):
+        months.append(f"{y:04d}-{m:02d}")
+        y, m = (y + 1, 1) if m == 12 else (y, m + 1)
+    stamp_p = cache / "fetched.json"
+    stamps = json.loads(stamp_p.read_text()) if stamp_p.exists() else {}
+    have = sorted(p.name for p in cache.iterdir() if p.is_dir()) if cache.exists() else []
+    latest = have[-1] if have else None
+    want = {}
+    for mo in months:
+        d = mo.replace("-", "_")
+        recent = latest is not None and d >= _shift(latest, -2)
+        age = (today - _dt.date.fromisoformat(stamps[mo])).days if mo in stamps else 999
+        if d not in have or (recent and age >= 7) or (latest is not None and d > latest):
+            want[d] = cfg["url_template"].format(month=mo)
+    return want
+
+
+def _shift(ym_dir: str, k: int) -> str:
+    y, m = map(int, ym_dir.split("_"))
+    m += k
+    while m < 1:
+        y, m = y - 1, m + 12
+    return f"{y:04d}_{m:02d}"
+
+
+def split_bc(data: bytes, out_dir: Path) -> int:
+    """Split BCER's prod_csv.zip (zone_prd.csv: every zone's monthly volumes since 1954) into bucket files."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    name = next(n for n in z.namelist() if n.lower() == "zone_prd.csv")
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    with z.open(name) as fh:
+        text = io.TextIOWrapper(fh, encoding="latin-1")
+        next(text)  # title line: "ZONE_PRD FILE"
+        for x in csv.DictReader(text):
+            x = {k.strip(): v for k, v in x.items() if k}
+            wa, per = (x.get("Wa_num") or "").strip(), (x.get("Prod_period") or "").strip()
+            if not wa or len(per) != 6 or not per.isdigit():
+                continue
+            wid = f"CA-BC:{wa}"
+            w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [""], "rows": []})
+            zone = "-".join(v for v in ((x.get("Formtn_code") or "").strip(), (x.get("Pool_seq") or "").strip()) if v)
+            w["rows"].append([int(per), (x.get("Compltn_event_seq") or "").strip(), zone, (x.get("Area_code") or "").strip(), 0,
+                              _num(x.get("Prod_days")), _num(x.get("Oil_prod_vol (m3)")), _num(x.get("Cond_prod_vol (m3)")),
+                              _num(x.get("Gas_prod_vol (e3m3)")), _num(x.get("Water_prod_vol (m3)"))])
+            n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,
                     session: requests.Session | None = None) -> dict[str, Any]:
     """Refresh changed years. Returns a status dict for the manifest."""
     s = session or requests.Session()
-    s.headers.setdefault("User-Agent", UA)
+    s.headers["User-Agent"] = UA
     cache = cache_root / key.replace(":", "__")
-    files = cfg.get("year_urls") or ({"all": cfg["url"]} if cfg.get("url") else nd_monthly_files(cfg["index_url"], s))
+    if cfg["type"] == "ab_production":
+        return _sync_ab(key, cfg, cache, s)
+    # "file_urls": named files merged in name order, later names win (e.g. historical, then update)
+    files = cfg.get("year_urls") or cfg.get("file_urls") or ({"all": cfg["url"]} if cfg.get("url") else nd_monthly_files(cfg["index_url"], s))
     split = SPLITTERS[cfg["type"]]
     changed, rows = [], 0
     for name, url in sorted(files.items()):
         data = fetch_if_changed(url, cache, s)
         if data is None:
             continue
-        n = split(data, cache / str(name))
+        try:
+            n = split(data, cache / str(name))
+        except Exception:
+            forget(url, cache)  # so the next run downloads it again instead of treating it as unchanged
+            raise
         changed.append(name)
         rows += n
         log.info("%s %s: %d production rows", key, name, n)
     years = sorted(p.name for p in cache.iterdir() if p.is_dir()) if cache.exists() else []
     from datetime import date
     # the current year's file may not exist yet (yearly sources); monthly sources are discovered, so all are expected
-    expected = [] if cfg.get("url") else [y for y in files if not cfg.get("year_urls") or int(y) < date.today().year]
+    expected = list(cfg["file_urls"]) if cfg.get("file_urls") else [] if cfg.get("url") else [y for y in files if not cfg.get("year_urls") or int(y) < date.today().year]
     missing = sorted(set(expected) - set(years))
     if missing:
         log.warning("%s: no data for years %s (download failed or file not found)", key, missing)
+    return {"changed_years": changed, "rows_processed": rows, "years": years, "missing_years": missing}
+
+
+def _sync_ab(key: str, cfg: dict[str, Any], cache: Path, s: requests.Session) -> dict[str, Any]:
+    import datetime as _dt
+    stamp_p = cache / "fetched.json"
+    changed, rows, missing = [], 0, []
+    for d, url in sorted(ab_monthly_files(cfg, cache).items()):
+        r = s.get(url, timeout=600)
+        if r.status_code == 404:  # not published yet (current month) or past the rolling window
+            continue
+        if not r.ok or r.content[:2] != b"PK":
+            missing.append(d)
+            continue
+        n = split_ab_month(r.content, cache / d)
+        stamps = json.loads(stamp_p.read_text()) if stamp_p.exists() else {}
+        stamps[d.replace("_", "-")] = _dt.date.today().isoformat()
+        stamp_p.write_text(json.dumps(stamps, indent=1, sort_keys=True))
+        changed.append(d)
+        rows += n
+        log.info("%s %s: %d well-months", key, d, n)
+    years = sorted(p.name for p in cache.iterdir() if p.is_dir()) if cache.exists() else []
     return {"changed_years": changed, "rows_processed": rows, "years": years, "missing_years": missing}
 
 
@@ -269,6 +507,12 @@ def build_production(cache_root: Path, out_root: Path, key: str, kind: str = "co
                     remap.append(m["ops"].index(op))
                 for r in w["rows"]:
                     m["rows"].append(r[:4] + [remap[r[4]]] + r[5:])
+        if not merged:
+            continue
+        for wid in list(merged):
+            merged[wid]["rows"] = [r for r in merged[wid]["rows"] if r[0] <= NOW_YM]  # typo'd future dates
+            if not merged[wid]["rows"]:
+                del merged[wid]
         if not merged:
             continue
         for w in merged.values():

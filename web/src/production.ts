@@ -18,7 +18,8 @@ const thisYear = new Date().getFullYear();
 const fmt = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
 export interface ProdSummary { first: string; last: string; months: number; totals: Record<string, number>;
-  annual: Record<string, Record<string, number>>; recent: Record<string, unknown>[]; formations: string[] }
+  annual: Record<string, Record<string, number>>; recent: Record<string, unknown>[]; formations: string[];
+  units: Record<string, string>; period: string }
 
 /** Monthly totals across sidetracks and formations. */
 function monthly(p: Production, ix: Ix) {
@@ -46,7 +47,9 @@ export function summarize(p: Production, meta: ProdMeta): ProdSummary {
   }
   return { first: ymLabel(mon[0][0]), last: ymLabel(mon[mon.length - 1][0]), months: mon.length, totals, annual,
     recent: mon.slice(-12).map(([ym, t]) => ({ month: ymLabel(ym), ...t })),
-    formations: [...new Set(p.rows.map((r) => String(r[2])))] };
+    formations: [...new Set(p.rows.map((r) => String(r[2])))],
+    units: Object.fromEntries(meta.columns.filter((c) => c.unit).map((c) => [c.key, c.unit])),
+    period: meta.period || "month" };
 }
 
 export function renderProduction(el: HTMLElement, p: Production | null, meta: ProdMeta, sourceName: string) {
@@ -60,23 +63,27 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
   const mon = monthly(p, indexOf(meta));
   const yearly = meta.period === "year";
   const per = yearly ? "year" : "month";
+  // units come from the source (Alberta reports m³ and e³m³; US states bbl and mcf)
+  const unit = (k: string, d: string) => meta.columns.find((c) => c.key === k)?.unit || d;
+  const U = { oil: unit("oil", "bbl"), gas: unit("gas", "mcf"), water: unit("water", "bbl") };
+  const series = SERIES.map((x) => ({ ...x, unit: U[x.key] }));
   const label = (ym: number) => ymLabel(ym) + (yearly && ym / 100 === thisYear ? " (to date)" : "");
   // hide columns that are empty for this well (e.g. sidetrack/status in North Dakota's files)
   const show = meta.columns.map((_, i) => i === 0 || p.rows.some((r) => r[i] !== null && r[i] !== ""));
   const peak = mon.reduce((a, b) => (b[1].oil > a[1].oil ? b : a));
   el.innerHTML = `
     <dl class="facts">
-      <div><dt>Cumulative oil</dt><dd class="mono">${fmt(s.totals.oil)} bbl</dd></div>
-      <div><dt>Cumulative gas</dt><dd class="mono">${fmt(s.totals.gas)} mcf</dd></div>
-      <div><dt>Cumulative water</dt><dd class="mono">${fmt(s.totals.water)} bbl</dd></div>
+      <div><dt>Cumulative oil</dt><dd class="mono">${fmt(s.totals.oil)} ${U.oil}</dd></div>
+      <div><dt>Cumulative gas</dt><dd class="mono">${fmt(s.totals.gas)} ${U.gas}</dd></div>
+      <div><dt>Cumulative water</dt><dd class="mono">${fmt(s.totals.water)} ${U.water}</dd></div>
       <div><dt>Reported</dt><dd class="mono">${esc(s.first)} to ${esc(s.last)}</dd></div>
-      <div><dt>Peak oil ${per}</dt><dd class="mono">${esc(label(peak[0]))}: ${fmt(peak[1].oil)} bbl</dd></div>
+      <div><dt>Peak oil ${per}</dt><dd class="mono">${esc(label(peak[0]))}: ${fmt(peak[1].oil)} ${U.oil}</dd></div>
       <div><dt>Formations</dt><dd>${esc(s.formations.join(", ") || "Not reported")}</dd></div>
     </dl>
     <div class="chart-head"><h3>${yearly ? "Yearly" : "Monthly"} volumes</h3>
       <div class="seg small" role="radiogroup" aria-label="Scale">
         <button role="radio" aria-checked="true" data-scale="log">Log</button><button role="radio" aria-checked="false" data-scale="lin">Linear</button></div></div>
-    <div class="legend-row">${SERIES.map((x) => `<span><i style="background:${x.color}"></i>${x.label} (${x.unit}/${per})</span>`).join("")}</div>
+    <div class="legend-row">${series.map((x) => `<span><i style="background:${x.color}"></i>${x.label} (${x.unit}/${per})</span>`).join("")}</div>
     <div class="fig prod-fig"><svg role="img" aria-label="${yearly ? "Yearly" : "Monthly"} oil, gas and water production"></svg><div class="tip" hidden></div></div>
     ${yearly ? `<p class="note">${esc(sourceName)} publishes yearly totals per well for the latest three years; WellAtlas keeps each year as it arrives. Monthly volumes and older years: see Data gaps.</p>` : ""}
     ${meta.missing_years?.length ? `<p class="note"><b>Not loaded:</b> reports received in ${esc(meta.missing_years.join(", "))}. The source file couldn't be downloaded on the last sync, so totals may be low.</p>` : ""}
@@ -136,7 +143,7 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
       c.setAttribute("x1", String(cx)); c.setAttribute("x2", String(cx));
       tip.hidden = false;
       tip.style.left = `${Math.min(cx + 10, W - 170)}px`;
-      tip.innerHTML = `<b>${label(near[0])}</b>${SERIES.map((sr) => `<br><i style="background:${sr.color}"></i>${sr.label}: ${fmt(near[1][sr.key])} ${sr.unit}`).join("")}${near[1].days ? `<br>${near[1].days} days produced` : ""}`;
+      tip.innerHTML = `<b>${label(near[0])}</b>${series.map((sr) => `<br><i style="background:${sr.color}"></i>${sr.label}: ${fmt(near[1][sr.key])} ${sr.unit}`).join("")}${near[1].days ? `<br>${near[1].days} days produced` : ""}`;
     };
     svg.onpointerleave = () => { tip.hidden = true; };
   };

@@ -27,7 +27,7 @@ class ArcGISLayer:
                  timeout: int = 60, polite_delay: float = 0.25):
         self.url = url.rstrip("/")
         self.s = session or requests.Session()
-        self.s.headers.setdefault("User-Agent", UA)
+        self.s.headers["User-Agent"] = UA
         self.timeout = timeout
         self.delay = polite_delay  # be gentle with state servers
         self._meta: dict[str, Any] | None = None
