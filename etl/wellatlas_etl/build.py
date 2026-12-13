@@ -111,9 +111,9 @@ def write_search(out: Path, other: dict[str, list[tuple[str, str]]], by_word: di
         if exact:
             n += 1
             er = rows(exact)
-            # too common to narrow a search on its own: keep a sample so a one-word search still shows wells
+            # too common to narrow a search on its own: keep an evenly spread sample (all regions) so a one-word search still shows wells
             put(prefix + "_", er if len(er) <= SEARCH_MAX else
-                '{"common":1,"sample":[' + ",".join(e for _, e in er[:SEARCH_SAMPLE]) + "]}")
+                '{"common":1,"sample":[' + ",".join(e for _, e in er[::-(-len(er) // SEARCH_SAMPLE)][:SEARCH_SAMPLE]) + "]}")
         groups: dict[str, list[str]] = defaultdict(list)
         for w in ws:
             if w != prefix:

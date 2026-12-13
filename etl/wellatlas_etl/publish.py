@@ -91,10 +91,12 @@ def check_budget(ledger: dict[str, Any] | None, list_ops: int, uploads: int, fin
 
 def client():
     import boto3  # imported here so tests don't need it
+    from botocore.config import Config
     acct = os.environ["CF_ACCOUNT_ID"].strip()
     return boto3.client("s3", endpoint_url=f"https://{acct}.r2.cloudflarestorage.com", region_name="auto",
                         aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"].strip(),
-                        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"].strip())
+                        aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"].strip(),
+                        config=Config(max_pool_connections=20))  # > the 16 upload threads
 
 
 def batch(uploads: list[tuple[str, Path]], room: int) -> tuple[list[tuple[str, Path]], bool]:
