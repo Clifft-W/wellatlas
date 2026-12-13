@@ -443,7 +443,7 @@
       "iso": "US-CO",
       "agency": "Colorado Energy & Carbon Management Commission (ECMC)",
       "homepage": "https://ecmc.colorado.gov/",
-      "status": "planned",
+      "status": "integrated",
       "verification": "verified",
       "last_verified": "2026-12-12",
       "verified_from": [
@@ -672,6 +672,93 @@
       ]
     },
     {
+      "id": "US-PA",
+      "name": "Pennsylvania, USA",
+      "level": "subdivision",
+      "iso": "US-PA",
+      "agency": "Pennsylvania Department of Environmental Protection (DEP), Office of Oil and Gas Management",
+      "homepage": "https://www.dep.pa.gov/DataandTools/Reports/Oil%20and%20Gas%20Reports/Pages/default.aspx",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-12",
+      "verified_from": [
+        "https://gis.dep.pa.gov/depgisprd/rest/services/OilGas_Collector/OG_Layers_OG_Well_Data/MapServer/0",
+        "https://greenport.pa.gov/ReportExtracts/OG/OilGasWellProdReport"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well DEP has a permit or record for (about 225,000): permit number, operator, type, status, permit/spud/plug dates, county and municipality, elevation, configuration (vertical/horizontal), conventional vs unconventional, target and producing formations, pad, latest inspection",
+          "format": "ArcGIS MapServer (DEP)",
+          "update_frequency": "daily",
+          "url": "https://gis.dep.pa.gov/depgisprd/rest/services/OilGas_Collector/OG_Layers_OG_Well_Data/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.dep.pa.gov/depgisprd/rest/services/OilGas_Collector/OG_Layers_OG_Well_Data/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "PERMIT_NUMBER",
+              "name": "WELL_NAME",
+              "operator": "OPERATOR",
+              "status": "WELL_STATUS",
+              "well_type": "WELL_TYPE",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "TOTAL_MAXIMUM_DEPTH",
+              "county": "COUNTY",
+              "field_name": "PRODUCING_FORMATIONS"
+            },
+            "status_categories": {
+              "Active": "producing",
+              "Regulatory Inactive Status": "shut_in",
+              "Abandoned": "shut_in",
+              "DEP Abandoned List": "shut_in",
+              "DEP Orphan List": "shut_in",
+              "Plugged OG Well": "plugged",
+              "DEP Plugged": "plugged",
+              "Plugged Unverified": "plugged",
+              "Operator Reported Not Drilled": "other",
+              "Proposed But Never Materialized": "other",
+              "Duplicate": "other",
+              "Cannot Be Located": "other",
+              "Uncharted Mined Through": "other"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production for unconventional wells since 2015 and annual production for conventional wells back to 1980, per well, as CSV",
+          "format": "Web form export (CSV), up to 13 reporting periods per export",
+          "url": "https://greenport.pa.gov/ReportExtracts/OG/OilGasWellProdReport"
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Historical and farm-line well locations from old maps, for wells DEP has no permit for",
+          "format": "ArcGIS MapServer (DEP)",
+          "url": "https://gis.dep.pa.gov/depgisprd/rest/services/OilGas_Collector/OG_Layers_Historic_Farmline/MapServer/0"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Pennsylvania publishes production only through an interactive report form (no bulk file), so WellAtlas doesn't load it yet.",
+          "how_to_get": "Open DEP's Oil and Gas Well Production report, pick up to 13 reporting periods (or enter a permit number for one well's full history), and click Export Report to get a CSV.",
+          "price": "Free",
+          "where": "https://greenport.pa.gov/ReportExtracts/OG/OilGasWellProdReport"
+        },
+        {
+          "kind": "locations",
+          "reason": "An estimated 200,000+ old wells drilled before modern permitting have no DEP record; some appear only as approximate historical or farm-line map locations.",
+          "how_to_get": "See DEP's historical and farm-line well layers, or the PA Geological Survey's well database (WIS).",
+          "price": "Free",
+          "where": "https://gis.dep.pa.gov/depgisprd/rest/services/OilGas_Collector/OG_Layers_Historic_Farmline/MapServer/0"
+        }
+      ]
+    },
+    {
       "id": "US-MT",
       "name": "Montana, USA",
       "level": "subdivision",
@@ -893,7 +980,7 @@
       "iso": "NO",
       "agency": "Norwegian Offshore Directorate (Sodir, formerly NPD)",
       "homepage": "https://www.sodir.no/en/about-us/open-data",
-      "status": "planned",
+      "status": "partial",
       "verification": "verified",
       "last_verified": "2026-12-12",
       "license": "Norwegian Licence for Open Government Data (NLOD)",
@@ -1073,7 +1160,7 @@
       "iso": "GB",
       "agency": "North Sea Transition Authority (NSTA); British Geological Survey (BGS)",
       "homepage": "https://nstauthority.co.uk/data-and-insights/",
-      "status": "planned",
+      "status": "partial",
       "verification": "verified",
       "last_verified": "2026-12-12",
       "verified_from": [
