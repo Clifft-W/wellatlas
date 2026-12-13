@@ -18,7 +18,7 @@ export interface Registry { kinds: Record<string, string>; access_levels: Record
 export interface ProdMeta { path: string; buckets: number; wells: number; first_month: number; last_month: number; years: string[];
   columns: { key: string; label: string; unit: string }[]; synced_at: string | null; ok: boolean; error: string | null; period?: "month" | "year"; missing_years?: string[] }
 export interface SourceStatus { path: string; count: number; buckets: number; synced_at: string | null; ok: boolean; error: string | null; prod?: ProdMeta }
-export interface Manifest { built_at: string; total: number; tiles: string | null; geojson: string | null; sample?: boolean; sources: Record<string, SourceStatus> }
+export interface Manifest { built_at: string; gz?: boolean; total: number; tiles: string | null; geojson: string | null; sample?: boolean; sources: Record<string, SourceStatus> }
 export interface Well {
   id: string; region: string; source: string; native_id: string; lat: number; lon: number;
   name: string | null; operator: string | null; status: string | null; well_type: string | null;
@@ -36,7 +36,9 @@ async function getJSON<T>(url: string): Promise<T> {
   return r.json() as Promise<T>;
 }
 
-export const loadManifest = () => getJSON<Manifest>(DATA_BASE + "manifest.json");
+// Detail and search files are gzipped when the manifest says so (gz: true); older data is plain JSON.
+let EXT = ".json";
+export const loadManifest = () => getJSON<Manifest>(DATA_BASE + "manifest.json").then((m) => { EXT = m.gz ? ".json.gz" : ".json"; return m; });
 export const loadRegistry = () => getJSON<Registry>(DATA_BASE + "registry.json");
 
 async function sha1Bucket(id: string, buckets: number): Promise<number> {
@@ -50,8 +52,11 @@ export async function getWell(m: Manifest, id: string, srcPath: string): Promise
   const src = Object.values(m.sources).find((s) => s.path === srcPath);
   if (!src || !src.buckets) return null;
   const b = await sha1Bucket(id, src.buckets);
-  const url = `${DATA_BASE}detail/${srcPath}/${b}.json`;
-  if (!shardCache.has(url)) shardCache.set(url, getJSON<Record<string, Well>>(url));
+  const url = `${DATA_BASE}detail/${srcPath}/${b}${EXT}`;
+  if (!shardCache.has(url)) shardCache.set(url, fetch(url).then((r) => {
+    if (!r.ok) throw new Error(`${r.status} ${url}`);
+    return gunzipJSON<Record<string, Well>>(r);
+  }));
   return (await shardCache.get(url)!)[id] ?? null;
 }
 
@@ -79,7 +84,7 @@ type Row = [string, string | null, string | null, string | null, string, number,
 type Shard = Row[] | { split?: number; common?: number; sample?: Row[] };
 const searchCache = new Map<string, Promise<Shard>>();
 const shard = (key: string) => {
-  if (!searchCache.has(key)) searchCache.set(key, fetch(`${DATA_BASE}search/${key}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
+  if (!searchCache.has(key)) searchCache.set(key, fetch(`${DATA_BASE}search/${key}${EXT}`).then((r) => (r.ok ? gunzipJSON<Shard>(r) : [])).catch(() => []));
   return searchCache.get(key)!;
 };
 /** Rows for one query word. Big prefixes are split into longer ones (see etl build.write_search).

@@ -86,14 +86,16 @@ async function cachedJSON<T>(env: Env, ctx: ExecutionContext, key: string): Prom
   if (hit) return hit.json() as Promise<T>;
   const obj = await env.DATA.get(key);
   if (!obj) return null;
-  const text = await obj.text();
+  const text = key.endsWith(".gz")
+    ? await new Response(obj.body.pipeThrough(new DecompressionStream("gzip"))).text()
+    : await obj.text();
   ctx.waitUntil(caches.default.put(cacheKey, new Response(text, {
     headers: { "content-type": "application/json", "cache-control": `public, max-age=${TTL(key)}` } })));
   return JSON.parse(text) as T;
 }
 
 // ------------------------------------------------------------------ /api/ask
-interface Manifest { sources: Record<string, { path: string; buckets: number }> }
+interface Manifest { gz?: boolean; sources: Record<string, { path: string; buckets: number }> }
 interface Region { id: string; name: string; agency: string; datasets: unknown[]; missing: unknown[]; verified_from: string[]; homepage: string | null }
 
 async function bucketOf(id: string, n: number) {
@@ -111,7 +113,7 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext) {
   const manifest = await cachedJSON<Manifest>(env, ctx, "manifest.json");
   const src = manifest && Object.values(manifest.sources).find((s) => s.path === body.src);
   if (!src) return json({ error: "unknown source" }, 404);
-  const shard = await cachedJSON<Record<string, any>>(env, ctx, `detail/${src.path}/${await bucketOf(body.wellId, src.buckets)}.json`);
+  const shard = await cachedJSON<Record<string, any>>(env, ctx, `detail/${src.path}/${await bucketOf(body.wellId, src.buckets)}.json${manifest.gz ? ".gz" : ""}`);
   const well = shard?.[body.wellId];
   if (!well) return json({ error: "unknown well" }, 404);
   const reg = await cachedJSON<{ regions: Region[]; default_missing: unknown }>(env, ctx, "registry.json");

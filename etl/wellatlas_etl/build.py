@@ -39,6 +39,13 @@ STOPWORDS = {"llc", "inc", "co", "corp", "company", "corporation", "oil", "gas",
              "well", "unit", "fed", "federal", "state", "sa", "de", "la", "el", "y"}
 
 
+def write_gz(path: Path, text: str) -> None:
+    """Detail and search files are stored gzipped (~8x smaller in R2; the browser unzips them).
+    mtime=0 and a fixed level keep the bytes identical when the content is, so unchanged files aren't re-uploaded."""
+    import gzip
+    path.with_name(path.name + ".gz").write_bytes(gzip.compress(text.encode("utf-8"), compresslevel=6, mtime=0))
+
+
 def _dump(obj: Any) -> str:
     return json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":"), default=str)
 
@@ -94,7 +101,7 @@ def write_search(out: Path, other: dict[str, list[tuple[str, str]]], by_word: di
 
     def put(key: str, data: Any) -> None:
         txt = data if isinstance(data, str) else "[" + ",".join(e for _, e in data) + "]"
-        (d / f"{key}.json").write_text(txt, encoding="utf-8")
+        write_gz(d / f"{key}.json", txt)
 
     n = 0
 
@@ -200,7 +207,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
             d = out / "detail" / safe
             d.mkdir(parents=True, exist_ok=True)
             for b, items in shards.items():
-                (d / f"{b}.json").write_text("{" + ",".join(items) + "}", encoding="utf-8")
+                write_gz(d / f"{b}.json", "{" + ",".join(items) + "}")
             del shards
             st = status.get(key, {})
             manifest_sources[key] = {"path": safe, "count": n, "buckets": buckets,
@@ -229,7 +236,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
     manifest = {"built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "total": total, "tiles": "wells.pmtiles" if (out / "wells.pmtiles").exists() else None,
                 "geojson": "wells.geojson" if (out / "wells.geojson").exists() else None,
-                "search": "search/", "sources": manifest_sources}
+                "search": "search/", "gz": True, "sources": manifest_sources}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
     shutil.copy(data.parent / "registry" / "sources.json", out / "registry.json")
     seq_path.unlink()

@@ -95,15 +95,17 @@ def test_build_writes_tiles_input_shards_search_and_manifest(tmp_path: Path, mon
     assert m["total"] == 5
     assert m["sources"]["US-XX:wells"]["buckets"] == 1
     assert m["sources"]["US-YY:wells"]["error"] == "HTTPError: 503"   # failures surface in the app
-    shard = json.loads((data / "out" / "detail" / "US-XX__wells" / "0.json").read_text())
+    import gzip
+    gz = lambda p: json.loads(gzip.decompress(p.read_bytes()))  # noqa: E731
+    shard = gz(data / "out" / "detail" / "US-XX__wells" / "0.json.gz")
     assert shard["US-XX:33-053-00003"]["raw"]["WELL_NAME"] == "Test 3"
     # search shards replace the database; files are deterministic so unchanged data re-uploads nothing
-    test1 = json.loads((data / "out" / "search" / "tes.json").read_text())
+    test1 = gz(data / "out" / "search" / "tes.json.gz")
     assert len(test1) == 5 and test1[0][0] == "US-XX:33-053-00001"
-    assert (data / "out" / "search" / "id-330530.json").exists()
-    first = (data / "out" / "detail" / "US-XX__wells" / "0.json").read_bytes()
+    assert (data / "out" / "search" / "id-330530.json.gz").exists()
+    first = (data / "out" / "detail" / "US-XX__wells" / "0.json.gz").read_bytes()
     build_all(data, {})
-    assert (data / "out" / "detail" / "US-XX__wells" / "0.json").read_bytes() == first
+    assert (data / "out" / "detail" / "US-XX__wells" / "0.json.gz").read_bytes() == first
     assert "fetched_at" not in shard["US-XX:33-053-00003"]
 
 
@@ -220,7 +222,8 @@ def test_search_splits_big_prefixes(tmp_path, monkeypatch):
                "occidental": [("b1", '["b1"]'), ("b2", '["b2"]')],
                "ocean": [("c1", '["c1"]')]}
     build.write_search(tmp_path, {"id-123456": [("z", '["z"]')]}, by_word)
-    rd = lambda k: _j.loads((tmp_path / "search" / f"{k}.json").read_text())
+    import gzip
+    rd = lambda k: _j.loads(gzip.decompress((tmp_path / "search" / f"{k}.json.gz").read_bytes()))  # noqa: E731
     assert rd("occ") == {"split": 4} and rd("occ_")["common"] == 1 and len(rd("occ_")["sample"]) == 5
     assert rd("occi") == [["b1"], ["b2"]]
     assert rd("oce") == [["c1"]] and rd("id-123456") == [["z"]]
