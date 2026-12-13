@@ -873,6 +873,69 @@
       ]
     },
     {
+      "id": "US-CA",
+      "name": "California, USA",
+      "level": "subdivision",
+      "iso": "US-CA",
+      "agency": "California Geologic Energy Management Division (CalGEM), Department of Conservation",
+      "homepage": "https://www.conservation.ca.gov/calgem/Online_Data",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-13",
+      "verified_from": [
+        "https://gis.conservation.ca.gov/server/rest/services/WellSTAR/Wells/MapServer/0",
+        "https://catalog.data.gov/dataset/wellstar-oil-and-gas-wells"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well in CalGEM's WellSTAR system (about 243,000): API, lease and well number, operator, field and area, county, status, type, spud date, legal location, directional flag, health-protection-zone flag",
+          "format": "ArcGIS MapServer (CalGEM WellSTAR)",
+          "update_frequency": "daily",
+          "url": "https://gis.conservation.ca.gov/server/rest/services/WellSTAR/Wells/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.conservation.ca.gov/server/rest/services/WellSTAR/Wells/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "API",
+              "name": "LeaseName",
+              "operator": "OperatorName",
+              "status": "WellStatus",
+              "well_type": "WellTypeLabel",
+              "spud_date": "SpudDate",
+              "county": "CountyName",
+              "field_name": "FieldName"
+            },
+            "status_categories": {
+              "Active": "producing",
+              "Idle": "shut_in",
+              "Plugged": "plugged",
+              "PluggedOnly": "plugged",
+              "New": "permitted",
+              "Canceled": "other",
+              "Unknown": "other",
+              "NotCalGEMJurisdiction": "other"
+            },
+            "name_fields": [
+              "LeaseName",
+              "WellNumber"
+            ]
+          }
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Well records (scanned files, logs) per well through CalGEM's Well Finder and WellSTAR public search",
+          "format": "Web viewer",
+          "url": "https://maps.conservation.ca.gov/doggr/wellfinder/"
+        }
+      ],
+      "missing": []
+    },
+    {
       "id": "US-FRACFOCUS",
       "name": "United States: frac chemical disclosures (overlay)",
       "level": "overlay",

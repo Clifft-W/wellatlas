@@ -142,7 +142,7 @@ def write_search(out: Path, other: dict[str, list[tuple[str, str]]], by_word: di
 def _color(r: dict[str, Any]) -> str:
     c = r.get("category") or status_category(r.get("status"), r.get("kind", "well"), r.get("well_type"))
     t = (r.get("well_type") or "").lower()
-    if c == "producing" and any(k in t for k in ("inject", "disposal", "storage")):
+    if c == "producing" and any(k in t for k in ("inject", "disposal", "storage", "steamflood", "waterflood", "cyclic steam", "pressure maintenance")):
         return "injection"
     return c
 

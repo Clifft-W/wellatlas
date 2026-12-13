@@ -161,4 +161,7 @@ def _read_main(region: str, source: str, cfg: dict[str, Any],
                        lat, lon, kind=kind, source_url=cfg["url"])
         if w:
             apply_codes(w, cfg)
+            if cfg.get("name_fields"):  # e.g. California: LeaseName + WellNumber
+                a = feat.get("attributes", {})
+                w.name = " ".join(str(a.get(f) or "").strip() for f in cfg["name_fields"]).strip() or w.name
             yield w
