@@ -12,7 +12,9 @@ const indexOf = (meta: ProdMeta): Ix => {
   const f = (k: string) => meta.columns.findIndex((c) => c.key === k);
   return { oil: f("oil"), gas: f("gas"), water: f("water"), days: f("days") };
 };
-const ymLabel = (ym: number) => `${Math.floor(ym / 100)}-${String(ym % 100).padStart(2, "0")}`;
+// Monthly sources store yyyymm; yearly ones (New Mexico) store yyyy00.
+const ymLabel = (ym: number) => ym % 100 === 0 ? String(ym / 100) : `${Math.floor(ym / 100)}-${String(ym % 100).padStart(2, "0")}`;
+const thisYear = new Date().getFullYear();
 const fmt = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 0 });
 
 export interface ProdSummary { first: string; last: string; months: number; totals: Record<string, number>;
@@ -56,6 +58,9 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
   }
   const s = summarize(p, meta);
   const mon = monthly(p, indexOf(meta));
+  const yearly = meta.period === "year";
+  const per = yearly ? "year" : "month";
+  const label = (ym: number) => ymLabel(ym) + (yearly && ym / 100 === thisYear ? " (to date)" : "");
   // hide columns that are empty for this well (e.g. sidetrack/status in North Dakota's files)
   const show = meta.columns.map((_, i) => i === 0 || p.rows.some((r) => r[i] !== null && r[i] !== ""));
   const peak = mon.reduce((a, b) => (b[1].oil > a[1].oil ? b : a));
@@ -65,16 +70,17 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
       <div><dt>Cumulative gas</dt><dd class="mono">${fmt(s.totals.gas)} mcf</dd></div>
       <div><dt>Cumulative water</dt><dd class="mono">${fmt(s.totals.water)} bbl</dd></div>
       <div><dt>Reported</dt><dd class="mono">${esc(s.first)} to ${esc(s.last)}</dd></div>
-      <div><dt>Peak oil month</dt><dd class="mono">${esc(ymLabel(peak[0]))}: ${fmt(peak[1].oil)} bbl</dd></div>
+      <div><dt>Peak oil ${per}</dt><dd class="mono">${esc(label(peak[0]))}: ${fmt(peak[1].oil)} bbl</dd></div>
       <div><dt>Formations</dt><dd>${esc(s.formations.join(", ") || "Not reported")}</dd></div>
     </dl>
-    <div class="chart-head"><h3>Monthly volumes</h3>
+    <div class="chart-head"><h3>${yearly ? "Yearly" : "Monthly"} volumes</h3>
       <div class="seg small" role="radiogroup" aria-label="Scale">
         <button role="radio" aria-checked="true" data-scale="log">Log</button><button role="radio" aria-checked="false" data-scale="lin">Linear</button></div></div>
-    <div class="legend-row">${SERIES.map((x) => `<span><i style="background:${x.color}"></i>${x.label} (${x.unit}/month)</span>`).join("")}</div>
-    <div class="fig prod-fig"><svg role="img" aria-label="Monthly oil, gas and water production"></svg><div class="tip" hidden></div></div>
+    <div class="legend-row">${SERIES.map((x) => `<span><i style="background:${x.color}"></i>${x.label} (${x.unit}/${per})</span>`).join("")}</div>
+    <div class="fig prod-fig"><svg role="img" aria-label="${yearly ? "Yearly" : "Monthly"} oil, gas and water production"></svg><div class="tip" hidden></div></div>
+    ${yearly ? `<p class="note">${esc(sourceName)} publishes yearly totals per well for the latest three years; WellAtlas keeps each year as it arrives. Monthly volumes and older years: see Data gaps.</p>` : ""}
     ${meta.missing_years?.length ? `<p class="note"><b>Not loaded:</b> reports received in ${esc(meta.missing_years.join(", "))}. The source file couldn't be downloaded on the last sync, so totals may be low.</p>` : ""}
-    <div class="chart-head"><h3>Every report <span class="count">${p.rows.length}</span></h3>
+    <div class="chart-head"><h3>${yearly ? "Every year" : "Every report"} <span class="count">${p.rows.length}</span></h3>
       <button class="linkish" id="prod-csv">Copy as CSV</button></div>
     <div class="scroll prod-table"><table class="ds"><thead><tr>${meta.columns.map((c, i) => show[i] ?
       `<th>${esc(c.label)}${c.unit ? ` <small>(${esc(c.unit)})</small>` : ""}</th>` : "").join("")}</tr></thead><tbody>${
@@ -90,7 +96,8 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
     if (!W) return;
     const x0 = mon[0][0], toIdx = (ym: number) => Math.floor(ym / 100) * 12 + (ym % 100) - 1;
     const span = Math.max(1, toIdx(mon[mon.length - 1][0]) - toIdx(x0));
-    const xs = (ym: number) => L + ((toIdx(ym) - toIdx(x0)) / span) * (W - L - R);
+    const pad = yearly ? 24 : 0;
+    const xs = (ym: number) => L + pad + ((toIdx(ym) - toIdx(x0)) / span) * (W - L - R - 2 * pad);
     const vals = mon.flatMap(([, t]) => SERIES.map((sr) => t[sr.key])).filter((v) => v > 0);
     const max = Math.max(1, ...vals);
     const min = scale === "log" ? Math.max(1, Math.min(...vals)) : 0;
@@ -115,8 +122,10 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
     svg.innerHTML = `
       ${ticks.map((v) => `<line x1="${L}" x2="${W - R}" y1="${ys(v)}" y2="${ys(v)}" class="grid"/>
         <text x="${L - 6}" y="${ys(v) + 4}" text-anchor="end" class="ax">${v >= 1e6 ? `${v / 1e6}M` : v >= 1e3 ? `${v / 1e3}k` : fmt(v)}</text>`).join("")}
-      ${years.map((y) => `<text x="${xs(y * 100 + 1)}" y="${H - 8}" text-anchor="middle" class="ax">${y}</text>`).join("")}
+      ${years.map((y) => `<text x="${xs(y * 100 + (yearly ? 0 : 1))}" y="${H - 8}" text-anchor="middle" class="ax">${y}</text>`).join("")}
       ${SERIES.map((sr) => `<path d="${path(sr.key)}" fill="none" stroke="${sr.color}" stroke-width="1.6" stroke-linejoin="round"/>`).join("")}
+      ${yearly ? SERIES.map((sr) => mon.filter(([, t]) => t[sr.key] > 0 || scale === "lin").map(([ym, t]) =>
+        `<circle cx="${xs(ym)}" cy="${ys(t[sr.key])}" r="3.5" fill="${sr.color}"/>`).join("")).join("") : ""}
       <line class="cursor" y1="${T}" y2="${H - B}" x1="-10" x2="-10"/>`;
     svg.onpointermove = (e) => {
       const bx = svg.getBoundingClientRect();
@@ -127,7 +136,7 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
       c.setAttribute("x1", String(cx)); c.setAttribute("x2", String(cx));
       tip.hidden = false;
       tip.style.left = `${Math.min(cx + 10, W - 170)}px`;
-      tip.innerHTML = `<b>${ymLabel(near[0])}</b>${SERIES.map((sr) => `<br><i style="background:${sr.color}"></i>${sr.label}: ${fmt(near[1][sr.key])} ${sr.unit}`).join("")}${near[1].days ? `<br>${near[1].days} days produced` : ""}`;
+      tip.innerHTML = `<b>${label(near[0])}</b>${SERIES.map((sr) => `<br><i style="background:${sr.color}"></i>${sr.label}: ${fmt(near[1][sr.key])} ${sr.unit}`).join("")}${near[1].days ? `<br>${near[1].days} days produced` : ""}`;
     };
     svg.onpointerleave = () => { tip.hidden = true; };
   };

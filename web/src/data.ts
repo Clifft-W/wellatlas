@@ -16,7 +16,7 @@ export interface Region {
 }
 export interface Registry { kinds: Record<string, string>; access_levels: Record<string, string>; regions: Region[]; default_missing: Omit<Missing, "kind"> }
 export interface ProdMeta { path: string; buckets: number; wells: number; first_month: number; last_month: number; years: string[];
-  columns: { key: string; label: string; unit: string }[]; synced_at: string | null; ok: boolean; error: string | null; missing_years?: string[] }
+  columns: { key: string; label: string; unit: string }[]; synced_at: string | null; ok: boolean; error: string | null; period?: "month" | "year"; missing_years?: string[] }
 export interface SourceStatus { path: string; count: number; buckets: number; synced_at: string | null; ok: boolean; error: string | null; prod?: ProdMeta }
 export interface Manifest { built_at: string; total: number; tiles: string | null; geojson: string | null; sample?: boolean; sources: Record<string, SourceStatus> }
 export interface Well {

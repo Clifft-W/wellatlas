@@ -598,7 +598,8 @@
       "verified_from": [
         "https://gis.emnrd.nm.gov/arcgis/rest/services/OCDView/API_Export/MapServer/0",
         "https://www.emnrd.nm.gov/wp-content/uploads/sites/6/FTPDataSetDescriptions.pdf",
-        "https://emnrd.state.nm.us/ocd/ocd-data/ftp-server/"
+        "https://emnrd.state.nm.us/ocd/ocd-data/ftp-server/",
+        "https://octane.nmt.edu/gotech/Petroleum_Data/allwells_zip/AllWells.zip"
       ],
       "datasets": [
         {
@@ -651,23 +652,32 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Monthly volumes for every well completion (table T_WC_VOL) in OCD's monthly full-table extracts, refreshed the first Monday of each month",
-          "format": "Zipped XML datasets on OCD's public FTP server (anonymous login)",
-          "update_frequency": "monthly",
-          "url": "https://www.emnrd.nm.gov/wp-content/uploads/sites/6/FTPDataSetDescriptions.pdf",
+          "description": "Yearly oil, gas, water and water-injection totals and days produced for every well, for the last three years (currently 2024 to 2026 to date), compiled by New Mexico Tech's GO-TECH project from OCD's monthly C-115 reports. WellAtlas keeps each year it has loaded, so the history grows over time.",
+          "format": "Zipped Access database (GO-TECH, New Mexico Tech)",
+          "update_frequency": "daily",
+          "url": "https://octane.nmt.edu/gotech/Petroleum_Data/allwells_zip/AllWells.zip",
           "adapter": {
             "type": "nm_production",
-            "todo": "Extracts are only on an anonymous FTP server (port 21) as large XML files; add an FTP download step in the sync job and parse T_WC_VOL"
+            "for_source": "US-NM:wells",
+            "url": "https://octane.nmt.edu/gotech/Petroleum_Data/allwells_zip/AllWells.zip"
           }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly volumes for every well completion since before 1995 (table T_WC_VOL) in OCD's monthly full-table extracts",
+          "format": "Zipped XML on OCD's anonymous FTP server",
+          "update_frequency": "monthly",
+          "url": "https://www.emnrd.nm.gov/wp-content/uploads/sites/6/FTPDataSetDescriptions.pdf"
         }
       ],
       "missing": [
         {
           "kind": "production",
-          "reason": "New Mexico publishes per-well production only as large monthly XML database extracts on an FTP server, which WellAtlas doesn't load yet.",
-          "how_to_get": "Connect to OCD's public FTP server with any FTP client (anonymous login) and download the OCDWCVolumes extract, or browse yearly per-well summaries on New Mexico Tech's free GO-TECH site.",
+          "reason": "WellAtlas shows yearly totals per well. Monthly volumes and years before 2024 are only in OCD's full database extracts, which are published on an FTP server whose address OCD's website doesn't list.",
+          "how_to_get": "Search one well's annual history on New Mexico Tech's free GO-TECH site, or ask OCD (ocd.admincomp@emnrd.nm.gov) for the public FTP address and download the OCDWCVolumes extract with any FTP client (anonymous login).",
           "price": "Free",
-          "where": "https://emnrd.state.nm.us/ocd/ocd-data/ftp-server/"
+          "where": "https://octane.nmt.edu/gotech/Petroleum_Data/allwells.aspx"
         }
       ]
     },

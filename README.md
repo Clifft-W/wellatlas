@@ -90,7 +90,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Texas | Wellbores (weekly), locations (nightly), imaged records | Production is by lease, not by well |
 | Oklahoma (**live**) | Every well in OCC's RBDMS file (nightly), with links to each well's scanned records | Production is kept by the Oklahoma Tax Commission (free lookup by lease, no bulk file) |
 | Colorado (**live**) | Every well (daily file) and **every monthly production report since 1999** | none known |
-| New Mexico (**live**) | Every well in OCD's database (nightly), with links to each well's details page and scanned well files | Per-well production is only in monthly XML extracts on OCD's anonymous FTP server (free; not loaded yet) |
+| New Mexico (**live**) | Every well in OCD's database (nightly), with links to each well's details page and scanned well files; **yearly production per well since 2024** (from New Mexico Tech's GO-TECH file, daily) | Monthly volumes and older years are only in OCD's FTP database extracts (free, but OCD doesn't publish the server address) |
 | Pennsylvania (**live**) | Every well DEP has a record for (daily), incl. conventional vs unconventional, formations, pads | Production only via DEP's free report form (CSV export, no bulk file); 200,000+ pre-permit wells have no record |
 | Montana | Well data (needs more research) | |
 | Alberta | ST37 well list (monthly), Petrinex production | Historical snapshots cost $10 each |

@@ -53,7 +53,13 @@ ND_COLUMNS = [
     ("oil_sales", "Oil runs (sold)", "bbl"), ("gas", "Gas produced", "mcf"), ("gas_sales", "Gas sold", "mcf"),
     ("flared", "Gas flared", "mcf"), ("water", "Water produced", "bbl"),
 ]
-COLUMNS = {"co_production": CO_COLUMNS, "nd_production": ND_COLUMNS}
+NM_COLUMNS = [  # New Mexico Tech's GO-TECH file has yearly totals per well (from OCD's C-115 reports)
+    ("ym", "Year", ""), ("sidetrack", "Sidetrack", ""), ("formation", "Pool", ""), ("status", "Completion status", ""),
+    ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "bbl"),
+    ("gas", "Gas produced", "mcf"), ("water", "Water produced", "bbl"), ("water_inj", "Water injected", "bbl"),
+]
+COLUMNS = {"co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS}
+PERIOD = {"nm_production": "year"}  # default: month
 
 
 def _num(v: str | None) -> int | float | None:
@@ -167,7 +173,48 @@ def nd_monthly_files(index_url: str, session: requests.Session) -> dict[str, str
             re.findall(r'year: "(\d{4})", month: "(\d{2})", fileName: "([^"]+\.xlsx)"', html)}
 
 
-SPLITTERS = {"co_production": split_co_year, "nd_production": split_nd_month}
+def split_nm_gotech(data: bytes, out_dir: Path) -> int:
+    """Split GO-TECH's AllWells.zip (an Access database, refreshed daily) into one cache folder per
+    year (out_dir.parent/<year>), so years that later drop out of GO-TECH's rolling window are kept."""
+    import re
+    import tempfile
+    from access_parser import AccessParser
+    z = zipfile.ZipFile(io.BytesIO(data))
+    name = next(n for n in z.namelist() if n.lower().endswith(".mdb"))
+    with tempfile.TemporaryDirectory() as td:
+        path = Path(td) / "w.mdb"
+        path.write_bytes(z.read(name))
+        t = AccessParser(str(path)).parse_table("AllWells")
+    cols = list(t)
+    years = sorted({int(m.group(1)) for c in cols if (m := re.fullmatch(r"oil_prod_(\d{4})", c))})
+    per_year: dict[int, dict[int, dict[str, dict[str, Any]]]] = {y: defaultdict(dict) for y in years}
+    n = 0
+    clean = lambda v: str(v).strip() if v is not None else ""  # noqa: E731
+    for i in range(len(t["API"])):
+        api = re.sub(r"\D", "", clean(t["API"][i]))
+        if len(api) < 10:
+            continue
+        wid = f"US-NM:{api[0:2]}-{api[2:5]}-{api[5:10]}"
+        op = clean(t["OPERATOR"][i])
+        for y in years:
+            vals = [t[f"{k}_{y}"][i] for k in ("days_prod", "oil_prod", "gas_prod", "water_prod", "water_inj")]
+            if all(v in (None, 0) for v in vals):
+                continue
+            w = per_year[y][shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [op], "rows": []})
+            w["rows"].append([y * 100, "", clean(t["ONE_PRODUCING_POOL_NAME"][i]), clean(t["COMPL_STATUS"][i]), 0]
+                             + [_num(None if v is None else str(v)) for v in vals])
+            n += 1
+    for y, buckets in per_year.items():
+        d = out_dir.parent / str(y)
+        d.mkdir(parents=True, exist_ok=True)
+        for old in d.glob("*.json.gz"):
+            old.unlink()
+        for b, wells in buckets.items():
+            (d / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,
@@ -176,7 +223,7 @@ def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path
     s = session or requests.Session()
     s.headers.setdefault("User-Agent", UA)
     cache = cache_root / key.replace(":", "__")
-    files = cfg.get("year_urls") or nd_monthly_files(cfg["index_url"], s)
+    files = cfg.get("year_urls") or ({"all": cfg["url"]} if cfg.get("url") else nd_monthly_files(cfg["index_url"], s))
     split = SPLITTERS[cfg["type"]]
     changed, rows = [], 0
     for name, url in sorted(files.items()):
@@ -190,7 +237,7 @@ def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path
     years = sorted(p.name for p in cache.iterdir() if p.is_dir()) if cache.exists() else []
     from datetime import date
     # the current year's file may not exist yet (yearly sources); monthly sources are discovered, so all are expected
-    expected = [y for y in files if not cfg.get("year_urls") or int(y) < date.today().year]
+    expected = [] if cfg.get("url") else [y for y in files if not cfg.get("year_urls") or int(y) < date.today().year]
     missing = sorted(set(expected) - set(years))
     if missing:
         log.warning("%s: no data for years %s (download failed or file not found)", key, missing)
@@ -236,4 +283,5 @@ def build_production(cache_root: Path, out_root: Path, key: str, kind: str = "co
         (out / f"{b}.json.gz").write_bytes(_gz(merged))
     return {"path": f"prod/{safe}", "buckets": PROD_BUCKETS, "wells": wells_with_data,
             "first_month": first, "last_month": last, "years": [p.name for p in years],
+            "period": PERIOD.get(kind, "month"),
             "columns": [{"key": k, "label": l, "unit": u} for k, l, u in COLUMNS[kind]]}
