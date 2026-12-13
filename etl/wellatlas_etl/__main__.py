@@ -42,6 +42,14 @@ def cmd_sync(args: argparse.Namespace) -> int:
             continue
         started = datetime.now(timezone.utc).isoformat(timespec="seconds")
         tmp = raw / f"{src.key.replace(':', '__')}.ndjson.tmp"
+        # Heavy sources (e.g. Texas: ~1,700 requests) refresh every N days instead of every run
+        days = src.cfg.get("refresh_days")
+        prev_ok = status.get(src.key, {})
+        if days and tmp.with_suffix("").exists() and prev_ok.get("ok") and prev_ok.get("synced_at"):
+            age = datetime.now(timezone.utc) - datetime.fromisoformat(prev_ok["synced_at"])
+            if age.total_seconds() < days * 86400:
+                logging.info("%s: fresh (synced %s), next refresh after %d days", src.key, prev_ok["synced_at"], days)
+                continue
         try:
             n = 0
             with tmp.open("w", encoding="utf-8") as fh:

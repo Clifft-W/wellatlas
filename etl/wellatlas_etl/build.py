@@ -83,7 +83,7 @@ def search_keys(name: str | None, operator: str | None, native_id: str | None) -
 
 
 SEARCH_SAMPLE = 200
-SEARCH_MAX = 4000  # entries per word shard (~500 KB); bigger ones split into longer prefixes
+SEARCH_MAX = 10000  # entries per word shard (~150 KB gzipped); bigger ones split into longer prefixes
 
 
 def write_search(out: Path, other: dict[str, list[tuple[str, str]]], by_word: dict[str, list[tuple[str, str]]]) -> int:

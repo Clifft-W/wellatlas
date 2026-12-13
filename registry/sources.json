@@ -210,38 +210,40 @@
       "homepage": "https://www.rrc.texas.gov/",
       "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-13",
       "verified_from": [
         "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
         "https://rrc.texas.gov/about-us/faqs/oil-gas-faq/production-data-query-system-faqs",
         "https://www.rrc.texas.gov/oil-and-gas/research-and-statistics/obtaining-commission-records/oil-and-gas-well-records/",
-        "https://rrc.texas.gov/about-us/faqs/general-faq/digital-map-information-gis-data"
+        "https://rrc.texas.gov/about-us/faqs/general-faq/digital-map-information-gis-data",
+        "https://gis.rrc.texas.gov/server/rest/services/rrc_public/RRC_Public_Viewer_Srvs/MapServer/1",
+        "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/"
       ],
       "datasets": [
         {
-          "kind": "headers",
+          "kind": "locations",
           "access": "free",
-          "description": "Full Wellbore data set",
-          "format": "ASCII or EBCDIC fixed-width",
-          "update_frequency": "weekly",
+          "description": "Every well location RRC maps (about 1.4 million, including permitted and cancelled locations) joined with the Statewide API Data: lease name and well number, operator, field, oil or gas, completion and plug dates, total depth, permit number, survey and abstract, location source and reliability",
+          "format": "ArcGIS MapServer (RRC Public GIS Viewer) + dBase per county (RRC download share)",
+          "update_frequency": "twice a week (refreshed weekly here)",
           "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
           "adapter": {
-            "type": "rrc_wellbore",
-            "todo": "Parse the ASCII Full Wellbore layout from the RRC manual"
+            "type": "tx_rrc",
+            "layer": "wells",
+            "gis_url": "https://gis.rrc.texas.gov/server/rest/services/rrc_public/RRC_Public_Viewer_Srvs/MapServer/1",
+            "api_share": "https://mft.rrc.texas.gov/link/1eb94d66-461d-4114-93f7-b4bc04a70674",
+            "refresh_days": 7,
+            "page_url": "https://gis.rrc.texas.gov/GISViewer/",
+            "url": "https://gis.rrc.texas.gov/server/rest/services/rrc_public/RRC_Public_Viewer_Srvs/MapServer/1"
           }
         },
         {
-          "kind": "locations",
+          "kind": "headers",
           "access": "free",
-          "description": "Well location shapefiles by county. Coordinates are NAD27 lat/long and must be converted to WGS84.",
-          "format": "Shapefile (zipped, per county)",
-          "update_frequency": "nightly",
-          "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/",
-          "adapter": {
-            "type": "shapefile",
-            "crs": "EPSG:4267",
-            "todo": "Loop over the county zips"
-          }
+          "description": "Full Wellbore data set (completions, casing, plugging and more)",
+          "format": "ASCII or EBCDIC fixed-width",
+          "update_frequency": "weekly",
+          "url": "https://www.rrc.texas.gov/resource-center/research/data-sets-available-for-download/"
         },
         {
           "kind": "production",
