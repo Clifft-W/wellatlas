@@ -65,6 +65,7 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
         <button role="radio" aria-checked="true" data-scale="log">Log</button><button role="radio" aria-checked="false" data-scale="lin">Linear</button></div></div>
     <div class="legend-row">${SERIES.map((x) => `<span><i style="background:${x.color}"></i>${x.label} (${x.unit}/month)</span>`).join("")}</div>
     <div class="fig prod-fig"><svg role="img" aria-label="Monthly oil, gas and water production"></svg><div class="tip" hidden></div></div>
+    ${meta.missing_years?.length ? `<p class="note"><b>Not loaded:</b> reports received in ${esc(meta.missing_years.join(", "))}. The source file couldn't be downloaded on the last sync, so totals may be low.</p>` : ""}
     <div class="chart-head"><h3>Every report <span class="count">${p.rows.length}</span></h3>
       <button class="linkish" id="prod-csv">Copy as CSV</button></div>
     <div class="scroll prod-table"><table class="ds"><thead><tr>${meta.columns.map((c) =>

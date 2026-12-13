@@ -440,11 +440,12 @@
               "2020": "https://ecmc.state.co.us/documents/data/downloads/production/2020_prod_reports.zip",
               "2021": "https://ecmc.state.co.us/documents/data/downloads/production/2021_prod_reports.zip",
               "2022": "https://ecmc.state.co.us/documents/data/downloads/production/2022_prod_reports.zip",
-              "2023": "https://ecmc.state.co.us/documents/data/downloads/production/2023_prod_reports_20240903.zip",
+              "2023": "https://ecmc.state.co.us/documents/data/downloads/production/2023_prod_reports.zip",
               "2024": "https://ecmc.state.co.us/documents/data/downloads/production/2024_prod_reports.zip",
               "2025": "https://ecmc.state.co.us/documents/data/downloads/production/2025_prod_reports.zip",
               "2026": "https://ecmc.state.co.us/documents/data/downloads/production/2026_prod_reports.zip"
-            }
+            },
+            "note": "ECMC's page links 2023 to 2023_prod_reports_20240903.zip, which returns 404 (checked 2026-12-12); the standard name works."
           }
         },
         {

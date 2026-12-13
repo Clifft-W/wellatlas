@@ -67,7 +67,8 @@ def cmd_sync(args: argparse.Namespace) -> int:
             prev = status.get(f"prod:{src.key}", {})
             status[f"prod:{src.key}"] = {"ok": True, "error": None, "checked_at": started,
                                          "synced_at": started if info["changed_years"] else prev.get("synced_at", started),
-                                         "changed_years": info["changed_years"], "years": info["years"]}
+                                         "changed_years": info["changed_years"], "years": info["years"],
+                                         "missing_years": info["missing_years"]}
             logging.info("prod:%s: changed years %s", src.key, info["changed_years"] or "none")
         except Exception as e:  # noqa: BLE001
             failures += 1
@@ -87,7 +88,7 @@ def cmd_build(_: argparse.Namespace) -> int:
         if info and src.key in manifest["sources"]:
             st = status.get(f"prod:{src.key}", {})
             manifest["sources"][src.key]["prod"] = {**info, "synced_at": st.get("synced_at"), "ok": st.get("ok", True),
-                                                    "error": st.get("error")}
+                                                    "error": st.get("error"), "missing_years": st.get("missing_years", [])}
             logging.info("prod:%s: %d wells with production, %s to %s", src.key, info["wells"],
                          info["first_month"], info["last_month"])
     (DATA / "out" / "manifest.json").write_text(json.dumps(manifest, indent=2))

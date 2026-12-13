@@ -132,7 +132,12 @@ def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path
         rows += n
         log.info("%s %s: %d production rows", key, year, n)
     years = sorted(p.name for p in cache.iterdir() if p.is_dir()) if cache.exists() else []
-    return {"changed_years": changed, "rows_processed": rows, "years": years}
+    from datetime import date
+    expected = [y for y in cfg["year_urls"] if int(y) < date.today().year]  # the current year's file may not exist yet
+    missing = sorted(set(expected) - set(years))
+    if missing:
+        log.warning("%s: no data for years %s (download failed or file not found)", key, missing)
+    return {"changed_years": changed, "rows_processed": rows, "years": years, "missing_years": missing}
 
 
 def build_production(cache_root: Path, out_root: Path, key: str) -> dict[str, Any] | None:
