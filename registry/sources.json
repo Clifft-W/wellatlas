@@ -320,7 +320,6 @@
       "last_verified": "2026-12-12",
       "verified_from": [
         "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
-        "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0",
         "https://ecmc.state.co.us/documents/data/downloads/gis/WELLS_SHP.ZIP",
         "https://ecmc.state.co.us/documents/data/downloads/production/2025_prod_reports.zip"
       ],

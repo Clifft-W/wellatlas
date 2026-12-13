@@ -103,7 +103,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Mexico | Unclear since the CNH was dissolved in 2025 | Registries are moving to SENER/CNE |
 | Everywhere else | Field-level fallback (GEM GOGET), OpenStreetMap wells | Usually held by national oil companies; commercial databases are quote-only |
 
-Live feeds today (about **194,000 wells**, refreshed hourly): **North Dakota** (every well + active rigs), **Colorado** (every well, from ECMC's daily file), **Norway** (every wellbore plus 9 related tables: history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos, mud) and the **UK** (every offshore wellbore plus England's onshore wells). Argentina is next; its open-data portals were down when last tried (2026-12-12).
+Live feeds today (about **194,000 wells**, refreshed about every 1–2 hours; GitHub runs scheduled jobs on a best-effort basis): **North Dakota** (every well + active rigs), **Colorado** (every well, from ECMC's daily file), **Norway** (every wellbore plus 9 related tables: history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos, mud) and the **UK** (every offshore wellbore plus England's onshore wells). Argentina is next; its open-data portals were down when last tried (2026-12-12).
 
 ## Data use
 
