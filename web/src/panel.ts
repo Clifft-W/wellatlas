@@ -75,12 +75,12 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
   const overview = () => `<dl class="facts">
       ${fact("Operator", w.operator)}${fact("Status", w.status)}
       ${fact("Well type", w.well_type)}${fact("Spud date", w.spud_date, true)}
-      ${fact("Total depth", w.total_depth != null ? w.total_depth.toLocaleString() : null, true)}${fact("County / area", w.county)}
+      ${fact("Total depth", w.total_depth != null ? `${w.total_depth.toLocaleString(undefined, { maximumFractionDigits: 1 })}${w.depth_unit ? " " + w.depth_unit : ""}` : null, true)}${fact("County / area", w.county)}
       ${fact("Field", w.field_name)}${fact("Source ID", w.native_id, true)}
       ${fact("Latitude", w.lat.toFixed(6), true)}${fact("Longitude", w.lon.toFixed(6), true)}
     </dl>
     <p class="note">${rawKeys.length} fields published by the source. ${nGaps ? `${nGaps} data types are missing or not loaded yet. See <b>Data gaps</b>.` : ""}</p>
-    <div class="src-line">Source: ${esc(region?.agency || w.source)} ${link(w.source_url, "open source")}<br>
+    <div class="src-line">Source: ${esc(region?.agency || w.source)}. ${link(w.source_url, "View at source")}<br>
       ${srcStatus?.synced_at ? `Last synced ${esc(ago(srcStatus.synced_at))}` : ""}${
       srcStatus && !srcStatus.ok ? `<br><b style="color:${css("--rig")}">Last refresh failed:</b> ${esc(srcStatus.error)}. Showing the previous copy.` : ""}</div>`;
 

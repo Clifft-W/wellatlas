@@ -72,6 +72,14 @@ def search_keys(name: str | None, operator: str | None, native_id: str | None) -
     return keys
 
 
+def _color(r: dict[str, Any]) -> str:
+    c = r.get("category") or status_category(r.get("status"), r.get("kind", "well"), r.get("well_type"))
+    t = (r.get("well_type") or "").lower()
+    if c == "producing" and any(k in t for k in ("inject", "disposal", "storage")):
+        return "injection"
+    return c
+
+
 def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
     raw, out = data / "raw", data / "out"
     if out.exists():
@@ -105,7 +113,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                 props = {k: v for k, v in {"id": r["id"], "n": r.get("name"), "o": r.get("operator"),
                          "s": r.get("status"), "t": r.get("well_type"), "k": r.get("kind"),
                          "r": r.get("region"), "src": safe,
-                         "c": r.get("category") or status_category(r.get("status"), r.get("kind", "well"), r.get("well_type"))}.items()
+                         "c": _color(r)}.items()
                          if v not in (None, "")}
                 feat = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
                         "properties": props}

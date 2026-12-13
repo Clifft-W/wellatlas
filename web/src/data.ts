@@ -23,6 +23,7 @@ export interface Well {
   spud_date: string | null; total_depth: number | null; county: string | null; field_name: string | null;
   kind: string; raw: Record<string, unknown>; labels: Record<string, string>; source_url: string | null; fetched_at?: string;
   category?: string;
+  depth_unit?: string;
   related?: Record<string, { kind: string; labels: Record<string, string>; rows: Record<string, unknown>[] }>;
 }
 export interface Hit { id: string; name: string | null; operator: string | null; native_id: string; region: string; lat: number; lon: number; src?: string }

@@ -103,7 +103,8 @@
               "AGD": "Acid gas disposal",
               "NJ": "Not under NDIC jurisdiction",
               "Confidential": "Confidential"
-            }
+            },
+            "depth_unit": "ft"
           }
         },
         {
@@ -137,7 +138,8 @@
               "DRLG": "Drilling",
               "MIRU": "Moving in / rigging up",
               "RDMO": "Rigging down / moving out"
-            }
+            },
+            "depth_unit": "ft"
           }
         },
         {
@@ -381,6 +383,24 @@
               "EP": "permitted",
               "WO": "drilling",
               "DG": "drilling"
+            },
+            "depth_unit": "ft",
+            "type_labels": {
+              "GW": "Gas well",
+              "OW": "Oil well",
+              "DA": "Dry and abandoned",
+              "LO": "Location (not drilled)",
+              "CBM": "Coalbed methane",
+              "ERI": "Enhanced recovery injection",
+              "DSP": "Disposal",
+              "STO": "Gas storage",
+              "OBW": "Observation well",
+              "CO2": "CO2 well",
+              "DM": "Domestic",
+              "HE": "Helium",
+              "STR": "Stratigraphic test",
+              "OTH": "Other",
+              "GEO": "Geothermal"
             }
           }
         },
@@ -773,7 +793,8 @@
                   "wlbName"
                 ]
               }
-            ]
+            ],
+            "depth_unit": "m"
           }
         },
         {
@@ -879,7 +900,8 @@
               "Constructing": "Being drilled",
               "Suspended": "Suspended",
               "Decomissioned": "Decommissioned"
-            }
+            },
+            "depth_unit": "m"
           }
         },
         {
@@ -915,7 +937,8 @@
               "Constructing": "Being drilled",
               "Suspended": "Suspended",
               "Decomissioned": "Decommissioned"
-            }
+            },
+            "depth_unit": "m"
           }
         },
         {

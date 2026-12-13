@@ -41,13 +41,17 @@ def read_zip(region: str, source: str, cfg: dict[str, Any], data: bytes) -> Iter
     fmap = auto_field_map([{"name": c} for c in cols]) if fields_cfg == "auto" else dict(fields_cfg)
     labels = {c: cfg.get("labels", {}).get(c, c.replace("_", " ")) for c in cols}
     st_labels, st_cats = cfg.get("status_labels", {}), cfg.get("status_categories", {})
+    ty_labels = cfg.get("type_labels", {})
     for rec in reader.iterRecords():
         attrs = {c: (v.isoformat() if hasattr(v, "isoformat") else v) for c, v in zip(cols, rec)}
         w = build_well(region, source, attrs, fmap, labels, None, None, source_url=cfg.get("page_url") or cfg["url"])
         if not w:
             continue
+        w.depth_unit = cfg.get("depth_unit")
         if w.status in st_cats:
             w.category = st_cats[w.status]
+        if w.well_type in ty_labels:
+            w.well_type = f"{ty_labels[w.well_type]} ({w.well_type})"
         if w.status in st_labels:
             w.status = f"{st_labels[w.status]} ({w.status})"
         yield w

@@ -163,6 +163,7 @@ def _read_main(region: str, source: str, cfg: dict[str, Any],
                        lat, lon, kind=kind, source_url=cfg["url"])
         if w:
             # agency codes -> plain words, keeping the code: "Plugged and abandoned (PA)"
+            w.depth_unit = cfg.get("depth_unit")
             if w.status in st_cats:
                 w.category = st_cats[w.status]
             if w.status in st_labels:
