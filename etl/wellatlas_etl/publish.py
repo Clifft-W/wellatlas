@@ -32,6 +32,7 @@ import logging
 import mimetypes
 import os
 import sys
+from concurrent.futures import ThreadPoolExecutor
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -128,13 +129,24 @@ def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, An
         return new_ledger
     # write the ledger first, so an interrupted run is still counted
     s3.put_object(Bucket=bucket, Key=LEDGER_KEY, Body=json.dumps(new_ledger).encode(), ContentType="application/json")
-    # tiles and shards before manifest, so visitors never see a manifest pointing at missing files
-    uploads.sort(key=lambda kp: kp[0] == "manifest.json")
-    for key, path in uploads:
+    # Tiles and shards first, 16 at a time; the manifest last, so visitors never see a manifest
+    # pointing at files that aren't there yet. A run cut short is safe: the next run's diff
+    # simply uploads whatever is still missing.
+    def put(kp: tuple[str, Path]) -> None:
+        key, path = kp
         ctype = "application/json" if key.endswith(".json") else (mimetypes.guess_type(key)[0] or "application/octet-stream")
         # single PUT (not multipart): exactly 1 Class A op, and the ETag stays the MD5 we diff against
         with path.open("rb") as body:
             s3.put_object(Bucket=bucket, Key=key, Body=body, ContentType=ctype)
+
+    first = [kp for kp in uploads if kp[0] != "manifest.json"]
+    last = [kp for kp in uploads if kp[0] == "manifest.json"]
+    with ThreadPoolExecutor(max_workers=16) as pool:
+        for i, _ in enumerate(pool.map(put, first), 1):
+            if i % 1000 == 0:
+                log.info("uploaded %d of %d", i, len(first))
+    for kp in last:
+        put(kp)
     for i in range(0, len(deletes), 1000):  # DeleteObjects is free
         s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": k} for k in deletes[i:i + 1000]]})
     return new_ledger

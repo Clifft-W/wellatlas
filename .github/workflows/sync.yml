@@ -15,7 +15,7 @@ concurrency: { group: sync, cancel-in-progress: false }
 jobs:
   sync:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - name: Tidy secrets (strip pasted spaces and line breaks)
