@@ -209,3 +209,27 @@ def test_production_split_and_merge_keeps_latest_revision(tmp_path):
     assert w["ops"] == ["ACME", "NEWCO"] and w["rows"][1][4] == 1
     again = P.build_production(tmp_path / "c", tmp_path / "out2", "US-CO:wells")
     assert (tmp_path / "out2" / "prod" / "US-CO__wells" / f"{b}.json.gz").read_bytes() == raw   # byte-identical
+
+
+def test_search_splits_big_prefixes(tmp_path, monkeypatch):
+    import json as _j
+    from wellatlas_etl import build
+    monkeypatch.setattr(build, "SEARCH_MAX", 3)
+    (tmp_path / "search").mkdir()
+    by_word = {"occ": [(f"a{i}", f'["a{i}"]') for i in range(5)],          # too common as an exact word
+               "occidental": [("b1", '["b1"]'), ("b2", '["b2"]')],
+               "ocean": [("c1", '["c1"]')]}
+    build.write_search(tmp_path, {"id-123456": [("z", '["z"]')]}, by_word)
+    rd = lambda k: _j.loads((tmp_path / "search" / f"{k}.json").read_text())
+    assert rd("occ") == {"split": 4} and rd("occ_")["common"] == 1 and len(rd("occ_")["sample"]) == 5
+    assert rd("occi") == [["b1"], ["b2"]]
+    assert rd("oce") == [["c1"]] and rd("id-123456") == [["z"]]
+
+
+def test_publish_batches_big_updates(tmp_path):
+    from wellatlas_etl.publish import batch
+    ups = [("search/a.json", tmp_path), ("manifest.json", tmp_path), ("detail/x/1.json", tmp_path), ("wells.pmtiles", tmp_path)]
+    got, done = batch(ups, 2)
+    assert not done and [k for k, _ in got] == ["detail/x/1.json", "wells.pmtiles"]
+    got, done = batch(ups, 10)
+    assert done and len(got) == 4

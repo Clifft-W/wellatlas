@@ -68,29 +68,55 @@ export function searchKeys(q: string): string[] {
   const keys: string[] = [];
   if (/^[0-9]{6,}$/.test(c)) keys.push("id-" + c.slice(0, 6));            // API / UWI numbers
   if (/^\s*\d+\s*\//.test(q) && c.length >= 3) keys.push("n-" + c.slice(0, 3)); // North Sea names like "6507/7-4"
-  if (!keys.length) {
-    const w = words(q).filter((x) => x.length >= 2 && /^[a-z]/.test(x) && !STOP.has(x)).sort((a, b) => b.length - a.length)[0];
-    if (w) keys.push(w.slice(0, 3));
-  }
   return keys;
+}
+/** Query words to look up, most distinctive (longest) first. */
+export function searchWords(q: string): string[] {
+  return words(q).filter((x) => x.length >= 2 && /^[a-z]/.test(x) && !STOP.has(x)).sort((a, b) => b.length - a.length);
 }
 
 type Row = [string, string | null, string | null, string | null, string, number, number, string];
-const searchCache = new Map<string, Promise<Row[]>>();
+type Shard = Row[] | { split?: number; common?: number; sample?: Row[] };
+const searchCache = new Map<string, Promise<Shard>>();
 const shard = (key: string) => {
   if (!searchCache.has(key)) searchCache.set(key, fetch(`${DATA_BASE}search/${key}.json`).then((r) => (r.ok ? r.json() : [])).catch(() => []));
   return searchCache.get(key)!;
 };
+/** Rows for one query word. Big prefixes are split into longer ones (see etl build.write_search).
+ *  A word too common to narrow anything down comes back as { common: sample }. */
+async function wordRows(w: string): Promise<Row[] | { common: Row[] }> {
+  let key = w.slice(0, 3);
+  for (let i = 0; i < 12; i++) {
+    const s = await shard(key);
+    if (Array.isArray(s)) return s;
+    if (s.common) return { common: s.sample || [] };
+    if (!s.split) return [];
+    key = w.length < s.split ? key + "_" : w.slice(0, s.split);
+  }
+  return [];
+}
 export async function search(q: string): Promise<Hit[] | null> {
   q = q.trim();
   const keys = searchKeys(q);
-  if (!keys.length) return null; // caller shows "type a more specific name"
-  const c = compact(q);
   const qw = words(q);
+  const c = compact(q);
+  let candidates: [string, Row[]][] = [];
+  for (const key of keys) candidates.push([key, (await shard(key)) as Row[]]);
+  if (!keys.length) {
+    const ws = searchWords(q);
+    if (!ws.length) return null; // caller shows "type a more specific name"
+    let sample: Row[] | null = null;
+    for (const w of ws) {
+      const r = await wordRows(w);
+      if (Array.isArray(r)) { candidates = [["w", r]]; break; }
+      sample ??= r.common;
+    }
+    if (!candidates.length) candidates = [["w", sample || []]];
+  }
   const seen = new Set<string>();
   const hits: Row[] = [];
-  for (const key of keys) {
-    for (const r of await shard(key)) {
+  for (const [key, rows] of candidates) {
+    for (const r of Array.isArray(rows) ? rows : []) {
       if (seen.has(r[0])) continue;
       const ok = key.startsWith("id-") ? compact(r[3]).startsWith(c)
         : key.startsWith("n-") ? compact(r[1]).startsWith(c)

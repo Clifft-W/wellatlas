@@ -78,7 +78,7 @@ def check_budget(ledger: dict[str, Any] | None, list_ops: int, uploads: int, fin
         raise BudgetExceeded("Couldn't read the usage ledger, so stopping to be safe.")
     used = ledger.get("class_a", 0) if ledger.get("month") == month() else 0
     run_ops = list_ops + uploads + 2  # + reading/writing the ledger itself
-    if run_ops > RUN_CAP:
+    if run_ops > RUN_CAP:  # callers trim the upload list first (see batch); this is the backstop
         raise BudgetExceeded(f"This run needs {run_ops} Class A ops, over the per-run cap of {RUN_CAP}.")
     if used + run_ops > CLASS_A_MONTHLY_CAP:
         raise BudgetExceeded(f"Month-to-date Class A ops {used} + {run_ops} would pass the safety cap "
@@ -95,6 +95,16 @@ def client():
     return boto3.client("s3", endpoint_url=f"https://{acct}.r2.cloudflarestorage.com", region_name="auto",
                         aws_access_key_id=os.environ["R2_ACCESS_KEY_ID"].strip(),
                         aws_secret_access_key=os.environ["R2_SECRET_ACCESS_KEY"].strip())
+
+
+def batch(uploads: list[tuple[str, Path]], room: int) -> tuple[list[tuple[str, Path]], bool]:
+    """Fit a big update under the per-run cap. Well details, production and tiles go first, then
+    search; the manifest only in the run that finishes, so the site switches over all at once."""
+    if len(uploads) <= room:
+        return uploads, True
+    order = sorted((kp for kp in uploads if kp[0] != "manifest.json"),
+                   key=lambda kp: (kp[0].startswith("search/"), kp[0]))
+    return order[:max(0, room)], False
 
 
 def read_ledger(s3, bucket: str) -> dict[str, Any] | None:
@@ -122,6 +132,10 @@ def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, An
     ledger = read_ledger(s3, bucket)
     remote, list_ops = list_remote(s3, bucket)
     uploads, deletes, final_size = plan(local_dir, remote)
+    uploads, complete = batch(uploads, RUN_CAP - list_ops - 2)
+    if not complete:
+        log.warning("big update: uploading %d files now, the rest on the next runs (per-run cap %d)", len(uploads), RUN_CAP)
+        deletes = []  # keep old files until the new set is fully up
     new_ledger = check_budget(ledger, list_ops, len(uploads), final_size)
     log.info("upload %d changed files, delete %d, skip %d unchanged; month-to-date Class A after run: %d of %d free",
              len(uploads), len(deletes), len(remote) - len(deletes), new_ledger["class_a"], CLASS_A_FREE)

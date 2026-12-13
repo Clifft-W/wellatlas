@@ -16,7 +16,7 @@ from typing import Any, Iterator
 
 import requests
 
-from ..schema import Well, auto_field_map, build_well
+from ..schema import Well, apply_codes, auto_field_map, build_well
 
 log = logging.getLogger(__name__)
 UA = "WellAtlas/0.1 (open-source well map; contact via project repo)"
@@ -155,21 +155,10 @@ def _read_main(region: str, source: str, cfg: dict[str, Any],
     fmap = auto_field_map(layer.meta.get("fields", [])) if fields_cfg == "auto" else dict(fields_cfg)
     log.info("%s field map: %s", source, fmap)
     kind = "rig" if cfg.get("layer") == "rigs" else "well"
-    st_labels, ty_labels = cfg.get("status_labels", {}), cfg.get("type_labels", {})
-    st_cats = cfg.get("status_categories", {})
     for feat in layer.features(where=cfg.get("where", "1=1")):
         lat, lon = _point(feat.get("geometry"))
         w = build_well(region, source, feat.get("attributes", {}), fmap, labels,
                        lat, lon, kind=kind, source_url=cfg["url"])
         if w:
-            # agency codes -> plain words, keeping the code: "Plugged and abandoned (PA)"
-            w.depth_unit = cfg.get("depth_unit")
-            if w.status in st_cats:
-                w.category = st_cats[w.status]
-            if w.status in st_labels:
-                lab = st_labels[w.status]
-                w.status = lab if lab == w.status else f"{lab} ({w.status})"
-            if w.well_type in ty_labels:
-                lab = ty_labels[w.well_type]
-                w.well_type = lab if lab == w.well_type else f"{lab} ({w.well_type})"
+            apply_codes(w, cfg)
             yield w

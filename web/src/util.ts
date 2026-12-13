@@ -26,6 +26,7 @@ export const css = (name: string) => getComputedStyle(document.documentElement).
 
 export function fmtValue(v: unknown): string {
   if (v === null || v === undefined || v === "") return "";
+  if (v === 253402214400000) return "none recorded"; // ArcGIS "9999-12-31" placeholder date
   if (typeof v === "number" && v > 1e11 && v < 4.2e12) {
     // ArcGIS epoch-ms dates: show readable date, keep raw value too
     return `${new Date(v).toISOString().slice(0, 10)}  (${v})`;

@@ -56,11 +56,14 @@ def digits(s: str | None) -> str:
     return re.sub(r"[^0-9a-z]", "", fold(s or ""))
 
 
+def search_words(name: str | None, operator: str | None) -> set[str]:
+    return {w for w in words(name) + words(operator) if len(w) >= 2 and w[0].isalpha() and w not in STOPWORDS}
+
+
 def search_keys(name: str | None, operator: str | None, native_id: str | None) -> set[str]:
-    """Shard keys a well is filed under. The web client derives the key from a
-    query with the same rules (web/src/data.ts searchKey) and fetches one shard."""
-    keys = {w[:3] for w in words(name) + words(operator)
-            if len(w) >= 2 and w[0].isalpha() and w not in STOPWORDS}
+    """Shard keys a well is filed under (before oversized word shards are split, see write_search).
+    The web client derives the key from a query with the same rules (web/src/data.ts)."""
+    keys = {w[:3] for w in search_words(name, operator)}
     compact = digits(native_id)
     if len(compact) >= 6:
         keys.add("id-" + compact[:6])
@@ -70,6 +73,63 @@ def search_keys(name: str | None, operator: str | None, native_id: str | None) -
         if len(cname) >= 3:
             keys.add("n-" + cname[:3])
     return keys
+
+
+SEARCH_SAMPLE = 200
+SEARCH_MAX = 4000  # entries per word shard (~500 KB); bigger ones split into longer prefixes
+
+
+def write_search(out: Path, other: dict[str, list[tuple[str, str]]], by_word: dict[str, list[tuple[str, str]]]) -> int:
+    """Write search shards. Word shards are keyed by prefix: a prefix with more than SEARCH_MAX
+    wells becomes {"split": n} and its wells move to n-letter prefixes; wells whose word is
+    exactly the prefix go to "<prefix>_" (or {"common": 1, "sample": [...]} when even that is too big)."""
+    d = out / "search"
+
+    def rows(ws: list[str]) -> list[tuple[str, str]]:
+        seen: dict[str, str] = {}
+        for w in ws:
+            for i, e in by_word[w]:
+                seen.setdefault(i, e)
+        return sorted(seen.items())
+
+    def put(key: str, data: Any) -> None:
+        txt = data if isinstance(data, str) else "[" + ",".join(e for _, e in data) + "]"
+        (d / f"{key}.json").write_text(txt, encoding="utf-8")
+
+    n = 0
+
+    def emit(prefix: str, ws: list[str]) -> None:
+        nonlocal n
+        r = rows(ws)
+        n += 1
+        if len(r) <= SEARCH_MAX or len(prefix) >= 12:
+            put(prefix, r)
+            return
+        L = len(prefix) + 1
+        put(prefix, _dump({"split": L}))
+        exact = [w for w in ws if w == prefix]
+        if exact:
+            n += 1
+            er = rows(exact)
+            # too common to narrow a search on its own: keep a sample so a one-word search still shows wells
+            put(prefix + "_", er if len(er) <= SEARCH_MAX else
+                '{"common":1,"sample":[' + ",".join(e for _, e in er[:SEARCH_SAMPLE]) + "]}")
+        groups: dict[str, list[str]] = defaultdict(list)
+        for w in ws:
+            if w != prefix:
+                groups[w[:L]].append(w)
+        for k in sorted(groups):
+            emit(k, groups[k])
+
+    tops: dict[str, list[str]] = defaultdict(list)
+    for w in by_word:
+        tops[w[:3]].append(w)
+    for k in sorted(tops):
+        emit(k, sorted(tops[k]))
+    for key, entries in sorted(other.items()):
+        put(key, sorted(entries))
+        n += 1
+    return n
 
 
 def _color(r: dict[str, Any]) -> str:
@@ -90,57 +150,65 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
 
     seq_path = out / "tiles_input.geojsonseq"
     manifest_sources: dict[str, Any] = {}
-    fallback: list[dict[str, Any]] = []
-    search: dict[str, list[list[Any]]] = defaultdict(list)
+    # Records are kept as compact JSON strings rather than Python dicts: about 10x less memory,
+    # so ~1M wells fit comfortably on a 7 GB runner. Output is byte-identical to dumping dicts.
+    search: dict[str, list[tuple[str, str]]] = defaultdict(list)
+    by_word: dict[str, list[tuple[str, str]]] = defaultdict(list)
     total = 0
 
     with seq_path.open("w", encoding="utf-8") as seq:
         for f in sorted(raw.glob("*.ndjson")):
             key = f.stem.replace("__", ":")
-            recs = [json.loads(line) for line in f.open(encoding="utf-8") if line.strip()]
-            seen: set[str] = set()
-            uniq = []
-            for r in recs:  # some services return duplicates across pages
-                if r["id"] not in seen:
-                    seen.add(r["id"])
-                    uniq.append(r)
-            uniq.sort(key=lambda r: r["id"])
-            approx = sum(len(_dump({k: v for k, v in r.items() if k not in VOLATILE})) + 24 for r in uniq)
-            buckets = max(1, math.ceil(len(uniq) / SHARD_TARGET), math.ceil(approx / SHARD_BYTES))
-            shards: dict[int, dict[str, Any]] = defaultdict(dict)
             safe = key.replace(":", "__")
-            for r in uniq:
-                props = {k: v for k, v in {"id": r["id"], "n": r.get("name"), "o": r.get("operator"),
-                         "s": r.get("status"), "t": r.get("well_type"), "k": r.get("kind"),
-                         "r": r.get("region"), "src": safe,
-                         "c": _color(r)}.items()
-                         if v not in (None, "")}
-                feat = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
-                        "properties": props}
-                seq.write(_dump(feat) + "\n")
-                fallback.append(feat)
+            kept: dict[str, tuple[str, str, int, list[str]]] = {}
+            with f.open(encoding="utf-8") as fh:
+                for line in fh:
+                    if not line.strip():
+                        continue
+                    r = json.loads(line)
+                    if r["id"] in kept:  # some services return duplicates across pages
+                        continue
+                    base = {k: v for k, v in r.items() if k not in VOLATILE}
+                    size = len(_dump(base)) + 24
+                    props = {k: v for k, v in {"id": r["id"], "n": r.get("name"), "o": r.get("operator"),
+                             "s": r.get("status"), "t": r.get("well_type"), "k": r.get("kind"),
+                             "r": r.get("region"), "src": safe,
+                             "c": _color(r)}.items()
+                             if v not in (None, "")}
+                    feat = {"type": "Feature", "geometry": {"type": "Point", "coordinates": [r["lon"], r["lat"]]},
+                            "properties": props}
+                    base["category"] = props["c"]  # same color category as the map dot
+                    entry = _dump([r["id"], r.get("name"), r.get("operator"), r.get("native_id"), r.get("region"),
+                                   r["lat"], r["lon"], safe])
+                    for sk in search_keys(r.get("name"), r.get("operator"), r.get("native_id")):
+                        if sk.startswith(("id-", "n-")):
+                            search[sk].append((r["id"], entry))
+                    for w in search_words(r.get("name"), r.get("operator")):
+                        by_word[w].append((r["id"], entry))
+                    kept[r["id"]] = (_dump(base), _dump(feat), size, [])
+            ids = sorted(kept)
+            approx = sum(kept[i][2] for i in ids)
+            buckets = max(1, math.ceil(len(ids) / SHARD_TARGET), math.ceil(approx / SHARD_BYTES))
+            shards: dict[int, list[str]] = defaultdict(list)
+            for i in ids:
+                rec, feat, _, _ = kept[i]
+                seq.write(feat + "\n")
                 total += 1
-                rec = {k: v for k, v in r.items() if k not in VOLATILE}
-                rec["category"] = props["c"]  # same color category as the map dot
-                shards[shard_of(r["id"], buckets)][r["id"]] = rec
-                entry = [r["id"], r.get("name"), r.get("operator"), r.get("native_id"), r.get("region"),
-                         r["lat"], r["lon"], safe]
-                for sk in search_keys(r.get("name"), r.get("operator"), r.get("native_id")):
-                    search[sk].append(entry)
+                shards[shard_of(i, buckets)].append(_dump(i) + ":" + rec)
+            n = len(ids)
+            del kept, ids
             d = out / "detail" / safe
             d.mkdir(parents=True, exist_ok=True)
-            for i, items in shards.items():
-                (d / f"{i}.json").write_text(_dump(items), encoding="utf-8")
+            for b, items in shards.items():
+                (d / f"{b}.json").write_text("{" + ",".join(items) + "}", encoding="utf-8")
+            del shards
             st = status.get(key, {})
-            manifest_sources[key] = {"path": safe, "count": len(uniq), "buckets": buckets,
+            manifest_sources[key] = {"path": safe, "count": n, "buckets": buckets,
                                      "synced_at": st.get("synced_at"), "ok": st.get("ok", True),
                                      "error": st.get("error")}
-            log.info("%s: %d wells, %d shards", key, len(uniq), buckets)
+            log.info("%s: %d wells, %d shards", key, n, buckets)
 
-    for sk, entries in search.items():
-        entries.sort(key=lambda e: e[0])
-        (out / "search" / f"{sk}.json").write_text(_dump(entries), encoding="utf-8")
-    log.info("search: %d shards, largest %d entries", len(search), max((len(v) for v in search.values()), default=0))
+    log.info("search: %d shards", write_search(out, search, by_word))
 
     # sources that failed and never produced a file still appear, with their error
     for key, st in status.items():
@@ -155,7 +223,8 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                         "--force", "--quiet", "-P", str(seq_path)], check=True)
     elif total:
         log.warning("tippecanoe not found: writing wells.geojson for local preview only")
-        (out / "wells.geojson").write_text(_dump({"type": "FeatureCollection", "features": fallback}))
+        with (out / "wells.geojson").open("w", encoding="utf-8") as gj, seq_path.open(encoding="utf-8") as src:
+            gj.write('{"features":[' + ",".join(l.rstrip("\n") for l in src) + '],"type":"FeatureCollection"}')
 
     manifest = {"built_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 "total": total, "tiles": "wells.pmtiles" if (out / "wells.pmtiles").exists() else None,

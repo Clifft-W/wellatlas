@@ -187,3 +187,16 @@ def build_well(region: str, source: str, attrs: dict[str, Any], fmap: dict[str, 
         kind=kind, raw=attrs, labels=labels, source_url=source_url,
     )
     return w if w.valid() else None
+
+
+def apply_codes(w: "Well", cfg: dict[str, Any]) -> "Well":
+    """Turn agency codes into plain words (keeping the code) and apply declared map colors."""
+    w.depth_unit = cfg.get("depth_unit")
+    cats, st, ty = cfg.get("status_categories", {}), cfg.get("status_labels", {}), cfg.get("type_labels", {})
+    if w.status in cats:
+        w.category = cats[w.status]
+    if w.status in st:
+        w.status = st[w.status] if st[w.status] == w.status else f"{st[w.status]} ({w.status})"
+    if w.well_type in ty:
+        w.well_type = ty[w.well_type] if ty[w.well_type] == w.well_type else f"{ty[w.well_type]} ({w.well_type})"
+    return w

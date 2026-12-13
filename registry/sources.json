@@ -283,49 +283,156 @@
       "iso": "US-OK",
       "agency": "Oklahoma Corporation Commission (OCC), Oil and Gas Conservation Division",
       "homepage": "https://oklahoma.gov/occ/divisions/oil-gas.html",
-      "status": "planned",
+      "status": "live",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-12",
       "verified_from": [
-        "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data",
-        "https://www.oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html"
+        "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html",
+        "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/rbdms-wells.csv",
+        "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/rbdms-wells-data-dictionary.xlsx"
       ],
       "datasets": [
         {
-          "kind": "headers",
+          "kind": "locations",
           "access": "free",
-          "description": "RBDMS well data",
+          "description": "Every well in Oklahoma's RBDMS database (about 458,000), with operator, status, type, legal location, footages, and a link to each well's scanned records",
           "format": "CSV",
           "update_frequency": "nightly",
-          "url": "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data",
+          "url": "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html",
           "adapter": {
             "type": "csv",
-            "todo": "Map the RBDMS data dictionary"
+            "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/rbdms-wells.csv",
+            "page_url": "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html",
+            "layer": "wells",
+            "name_fields": [
+              "WELL_NAME",
+              "WELL_NUM"
+            ],
+            "fields": {
+              "native_id": "API",
+              "name": "WELL_NAME",
+              "operator": "OPERATOR",
+              "status": "WELLSTATUS",
+              "well_type": "WELLTYPE",
+              "county": "COUNTY",
+              "lat": "SH_LAT",
+              "lon": "SH_LON"
+            },
+            "labels": {
+              "WELL_RECORDS_DOCS": "Scanned well records (OCC Laserfiche)",
+              "SH_LAT": "Surface latitude",
+              "SH_LON": "Surface longitude",
+              "PM": "PLSS meridian",
+              "QTR1": "Quarter (160 acre)",
+              "QTR2": "Quarter (40 acre)",
+              "QTR3": "Quarter (10 acre)",
+              "QTR4": "Quarter (2.5 acre)",
+              "SYMBOL_CLASS": "Map symbol class"
+            },
+            "status_labels": {
+              "AC": "Active (open wellbore)",
+              "ACRT": "Active, red-tagged (UIC compliance)",
+              "DUC": "Drilled, not completed",
+              "EX": "Expired permit (never drilled)",
+              "ND": "Newly drilled",
+              "NE": "No evidence found at location",
+              "OR": "Orphaned (no viable operator)",
+              "PA": "Plugged and abandoned",
+              "PAFF": "Plugged and abandoned (federal funds)",
+              "PASF": "Plugged and abandoned (state funds)",
+              "PASUR": "Plugged and abandoned (surety funds)",
+              "PASURSF": "Plugged and abandoned (surety and state funds)",
+              "SFAW": "State funds, award letter",
+              "SFFO": "State funds, final order",
+              "SIFORDER": "Shut in by final order",
+              "SP": "Spudded (no completion report)",
+              "STFD": "On state-funded plugging list",
+              "TA": "Temporarily abandoned",
+              "TM": "Terminated UIC authorization (not plugged)"
+            },
+            "status_categories": {
+              "AC": "producing",
+              "ACRT": "injection",
+              "DUC": "drilling",
+              "EX": "permitted",
+              "ND": "drilling",
+              "NE": "other",
+              "OR": "shut_in",
+              "PA": "plugged",
+              "PAFF": "plugged",
+              "PASF": "plugged",
+              "PASUR": "plugged",
+              "PASURSF": "plugged",
+              "SFAW": "shut_in",
+              "SFFO": "shut_in",
+              "SIFORDER": "shut_in",
+              "SP": "drilling",
+              "STFD": "shut_in",
+              "TA": "shut_in",
+              "TM": "shut_in"
+            },
+            "type_labels": {
+              "2D": "Legacy UIC disposal well",
+              "2DCm": "Commercial disposal well",
+              "2DNC": "Non-commercial disposal well",
+              "2R": "Legacy UIC injection well",
+              "2RIn": "Enhanced recovery injection well",
+              "2RSI": "Simultaneous injection well",
+              "DRY": "Dry hole",
+              "GAS": "Gas well",
+              "GSW": "Gas storage well",
+              "IEPA": "EPA enhanced recovery injection well",
+              "INJ": "Legacy injection well",
+              "LPSW": "LPG storage well",
+              "NT": "No type (old well, few records)",
+              "OBS": "Gas storage observation well",
+              "OG": "Oil and gas well",
+              "OIL": "Oil well",
+              "SW": "Service well",
+              "SWD": "Legacy disposal well",
+              "TM": "Terminated UIC well",
+              "WIW": "Legacy water injection well",
+              "WSW": "Water supply well",
+              "P&A": "Legacy plugged and abandoned",
+              "PA": "Legacy plugged and abandoned",
+              "STFD": "Legacy state funds well",
+              "TA": "Legacy temporarily abandoned",
+              "ND": "Legacy, no documents",
+              "ORPH": "Legacy orphaned well"
+            }
           }
         },
         {
-          "kind": "locations",
+          "kind": "documents",
           "access": "free",
-          "description": "RBDMS wells shapefile",
-          "format": "Shapefile (zipped)",
-          "update_frequency": "nightly",
-          "url": "https://oklahoma.gov/occ/divisions/oil-gas/oil-gas-data"
+          "description": "Scanned well records for each well (OCC Laserfiche), linked from every well's record",
+          "format": "Web viewer",
+          "url": "https://public.occ.ok.gov/OGCDWellRecords/"
         },
         {
-          "kind": "documents",
-          "access": "view_only",
-          "description": "Imaged well documents through the OCC Well Data Finder",
-          "format": "Web app",
-          "url": "https://oklahoma.gov/occ/divisions/oil-gas/database-search-imaged-documents/occ-well-data-finder.html"
+          "kind": "completions",
+          "access": "free",
+          "description": "Monthly well completions report (2010 to present) and legacy completion data",
+          "format": "Excel",
+          "update_frequency": "daily",
+          "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/completions-wells-formations-base.xlsx"
+        },
+        {
+          "kind": "rigs",
+          "access": "free",
+          "description": "Intent to drill: permits from the last 7 days and the full master list",
+          "format": "Excel",
+          "update_frequency": "daily",
+          "url": "https://oklahoma.gov/content/dam/ok/en/occ/documents/og/ogdatafiles/ITD-wells-formations-base.xlsx"
         }
       ],
       "missing": [
         {
           "kind": "production",
-          "reason": "The OCC is not the official keeper of production data. The Oklahoma Tax Commission is.",
-          "how_to_get": "Get production files (for example, the Gas Production Master Files) from the Oklahoma Tax Commission.",
-          "price": "Not yet researched",
-          "where": "https://www.oklahoma.gov/occ/divisions/oil-gas/oil-gas-data.html"
+          "reason": "The Corporation Commission doesn't publish production. Oklahoma's official production records are kept by the Oklahoma Tax Commission, by lease rather than by well, through an online lookup.",
+          "how_to_get": "Look up production by lease in the Tax Commission's public OkTAP system.",
+          "price": "Free (lookup only, no bulk file found)",
+          "where": "https://oktap.tax.ok.gov/OkTAP/web?link=PUBLICPUNLKP"
         }
       ]
     },
@@ -483,33 +590,86 @@
       "name": "New Mexico, USA",
       "level": "subdivision",
       "iso": "US-NM",
-      "agency": "New Mexico Oil Conservation Division (OCD)",
-      "homepage": "https://www.emnrd.nm.gov/ocd/",
-      "status": "planned",
-      "verification": "partial",
-      "last_verified": "2026-12-10",
+      "agency": "New Mexico Oil Conservation Division (OCD), Energy, Minerals and Natural Resources Department",
+      "homepage": "https://www.emnrd.nm.gov/ocd/ocd-data/",
+      "status": "live",
+      "verification": "verified",
+      "last_verified": "2026-12-12",
       "verified_from": [
-        "https://octane.nmt.edu/gotech/Petroleum_Data/allwells.aspx",
-        "https://catalog.newmexicowaterdata.org/dataset/cdaedd4e-07ca-459b-9836-358505cd86c3/resource/85bc3680-fc0a-4561-9d13-fc3f741dc0d0"
+        "https://gis.emnrd.nm.gov/arcgis/rest/services/OCDView/API_Export/MapServer/0",
+        "https://www.emnrd.nm.gov/wp-content/uploads/sites/6/FTPDataSetDescriptions.pdf",
+        "https://emnrd.state.nm.us/ocd/ocd-data/ftp-server/"
       ],
       "datasets": [
         {
-          "kind": "headers",
+          "kind": "locations",
           "access": "free",
-          "description": "OCD well search, plus a full ONGARD well table mirrored by GO-TECH (New Mexico Tech)",
-          "format": "Web search; zipped Access database",
-          "url": "https://wwwapps.emnrd.nm.gov/OCD/OCDPermitting/Data/Wells.aspx"
+          "description": "Every well in OCD's permitting database (about 143,000): API, operator (OGRID), type, status, pools, spud and plug dates, measured and vertical depth, lease type, last production, inspection and MIT dates, plus links to each well's details page and scanned well files",
+          "format": "ArcGIS MapServer (OCD)",
+          "update_frequency": "nightly",
+          "url": "https://gis.emnrd.nm.gov/arcgis/rest/services/OCDView/API_Export/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.emnrd.nm.gov/arcgis/rest/services/OCDView/API_Export/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "id",
+              "name": "name",
+              "operator": "ogrid_name",
+              "status": "status",
+              "well_type": "type",
+              "spud_date": "spud_date",
+              "total_depth": "measured_vertical_depth",
+              "county": "county",
+              "field_name": "pool_id_list"
+            },
+            "status_categories": {
+              "Active": "producing",
+              "New": "permitted",
+              "Never Drilled": "other",
+              "Cancelled": "other",
+              "Dry Hole": "plugged",
+              "Plugged (not released)": "plugged",
+              "Plugged (site released)": "plugged",
+              "Zone Plugged (permanent)": "plugged",
+              "Zone Plugged (temporary)": "shut_in",
+              "Temporary Abandonment": "shut_in",
+              "Temporary Abandonment (expired)": "shut_in",
+              "Reclamation Fund Approved": "shut_in",
+              "Reclamation Fund Pending": "shut_in"
+            }
+          }
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Scanned well files for every well (OCD imaging), linked from each well's record",
+          "format": "Web viewer",
+          "url": "https://ocdimage.emnrd.nm.gov/"
         },
         {
           "kind": "production",
           "access": "free",
-          "description": "Monthly production, from OCD data, through GO-TECH and the state FTP",
-          "format": "Web / database",
+          "description": "Monthly volumes for every well completion (table T_WC_VOL) in OCD's monthly full-table extracts, refreshed the first Monday of each month",
+          "format": "Zipped XML datasets on OCD's public FTP server (anonymous login)",
           "update_frequency": "monthly",
-          "url": "https://octane.nmt.edu/"
+          "url": "https://www.emnrd.nm.gov/wp-content/uploads/sites/6/FTPDataSetDescriptions.pdf",
+          "adapter": {
+            "type": "nm_production",
+            "todo": "Extracts are only on an anonymous FTP server (port 21) as large XML files; add an FTP download step in the sync job and parse T_WC_VOL"
+          }
         }
       ],
-      "missing": []
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "New Mexico publishes per-well production only as large monthly XML database extracts on an FTP server, which WellAtlas doesn't load yet.",
+          "how_to_get": "Connect to OCD's public FTP server with any FTP client (anonymous login) and download the OCDWCVolumes extract, or browse yearly per-well summaries on New Mexico Tech's free GO-TECH site.",
+          "price": "Free",
+          "where": "https://emnrd.state.nm.us/ocd/ocd-data/ftp-server/"
+        }
+      ]
     },
     {
       "id": "US-MT",
