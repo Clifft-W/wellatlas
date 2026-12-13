@@ -78,7 +78,7 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
       <div><dt>Cumulative water</dt><dd class="mono">${fmt(s.totals.water)} ${U.water}</dd></div>
       <div><dt>Reported</dt><dd class="mono">${esc(s.first)} to ${esc(s.last)}</dd></div>
       <div><dt>Peak oil ${per}</dt><dd class="mono">${esc(label(peak[0]))}: ${fmt(peak[1].oil)} ${U.oil}</dd></div>
-      <div><dt>Formations</dt><dd>${esc(s.formations.join(", ") || "Not reported")}</dd></div>
+      <div><dt>${esc(meta.columns[2]?.label || "Formations")}</dt><dd>${esc(s.formations.join(", ") || "Not reported")}</dd></div>
     </dl>
     <div class="chart-head"><h3>${yearly ? "Yearly" : "Monthly"} volumes</h3>
       <div class="seg small" role="radiogroup" aria-label="Scale">
