@@ -1,5 +1,6 @@
 import type { Manifest, Missing, Region, Registry, Well, Dataset } from "./data";
-import { ask } from "./data";
+import { ask, getProduction } from "./data";
+import { renderProduction, summarize, type ProdSummary } from "./production";
 import { ago, COVERAGE_LABEL, css, esc, fmtValue, safeUrl, STATUS_LABEL, valueHtml } from "./util";
 
 const panel = document.getElementById("panel")!;
@@ -52,6 +53,7 @@ function tabs(names: [string, string, number?][], body: Record<string, () => str
 export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
   const region = reg.regions.find((r) => r.id === w.region);
   const srcStatus = Object.values(m.sources).find((s) => s.path === srcPath);
+  if (srcStatus?.prod) w = { ...w, related: { ...(w.related || {}), __prod: { kind: "production", labels: {}, rows: [] } } };
   const cat = w.category || (w.kind === "rig" ? "rig" : categoryOf(w.status));
   const rawKeys = Object.keys(w.raw);
   const gaps = gapList(w, region, reg);
@@ -99,7 +101,7 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
         g.dataset.adapter?.todo ? `<br><i>Not loaded into WellAtlas yet: ${esc(g.dataset.adapter.todo)}</i>` : ""}</p>` : ""}
       ${g.missing ? missingDl(g.missing) : ""}</div>`).join("");
 
-  const rel = Object.entries(w.related || {});
+  const rel = Object.entries(w.related || {}).filter(([k]) => k !== "__prod");
   const nRows = rel.reduce((n, [, t]) => n + t.rows.length, 0);
   const records = () => `<p class="note">Every related table the source publishes for this well. ${nRows.toLocaleString()} rows.</p>` +
     rel.map(([name, t]) => {
@@ -110,16 +112,25 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
         : `<div class="scroll"><table class="ds"><thead><tr>${cols.map((c) => `<th>${esc(t.labels[c])}</th>`).join("")}</tr></thead><tbody>${
           t.rows.map((r) => `<tr>${cols.map((c) => `<td>${valueHtml(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</details>`;
     }).join("");
-  tabs([["overview", "Overview"], ["fields", "All fields", rawKeys.length], ...(rel.length ? [["records", "Records", nRows] as [string, string, number]] : []),
+  const prodMeta = srcStatus?.prod;
+  const production = () => `<div id="prod"><p class="note">Loading production history…</p></div>`;
+  tabs([["overview", "Overview"], ...(prodMeta ? [["production", "Production"] as [string, string]] : []),
+        ["fields", "All fields", rawKeys.length], ...(rel.length ? [["records", "Records", nRows] as [string, string, number]] : []),
         ["gaps", "Data gaps", nGaps], ["ask", "Ask AI"]],
-    { overview, fields: allFields, records, gaps: gapsView, ask: () => askView(w) },
+    { overview, production, fields: allFields, records, gaps: gapsView, ask: () => askView(w) },
     (t) => {
       if (t === "fields") {
         const inp = panel.querySelector<HTMLInputElement>("#ff")!;
         inp.oninput = () => panel.querySelectorAll<HTMLTableRowElement>("tr[data-k]").forEach((tr) =>
           (tr.hidden = !tr.dataset.k!.includes(inp.value.toLowerCase())));
       }
-      if (t === "ask") wireAsk(w, srcPath);
+      if (t === "ask") wireAsk(w, srcPath, prodMeta ? () => getProduction(prodMeta, w.id).then((p) => (p ? summarize(p) : null)) : undefined);
+      if (t === "production" && prodMeta) {
+        const box = panel.querySelector<HTMLElement>("#prod")!;
+        getProduction(prodMeta, w.id)
+          .then((p) => { if (box.isConnected) renderProduction(box, p, prodMeta, region?.agency || "the source"); })
+          .catch(() => { box.innerHTML = `<p class="note">Production history couldn't be loaded. Try again in a moment.</p>`; });
+      }
     });
 }
 
@@ -164,7 +175,7 @@ function askView(w: Well) {
 const msgHtml = (x: { role: string; content: string; cites?: { title: string; url: string }[] }) =>
   `<div class="msg ${x.role === "user" ? "user" : "bot"}">${esc(x.content)}${x.cites?.length ? `<div class="cites">Sources: ${x.cites.map((c) => link(c.url, c.title)).join(" · ")}</div>` : ""}</div>`;
 
-function wireAsk(w: Well, srcPath: string) {
+function wireAsk(w: Well, srcPath: string, prod?: () => Promise<ProdSummary | null>) {
   const form = panel.querySelector<HTMLFormElement>("#askf")!;
   const input = panel.querySelector<HTMLInputElement>("#askq")!;
   const chat = panel.querySelector<HTMLElement>("#chat")!;
@@ -177,7 +188,8 @@ function wireAsk(w: Well, srcPath: string) {
     chat.insertAdjacentHTML("beforeend", msgHtml(log[log.length - 1]) + `<div class="msg bot" id="pending">Reading the record…</div>`);
     input.value = ""; form.querySelector("button")!.disabled = true;
     try {
-      const a = await ask(w.id, srcPath, q, log.slice(0, -1).map(({ role, content }) => ({ role, content })));
+      const production = prod ? await prod().catch(() => null) : undefined;
+      const a = await ask(w.id, srcPath, q, log.slice(0, -1).map(({ role, content }) => ({ role, content })), production);
       log.push({ role: "assistant", content: a.answer, cites: a.citations });
     } catch {
       log.push({ role: "assistant", content: "The AI service isn't connected in this deployment. When the Cloudflare Worker is deployed with Workers AI (free tier), answers appear here." });

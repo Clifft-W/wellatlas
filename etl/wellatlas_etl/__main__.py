@@ -18,7 +18,7 @@ import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
-from . import registry
+from . import production, registry
 from .adapters import READERS
 from .build import build_all
 
@@ -58,12 +58,39 @@ def cmd_sync(args: argparse.Namespace) -> int:
             status[src.key] = {**prev, "ok": False, "error": f"{type(e).__name__}: {e}",
                                "failed_at": started}
             logging.error("%s failed:\n%s", src.key, traceback.format_exc())
+    for src in registry.production_sources(registry.load()):
+        if args.only and f"prod:{src.key}" not in args.only:
+            continue
+        started = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        try:
+            info = production.sync_production(src.region, src.key, src.cfg, DATA / "cache" / "prod")
+            prev = status.get(f"prod:{src.key}", {})
+            status[f"prod:{src.key}"] = {"ok": True, "error": None, "checked_at": started,
+                                         "synced_at": started if info["changed_years"] else prev.get("synced_at", started),
+                                         "changed_years": info["changed_years"], "years": info["years"]}
+            logging.info("prod:%s: changed years %s", src.key, info["changed_years"] or "none")
+        except Exception as e:  # noqa: BLE001
+            failures += 1
+            status[f"prod:{src.key}"] = {**status.get(f"prod:{src.key}", {}), "ok": False,
+                                         "error": f"{type(e).__name__}: {e}", "failed_at": started}
+            logging.error("prod:%s failed:\n%s", src.key, traceback.format_exc())
     status_path.write_text(json.dumps(status, indent=2))
     return 1 if failures and args.strict else 0
 
 
 def cmd_build(_: argparse.Namespace) -> int:
-    build_all(DATA, registry.load())
+    reg = registry.load()
+    manifest = build_all(DATA, reg)
+    status = json.loads((DATA / "sync_status.json").read_text()) if (DATA / "sync_status.json").exists() else {}
+    for src in registry.production_sources(reg):
+        info = production.build_production(DATA / "cache" / "prod", DATA / "out", src.key)
+        if info and src.key in manifest["sources"]:
+            st = status.get(f"prod:{src.key}", {})
+            manifest["sources"][src.key]["prod"] = {**info, "synced_at": st.get("synced_at"), "ok": st.get("ok", True),
+                                                    "error": st.get("error")}
+            logging.info("prod:%s: %d wells with production, %s to %s", src.key, info["wells"],
+                         info["first_month"], info["last_month"])
+    (DATA / "out" / "manifest.json").write_text(json.dumps(manifest, indent=2))
     return 0
 
 

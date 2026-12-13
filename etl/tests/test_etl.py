@@ -184,3 +184,28 @@ def test_number_name_keys_only_for_north_sea_style():
     assert "n-650" in search_keys("6507/7-4", None, "853")
     assert "n-913" in search_keys("9/13a-A12", None, None)
     assert not any(k.startswith("n-") for k in search_keys("21-8 SUNMARKE-USX O", None, None))
+
+
+def test_production_split_and_merge_keeps_latest_revision(tmp_path):
+    import gzip, io, zipfile
+    from wellatlas_etl import production as P
+    head = "ReportMonth,ReportYear,OpName,ApiCountyCode,ApiSequenceNumber,ApiSidetrack,WellStatus,FormationCode," + ",".join(P.CO_NUMERIC)
+    def year_zip(rows):
+        b = io.BytesIO()
+        with zipfile.ZipFile(b, "w") as z:
+            z.writestr("p.csv", head + "\n" + "\n".join(rows))
+        return b.getvalue()
+    blank = ",".join(["NULL"] * (len(P.CO_NUMERIC) - 2))
+    P.split_co_year(year_zip([f"1,2024,ACME,123,00001,00,PR,NBRR ,31,100,{blank}"]), tmp_path / "c" / "US-CO__wells" / "2024")
+    P.split_co_year(year_zip([f"1,2024,ACME,123,00001,00,PR,NBRR ,31,120,{blank}",       # revised in next year's file
+                              f"2,2024,NEWCO,123,00001,00,PR,NBRR ,29,90,{blank}"]), tmp_path / "c" / "US-CO__wells" / "2025")
+    info = P.build_production(tmp_path / "c", tmp_path / "out", "US-CO:wells")
+    assert info["wells"] == 1 and info["first_month"] == 202401 and info["last_month"] == 202402
+    from wellatlas_etl.schema import shard_of
+    b = shard_of("US-CO:05-123-00001", P.PROD_BUCKETS)
+    raw = (tmp_path / "out" / "prod" / "US-CO__wells" / f"{b}.json.gz").read_bytes()
+    w = __import__("json").loads(gzip.decompress(raw))["US-CO:05-123-00001"]
+    assert [r[6] for r in w["rows"]] == [120, 90]          # revision wins, months in order
+    assert w["ops"] == ["ACME", "NEWCO"] and w["rows"][1][4] == 1
+    again = P.build_production(tmp_path / "c", tmp_path / "out2", "US-CO:wells")
+    assert (tmp_path / "out2" / "prod" / "US-CO__wells" / f"{b}.json.gz").read_bytes() == raw   # byte-identical

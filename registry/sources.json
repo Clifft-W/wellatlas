@@ -321,7 +321,8 @@
       "verified_from": [
         "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
         "https://gisdnr.state.co.us/arcgis/rest/services/ECMC_Public/ECMC_Wells/FeatureServer/0",
-        "https://ecmc.state.co.us/documents/data/downloads/gis/WELLS_SHP.ZIP"
+        "https://ecmc.state.co.us/documents/data/downloads/gis/WELLS_SHP.ZIP",
+        "https://ecmc.state.co.us/documents/data/downloads/production/2025_prod_reports.zip"
       ],
       "datasets": [
         {
@@ -407,10 +408,44 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Yearly production summary files",
-          "format": "Zipped files",
-          "update_frequency": "monthly",
-          "url": "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents"
+          "description": "Every monthly production report since 1999, per well, formation and sidetrack: oil, gas and water produced and sold, days produced, flared/vented gas, gas used on lease, tubing and casing pressures, oil gravity, gas BTU and oil inventory",
+          "format": "Yearly zipped CSV (one file per year received)",
+          "update_frequency": "monthly (volumes complete about 75 days after month end)",
+          "url": "https://ecmc.colorado.gov/data-maps-reports/downloadable-data-documents",
+          "adapter": {
+            "type": "co_production",
+            "for_source": "US-CO:wells",
+            "year_urls": {
+              "1999": "https://ecmc.state.co.us/documents/data/downloads/production/1999_prod_reports.zip",
+              "2000": "https://ecmc.state.co.us/documents/data/downloads/production/2000_prod_reports.zip",
+              "2001": "https://ecmc.state.co.us/documents/data/downloads/production/2001_prod_reports.zip",
+              "2002": "https://ecmc.state.co.us/documents/data/downloads/production/2002_prod_reports.zip",
+              "2003": "https://ecmc.state.co.us/documents/data/downloads/production/2003_prod_reports.zip",
+              "2004": "https://ecmc.state.co.us/documents/data/downloads/production/2004_prod_reports.zip",
+              "2005": "https://ecmc.state.co.us/documents/data/downloads/production/2005_prod_reports.zip",
+              "2006": "https://ecmc.state.co.us/documents/data/downloads/production/2006_prod_reports.zip",
+              "2007": "https://ecmc.state.co.us/documents/data/downloads/production/2007_prod_reports.zip",
+              "2008": "https://ecmc.state.co.us/documents/data/downloads/production/2008_prod_reports.zip",
+              "2009": "https://ecmc.state.co.us/documents/data/downloads/production/2009_prod_reports.zip",
+              "2010": "https://ecmc.state.co.us/documents/data/downloads/production/2010_prod_reports.zip",
+              "2011": "https://ecmc.state.co.us/documents/data/downloads/production/2011_prod_reports.zip",
+              "2012": "https://ecmc.state.co.us/documents/data/downloads/production/2012_prod_reports.zip",
+              "2013": "https://ecmc.state.co.us/documents/data/downloads/production/2013_prod_reports.zip",
+              "2014": "https://ecmc.state.co.us/documents/data/downloads/production/2014_prod_reports.zip",
+              "2015": "https://ecmc.state.co.us/documents/data/downloads/production/2015_prod_reports.zip",
+              "2016": "https://ecmc.state.co.us/documents/data/downloads/production/2016_prod_reports.zip",
+              "2017": "https://ecmc.state.co.us/documents/data/downloads/production/2017_prod_reports.zip",
+              "2018": "https://ecmc.state.co.us/documents/data/downloads/production/2018_prod_reports.zip",
+              "2019": "https://ecmc.state.co.us/documents/data/downloads/production/2019_prod_reports.zip",
+              "2020": "https://ecmc.state.co.us/documents/data/downloads/production/2020_prod_reports.zip",
+              "2021": "https://ecmc.state.co.us/documents/data/downloads/production/2021_prod_reports.zip",
+              "2022": "https://ecmc.state.co.us/documents/data/downloads/production/2022_prod_reports.zip",
+              "2023": "https://ecmc.state.co.us/documents/data/downloads/production/2023_prod_reports_20240903.zip",
+              "2024": "https://ecmc.state.co.us/documents/data/downloads/production/2024_prod_reports.zip",
+              "2025": "https://ecmc.state.co.us/documents/data/downloads/production/2025_prod_reports.zip",
+              "2026": "https://ecmc.state.co.us/documents/data/downloads/production/2026_prod_reports.zip"
+            }
+          }
         },
         {
           "kind": "documents",

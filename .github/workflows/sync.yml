@@ -45,6 +45,7 @@ jobs:
         with:
           path: |
             data/raw
+            data/cache
             data/sync_status.json
           key: raw-${{ github.run_id }}
           restore-keys: raw-

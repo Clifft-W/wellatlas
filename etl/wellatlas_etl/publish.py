@@ -134,10 +134,14 @@ def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, An
     # simply uploads whatever is still missing.
     def put(kp: tuple[str, Path]) -> None:
         key, path = kp
-        ctype = "application/json" if key.endswith(".json") else (mimetypes.guess_type(key)[0] or "application/octet-stream")
+        extra = {}
+        if key.endswith(".gz"):
+            ctype = "application/gzip"  # stored and sent compressed; the browser unzips it (DecompressionStream)
+        else:
+            ctype = "application/json" if key.endswith(".json") else (mimetypes.guess_type(key)[0] or "application/octet-stream")
         # single PUT (not multipart): exactly 1 Class A op, and the ETag stays the MD5 we diff against
         with path.open("rb") as body:
-            s3.put_object(Bucket=bucket, Key=key, Body=body, ContentType=ctype)
+            s3.put_object(Bucket=bucket, Key=key, Body=body, ContentType=ctype, **extra)
 
     first = [kp for kp in uploads if kp[0] != "manifest.json"]
     last = [kp for kp in uploads if kp[0] == "manifest.json"]

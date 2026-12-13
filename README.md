@@ -7,6 +7,7 @@ Runs entirely on free tiers (Cloudflare Workers, R2, Vectorize and Workers AI; G
 ## What it does
 
 - **Globe of wells.** Satellite or street basemap, wells colored by status, pulsing markers for active rigs. Uses MapLibre GL with globe projection and PMTiles vector tiles, so millions of points stay fast.
+- **Production history.** For Colorado, every monthly report since 1999: oil, gas and water volumes, sales, days produced, flaring, pressures, gravity. Shown as a chart with lifetime totals and as a full table you can copy as CSV.
 - **Every published field.** The pipeline never drops a column. Each well keeps its full raw record and the agency's own field labels, and the "All fields" tab shows everything, searchable.
 - **Data gaps, explained.** For every data type (locations, headers, production, completions, documents, logs, frac chemicals, rigs) each well shows one of three things: *In WellAtlas*, *Free at source but not loaded yet* (with link), or *Missing* (with reason, how to get it, cost, and where).
 - **Coverage map.** Toggle "Data coverage" to color every country or US state by what's publicly available. Click a region for its agency, datasets, update frequency and missing data.
@@ -88,7 +89,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | North Dakota (**live**) | Every well (hourly), basic headers, rigs | Production, well files and logs: NDIC subscription, $175/yr |
 | Texas | Wellbores (weekly), locations (nightly), imaged records | Production is by lease, not by well |
 | Oklahoma | RBDMS wells (nightly) | Production is kept by the Oklahoma Tax Commission |
-| Colorado (**live**) | Every well (daily file), production summaries | Production not loaded yet |
+| Colorado (**live**) | Every well (daily file) and **every monthly production report since 1999** | none known |
 | New Mexico, Montana | Well data (needs more research) | |
 | Alberta | ST37 well list (monthly), Petrinex production | Historical snapshots cost $10 each |
 | British Columbia | Well index, production, drilling, directional surveys | Other items by request |

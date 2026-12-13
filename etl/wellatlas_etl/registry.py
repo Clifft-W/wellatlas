@@ -37,3 +37,14 @@ def runnable_sources(reg: dict[str, Any]) -> list[Runnable]:
             key = f"{region['id']}:{a.get('layer') or ds['kind']}"
             out.append(Runnable(key, region["id"], ds["kind"], a))
     return out
+
+
+def production_sources(reg: dict[str, Any]) -> list[Runnable]:
+    """Production feeds (adapter type ending in _production), linked to a well source."""
+    out: list[Runnable] = []
+    for region in reg["regions"]:
+        for ds in region.get("datasets", []):
+            a = ds.get("adapter") or {}
+            if a.get("type", "").endswith("_production") and not a.get("todo"):
+                out.append(Runnable(a["for_source"], region["id"], "production", a))
+    return out

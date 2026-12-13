@@ -103,7 +103,8 @@ async function bucketOf(id: string, n: number) {
 }
 
 async function ask(req: Request, env: Env, ctx: ExecutionContext) {
-  const body = (await req.json().catch(() => null)) as { wellId?: string; src?: string; question?: string; history?: { role: string; content: string }[] } | null;
+  const body = (await req.json().catch(() => null)) as { wellId?: string; src?: string; question?: string;
+    history?: { role: string; content: string }[]; production?: unknown } | null;
   const question = (body?.question || "").trim().slice(0, 600);
   if (!body?.wellId || !body.src || !question) return json({ error: "wellId, src and question are required" }, 400);
 
@@ -128,6 +129,7 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext) {
 
   const system = `You are WellAtlas's assistant for petroleum engineers and students.
 Answer ONLY from the CONTEXT below: the well's published record, its region's source catalog, and document passages.
+Production volumes are in production_summary (oil and water in bbl, gas in mcf), computed from the agency's monthly reports.
 If the context doesn't contain the answer, say so plainly, then explain where that data could be obtained using the region catalog (including cost).
 Never invent production numbers, dates, depths or operators. Quote field names when you use them. Keep answers short and concrete; use units the source uses.`;
   // Related tables: full history text, up to 25 rows of everything else (keeps tokens, and free AI quota, small)
@@ -139,6 +141,8 @@ Never invent production numbers, dates, depths or operators. Quote field names w
   const context = JSON.stringify({
     well: { ...well, related: undefined, raw: well.raw, labels: well.labels },
     related_tables: related,
+    // Monthly production totals the app computed from the agency's own production files (annual totals + last 12 months)
+    production_summary: body.production ? JSON.stringify(body.production).slice(0, 6000) : "No production feed for this source",
     region_catalog: region ?? reg?.default_missing,
     document_passages: passages.map((p, i) => ({ n: i + 1, title: p.title, text: p.text })),
   }).slice(0, 30000);

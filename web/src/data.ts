@@ -15,7 +15,9 @@ export interface Region {
   verified_from: string[]; datasets: Dataset[]; missing: Missing[];
 }
 export interface Registry { kinds: Record<string, string>; access_levels: Record<string, string>; regions: Region[]; default_missing: Omit<Missing, "kind"> }
-export interface SourceStatus { path: string; count: number; buckets: number; synced_at: string | null; ok: boolean; error: string | null }
+export interface ProdMeta { path: string; buckets: number; wells: number; first_month: number; last_month: number; years: string[];
+  columns: { key: string; label: string; unit: string }[]; synced_at: string | null; ok: boolean; error: string | null }
+export interface SourceStatus { path: string; count: number; buckets: number; synced_at: string | null; ok: boolean; error: string | null; prod?: ProdMeta }
 export interface Manifest { built_at: string; total: number; tiles: string | null; geojson: string | null; sample?: boolean; sources: Record<string, SourceStatus> }
 export interface Well {
   id: string; region: string; source: string; native_id: string; lat: number; lon: number;
@@ -101,11 +103,29 @@ export async function search(q: string): Promise<Hit[] | null> {
 }
 
 export interface Answer { answer: string; citations: { title: string; url: string }[] }
-export async function ask(wellId: string, srcPath: string, question: string, history: { role: string; content: string }[]): Promise<Answer> {
+export async function ask(wellId: string, srcPath: string, question: string, history: { role: string; content: string }[],
+  production?: unknown): Promise<Answer> {
   const r = await fetch(`${API_BASE}/ask`, {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ wellId, src: srcPath, question, history }),
+    body: JSON.stringify({ wellId, src: srcPath, question, history, production }),
   });
   if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) throw new Error("AI service not reachable");
   return r.json();
+}
+
+// ---- production: per-well monthly history, stored as gzip files the browser unzips ----
+export interface Production { ops: string[]; rows: (string | number | null)[][] }
+const prodCache = new Map<string, Promise<Record<string, Production>>>();
+async function gunzipJSON<T>(r: Response): Promise<T> {
+  // Some servers already unzip .gz files on the way (Content-Encoding); check the gzip magic bytes first
+  const buf = new Uint8Array(await r.arrayBuffer());
+  if (buf[0] !== 0x1f || buf[1] !== 0x8b) return JSON.parse(new TextDecoder().decode(buf)) as T;
+  const text = await new Response(new Blob([buf]).stream().pipeThrough(new DecompressionStream("gzip"))).text();
+  return JSON.parse(text) as T;
+}
+export async function getProduction(meta: ProdMeta, id: string): Promise<Production | null> {
+  const b = await sha1Bucket(id, meta.buckets);
+  const url = `${DATA_BASE}${meta.path}/${b}.json.gz`;
+  if (!prodCache.has(url)) prodCache.set(url, fetch(url).then((r) => (r.ok ? gunzipJSON<Record<string, Production>>(r) : {})));
+  return (await prodCache.get(url)!)[id] ?? null;
 }

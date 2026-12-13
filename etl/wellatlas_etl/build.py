@@ -144,6 +144,8 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
 
     # sources that failed and never produced a file still appear, with their error
     for key, st in status.items():
+        if key.startswith("prod:"):
+            continue
         manifest_sources.setdefault(key, {"path": key.replace(":", "__"), "count": 0, "buckets": 0,
                                           "synced_at": st.get("synced_at"), "ok": False, "error": st.get("error")})
 

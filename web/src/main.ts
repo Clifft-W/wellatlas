@@ -94,11 +94,13 @@ async function boot() {
 
   // search: static shard files, no database
   const q = $<HTMLInputElement>("q"), results = $("results");
-  let timer = 0;
+  let timer = 0, seq = 0;
   q.oninput = () => {
     clearTimeout(timer);
     timer = window.setTimeout(async () => {
+      const mine = ++seq;
       const found = await search(q.value);
+      if (mine !== seq) return; // a newer query was typed while this one loaded
       const hits = found || [];
       results.hidden = q.value.trim().length < 2;
       results.innerHTML = found === null
