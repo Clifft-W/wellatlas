@@ -17,7 +17,7 @@ from typing import Any, Iterator
 import requests
 import shapefile  # pyshp
 
-from ..schema import Well, apply_codes, auto_field_map, build_well
+from ..schema import utm_to_latlon, Well, apply_codes, auto_field_map, build_well
 from .arcgis import UA
 
 
@@ -36,13 +36,20 @@ def read_zip(region: str, source: str, cfg: dict[str, Any], data: bytes) -> Iter
     member = cfg.get("member") or sorted(names)[0]
     dbf = next(n for n in z.namelist() if n.lower() == f"{member}.dbf".lower())
     reader = shapefile.Reader(dbf=io.BytesIO(z.read(dbf)), encoding=cfg.get("encoding", "latin-1"))
+    utm = cfg.get("utm_zone")  # e.g. Manitoba: NAD83 UTM zone 14N easting/northing columns
     cols = [f[0] for f in reader.fields[1:]]
     fields_cfg = cfg.get("fields", "auto")
     fmap = auto_field_map([{"name": c} for c in cols]) if fields_cfg == "auto" else dict(fields_cfg)
     labels = {c: cfg.get("labels", {}).get(c, c.replace("_", " ")) for c in cols}
     for rec in reader.iterRecords():
         attrs = {c: (v.isoformat() if hasattr(v, "isoformat") else v) for c, v in zip(cols, rec)}
-        w = build_well(region, source, attrs, fmap, labels, None, None, source_url=cfg.get("page_url") or cfg["url"])
+        lat = lon = None
+        if utm:
+            try:
+                lat, lon = utm_to_latlon(float(attrs[cfg["easting_field"]]), float(attrs[cfg["northing_field"]]), int(utm))
+            except (TypeError, ValueError, KeyError):
+                continue
+        w = build_well(region, source, attrs, fmap, labels, lat, lon, source_url=cfg.get("page_url") or cfg["url"])
         if not w:
             continue
         apply_codes(w, cfg)

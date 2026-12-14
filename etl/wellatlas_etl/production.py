@@ -17,6 +17,8 @@ import csv
 import gzip
 import io
 import json
+import time
+import re
 import logging
 import zipfile
 from collections import defaultdict
@@ -76,7 +78,12 @@ BC_COLUMNS = [
     ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "m³"),
     ("cond", "Condensate produced", "m³"), ("gas", "Gas produced", "e³m³"), ("water", "Water produced", "m³"),
 ]
-COLUMNS = {"bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+NL_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Sidetrack", ""), ("formation", "Field", ""), ("status", "Status", ""),
+    ("operator", "Operator", ""), ("days", "Days", "days"), ("oil", "Oil produced", "Sm³"), ("cond", "Condensate produced", "Sm³"),
+    ("gas", "Gas produced", "10³ Sm³"), ("water", "Water produced", "Sm³"),
+]
+COLUMNS = {"nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year"}  # default: month
 
@@ -423,6 +430,72 @@ def split_bc(data: bytes, out_dir: Path) -> int:
     return n
 
 
+MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+NL_PRODUCTS = {"Oil": 6, "Condensate": 7, "Gas": 8, "Water": 9}
+
+
+def _nl_norm(name: str) -> str:
+    n = name.upper().strip().replace("-SIDETRACK", "-S")
+    return re.sub(r"[^A-Z0-9]", "", n)
+
+
+def _sync_nl(key: str, cfg: dict[str, Any], cache: Path, s: requests.Session) -> dict[str, Any]:
+    """NLOG datacenter: monthly production per borehole and product since 2003 (four POSTs, weekly)."""
+    import datetime as _dt
+    stamp_p = cache / "fetched.json"
+    out = cache / "all"
+    if stamp_p.exists() and out.exists():
+        age = (_dt.date.today() - _dt.date.fromisoformat(json.loads(stamp_p.read_text())["date"])).days
+        if age < cfg.get("refresh_days", 7):
+            return {"changed_years": [], "rows_processed": 0, "years": ["all"], "missing_years": []}
+    names: dict[str, str] = {}
+    raw = cache.parents[2] / "raw" / "NL__wells.ndjson"
+    if raw.exists():
+        with raw.open(encoding="utf-8") as fh:
+            for line in fh:
+                r = json.loads(line)
+                for v in (r.get("name"), r.get("native_id")):
+                    if v:
+                        names.setdefault(_nl_norm(v), r["id"])
+    from .schema import make_id
+    acc: dict[tuple[str, int], list[Any]] = {}
+    ops: dict[str, list[str]] = {}
+    year_end = _dt.date.today().year
+    for product, col in NL_PRODUCTS.items():
+        r = s.post(cfg["url"], json={"yearStart": cfg.get("first_year", 2003), "yearEnd": year_end,
+                                     "product": product, "production": "Produced"}, timeout=300)
+        r.raise_for_status()
+        for x in r.json():
+            wn = (x.get("wellNm") or "").strip()
+            if not wn:
+                continue
+            wid = names.get(_nl_norm(wn)) or make_id("NL", wn)
+            op = (x.get("operatorNm") or "").strip()
+            ol = ops.setdefault(wid, [])
+            if op not in ol:
+                ol.append(op)
+            for i, mo in enumerate(MONTHS):
+                v = x.get(mo)
+                if v in (None, 0, 0.0):
+                    continue
+                ym = int(x["year"]) * 100 + i + 1
+                row = acc.setdefault((wid, ym), [ym, "", (x.get("fieldNm") or "").strip(), "", ol.index(op), None, None, None, None, None])
+                row[col] = round((row[col] or 0) + float(v), 3)
+        time.sleep(1)
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    for (wid, _), row in acc.items():
+        buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": ops[wid], "rows": []})["rows"].append(row)
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out / f"{b}.json.gz").write_bytes(_gz(wells))
+    stamp_p.write_text(json.dumps({"date": _dt.date.today().isoformat()}))
+    log.info("%s: %d well-months for %d wells (%d matched to the map)", key, len(acc),
+             len(ops), sum(1 for w in ops if not w.startswith("NL:") or w in names.values()))
+    return {"changed_years": ["all"], "rows_processed": len(acc), "years": ["all"], "missing_years": []}
+
+
 SPLITTERS = {"bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
@@ -434,6 +507,9 @@ def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path
     cache = cache_root / key.replace(":", "__")
     if cfg["type"] == "ab_production":
         return _sync_ab(key, cfg, cache, s)
+    if cfg["type"] == "nl_production":
+        cache.mkdir(parents=True, exist_ok=True)
+        return _sync_nl(key, cfg, cache, s)
     # "file_urls": named files merged in name order, later names win (e.g. historical, then update)
     files = cfg.get("year_urls") or cfg.get("file_urls") or ({"all": cfg["url"]} if cfg.get("url") else nd_monthly_files(cfg["index_url"], s))
     split = SPLITTERS[cfg["type"]]

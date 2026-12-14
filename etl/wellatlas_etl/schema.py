@@ -194,11 +194,42 @@ def build_well(region: str, source: str, attrs: dict[str, Any], fmap: dict[str, 
     return w if w.valid() else None
 
 
+def utm_to_latlon(easting: float, northing: float, zone: int, north: bool = True) -> tuple[float, float]:
+    """UTM (GRS80/WGS84 ellipsoid; NAD83 is within ~1 m of WGS84) to latitude/longitude in degrees."""
+    import math
+    a, f, k0 = 6378137.0, 1 / 298.257222101, 0.9996
+    e2 = f * (2 - f)
+    ep2 = e2 / (1 - e2)
+    x = easting - 500000.0
+    y = northing if north else northing - 10000000.0
+    m = y / k0
+    mu = m / (a * (1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256))
+    e1 = (1 - math.sqrt(1 - e2)) / (1 + math.sqrt(1 - e2))
+    phi1 = (mu + (3 * e1 / 2 - 27 * e1 ** 3 / 32) * math.sin(2 * mu) + (21 * e1 ** 2 / 16 - 55 * e1 ** 4 / 32) * math.sin(4 * mu)
+            + (151 * e1 ** 3 / 96) * math.sin(6 * mu) + (1097 * e1 ** 4 / 512) * math.sin(8 * mu))
+    n1 = a / math.sqrt(1 - e2 * math.sin(phi1) ** 2)
+    t1 = math.tan(phi1) ** 2
+    c1 = ep2 * math.cos(phi1) ** 2
+    r1 = a * (1 - e2) / (1 - e2 * math.sin(phi1) ** 2) ** 1.5
+    d = x / (n1 * k0)
+    lat = phi1 - (n1 * math.tan(phi1) / r1) * (d ** 2 / 2 - (5 + 3 * t1 + 10 * c1 - 4 * c1 ** 2 - 9 * ep2) * d ** 4 / 24
+                                               + (61 + 90 * t1 + 298 * c1 + 45 * t1 ** 2 - 252 * ep2 - 3 * c1 ** 2) * d ** 6 / 720)
+    lon = (d - (1 + 2 * t1 + c1) * d ** 3 / 6 + (5 - 2 * c1 + 28 * t1 - 3 * c1 ** 2 + 8 * ep2 + 24 * t1 ** 2) * d ** 5 / 120) / math.cos(phi1)
+    return round(math.degrees(lat), 6), round((zone - 1) * 6 - 180 + 3 + math.degrees(lon), 6)
+
+
 def apply_codes(w: "Well", cfg: dict[str, Any]) -> "Well":
     """Turn agency codes into plain words (keeping the code) and apply declared map colors."""
     w.depth_unit = cfg.get("depth_unit")
     cats, st, ty = cfg.get("status_categories", {}), cfg.get("status_labels", {}), cfg.get("type_labels", {})
-    if w.status in cats:
+    code_field = cfg.get("category_code_field")  # e.g. Manitoba STATUS code ("COOP", "ABD P", ...)
+    code = str(w.raw.get(code_field) or "").strip().upper() if code_field else ""
+    rule = next((cat for pre, cat in cfg.get("category_code_rules", []) if code.startswith(pre.upper())), None) if code else None
+    if rule:
+        w.category = rule
+        if cfg.get("status_from_code_when") and str(w.status or "").startswith(cfg["status_from_code_when"]):
+            w.status = f"{code} ({w.status.lower()})"
+    elif w.status in cats:
         w.category = cats[w.status]
     else:  # substring rules for agencies with many status texts (e.g. Louisiana): first match wins
         up = str(w.status or "").upper()

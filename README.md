@@ -92,6 +92,10 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Wyoming (**live**) | Every well in WOGCC's well header download (WSGS copy, periodic) | Current statuses and production per well are in WOGCC's Data Explorer |
 | Kansas (**live**) | Every well KGS tracks (~520,000, nightly) with lease, operator, field, formations, dates, depth, initial production | Oil production is by lease, via KGS's interactive tools |
 | Louisiana (**live**) | Every well in SONRIS (~247,000, daily) with field, parish, status, depths, perforations, sands, unit, and links to the well profile and scanned documents | Production is by lease/unit in SONRIS reports |
+| Ohio (**live**) | Every locatable well in ODNR's RBDMS (~239,000) with owner, status, formations, Utica/Marcellus flags | Production per well is in ODNR's yearly/quarterly spreadsheets |
+| West Virginia (**live**) | Every well in WVDEP's database (~115,000) with farm name, operator, status, use, depth, formation, WVGES link | Production per well via WVDEP/WVGES searches |
+| Michigan (**live**) | Every oil, gas and mineral well surface location (~93,000, nightly) with operator, type, status, depths, field, PRU | Production database is on EGLE's FTP site |
+| Manitoba (**live**) | Every well licence (~12,000) with status and a link to its scanned technical file | Full well database is an Oracle export on request |
 | Texas (**live**) | Every well RRC maps (~1.4 million, incl. permitted and cancelled locations) with lease, operator, field, dates and depth from the Statewide API Data; refreshed weekly to keep load on RRC light | Production is reported by lease, not by well; imaged records are view-only on RRC's site |
 | Oklahoma (**live**) | Every well in OCC's RBDMS file (nightly), with links to each well's scanned records | Production is kept by the Oklahoma Tax Commission (free lookup by lease, no bulk file) |
 | Colorado (**live**) | Every well (daily file) and **every monthly production report since 1999** | none known |
@@ -102,7 +106,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | British Columbia (**live**) | Every permitted well (daily) and **monthly production per zone since 1954** | Drilling, completion and frac files are free but not loaded yet |
 | Norway (**live**) | Every wellbore plus 9 related tables (NLOD licence) | Production is by field; log curves are in DISKOS |
 | United Kingdom (**live**) | Every offshore wellbore and England onshore wells; BGS onshore well data | Production is by field; NSTA doesn't publish Scotland, Wales or NI onshore |
-| Netherlands (**live**) | Every borehole on NLOG (~6,700, onshore and offshore) with owner, type, result, status, dates, depths, field, link to NLOG | Logs and cores stay confidential for 5 years |
+| Netherlands (**live**) | Every borehole on NLOG (~6,700, onshore and offshore) with owner, type, result, status, dates, depths, field, link to NLOG; **monthly production per borehole since 2003** | Logs and cores stay confidential for 5 years |
 | Saskatchewan (**live**) | Every vertical, horizontal and directional well (~151,000, daily) with licence, licensee, status, dates, completion type, pool | Production per well is in IRIS lookups |
 | Australia (offshore) | NOPIMS reports, logs, core photos | Not everything is digitized yet |
 | New Zealand | Well list, reports (free RealMe login) | Released after 5 years or when the permit ends |
@@ -111,7 +115,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Mexico | Unclear since the CNH was dissolved in 2025 | Registries are moving to SENER/CNE |
 | Everywhere else | Field-level fallback (GEM GOGET), OpenStreetMap wells | Usually held by national oil companies; commercial databases are quote-only |
 
-Live feeds today (about **4,200,000 wells**, refreshed about every 1–2 hours; GitHub runs scheduled jobs on a best-effort basis): **North Dakota** (every well + active rigs), **Colorado** (every well, from ECMC's daily file), **Oklahoma** (every well in OCC's RBDMS file), **New Mexico** (every well in OCD's database), **Pennsylvania** (every well DEP has a record for), **Montana**, **Alberta**, **British Columbia**, **Texas** (every well RRC maps, refreshed weekly), **California**, **Utah**, **Wyoming**, **Kansas**, **Louisiana**, **Saskatchewan**, **the Netherlands**, **Norway** (every wellbore plus 9 related tables: history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos, mud) and the **UK** (every offshore wellbore plus England's onshore wells). Argentina is next; its open-data portals were still down when last tried (2026-12-14).
+Live feeds today (about **4,830,000 wells**, refreshed about every 1–2 hours; GitHub runs scheduled jobs on a best-effort basis): **North Dakota** (every well + active rigs), **Colorado** (every well, from ECMC's daily file), **Oklahoma** (every well in OCC's RBDMS file), **New Mexico** (every well in OCD's database), **Pennsylvania** (every well DEP has a record for), **Montana**, **Alberta**, **British Columbia**, **Texas** (every well RRC maps, refreshed weekly), **California**, **Utah**, **Wyoming**, **Kansas**, **Louisiana**, **Saskatchewan**, **the Netherlands**, **Ohio**, **West Virginia**, **Michigan**, **Manitoba**, **Norway** (every wellbore plus 9 related tables: history, documents, casing, drill-stem tests, log inventory, formation tops, cores, core photos, mud) and the **UK** (every offshore wellbore plus England's onshore wells). Argentina is next; its open-data portals were still down when last tried (2026-12-14).
 
 ## Data use
 

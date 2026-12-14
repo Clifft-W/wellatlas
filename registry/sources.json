@@ -2102,7 +2102,7 @@
       "iso": "NL",
       "agency": "TNO Geological Survey of the Netherlands, through NLOG",
       "homepage": "https://www.nlog.nl/en",
-      "status": "partial",
+      "status": "integrated",
       "verification": "verified",
       "last_verified": "2026-12-14",
       "verified_from": [
@@ -2157,9 +2157,17 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Production and injection data",
-          "format": "Datacenter",
-          "url": "https://nlog.nl/en/data"
+          "description": "Monthly production per borehole since 2003: gas (thousand Sm³), oil, condensate and water (Sm³), with field and operator, from NLOG's datacenter",
+          "format": "JSON (NLOG datacenter)",
+          "update_frequency": "monthly (published about 8 weeks after the month)",
+          "url": "https://www.nlog.nl/datacenter/prodfigures/wells",
+          "adapter": {
+            "type": "nl_production",
+            "for_source": "NL:wells",
+            "url": "https://www.nlog.nl/nlog-mapviewer-api/rest/prodfigures/well",
+            "first_year": 2003,
+            "refresh_days": 7
+          }
         }
       ],
       "missing": [
@@ -2497,6 +2505,337 @@
           "how_to_get": "Contact the vendor for a quote. Universities sometimes have academic access, so check your library.",
           "price": "Not published (quote only). Enverus publishes no menu price.",
           "where": "https://ssl.ihsmarkit.com/commodityinsights/en/ci/products/international-well-data.html"
+        }
+      ]
+    },
+    {
+      "id": "US-OH",
+      "name": "Ohio, USA",
+      "level": "subdivision",
+      "iso": "US-OH",
+      "agency": "Ohio Department of Natural Resources, Division of Oil and Gas Resources Management (RBDMS)",
+      "homepage": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/oil-gas/oil-gas-resources",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-14",
+      "verified_from": [
+        "https://gis2.ohiodnr.gov/arcgis/rest/services/DOG_Services/Oilgas_Wells_10_JS_TEST/MapServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every locatable oil and gas well in ODNR's RBDMS database (about 239,000): API, well name and number, owner, county and township, status, symbol type, wellhead and bottom-hole coordinates, slant, proposed and producing formations, Utica/Marcellus and storage flags",
+          "format": "ArcGIS MapServer (ODNR)",
+          "update_frequency": "daily",
+          "url": "https://gis2.ohiodnr.gov/arcgis/rest/services/DOG_Services/Oilgas_Wells_10_JS_TEST/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis2.ohiodnr.gov/arcgis/rest/services/DOG_Services/Oilgas_Wells_10_JS_TEST/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "API_WELLNO",
+              "name": "WELL_NM",
+              "operator": "CO_NAME",
+              "status": "WL_STATUS_DESC",
+              "well_type": "MapSymbol_DESC",
+              "county": "WL_CNTY",
+              "field_name": "ProducingFormation1"
+            },
+            "name_fields": [
+              "WELL_NM",
+              "WELL_NO"
+            ],
+            "refresh_days": 1,
+            "status_categories": {
+              "Historical Production Well": "other",
+              "Location Unknown": "other",
+              "Not Drilled": "other",
+              "Permit Expired": "other",
+              "Final Restoration": "plugged",
+              "Replugged Well": "plugged",
+              "Orphan Well - Pending": "shut_in",
+              "Orphan Well - Ready": "shut_in",
+              "Plugged Back": "other",
+              "Plugged Back for Water Well": "other",
+              "Well Drilled": "shut_in",
+              "Drilled, Inactive": "shut_in"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Annual (and, for horizontal shale wells, quarterly) production per well from ODNR's production reports",
+          "format": "Web app / Excel",
+          "url": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/oil-gas/oil-gas-resources/featured-content-3"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Ohio publishes production per well in yearly and quarterly spreadsheets and an interactive app; WellAtlas doesn't load them yet.",
+          "how_to_get": "Download ODNR's annual or quarterly production spreadsheets, or look the API number up in ODNR's well search.",
+          "price": "Free",
+          "where": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/oil-gas/oil-gas-resources/featured-content-3"
+        }
+      ]
+    },
+    {
+      "id": "US-WV",
+      "name": "West Virginia, USA",
+      "level": "subdivision",
+      "iso": "US-WV",
+      "agency": "West Virginia Department of Environmental Protection, Office of Oil and Gas",
+      "homepage": "https://dep.wv.gov/oil-and-gas/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-14",
+      "verified_from": [
+        "https://tagis.dep.wv.gov/arcgis/rest/services/WVDEP_enterprise/oil_gas/MapServer/7",
+        "https://dep.wv.gov/oil-and-gas/databaseinfo/Pages/GIS-Data-Download-and-Information-Link.aspx"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well in WVDEP's database (about 154,000): API and permit, farm name and well number, responsible party, county, well type and use, status, depth, rig, permit type, issue and completion dates, formation, Marcellus flag, link to the WVGES pipeline record",
+          "format": "ArcGIS MapServer (WVDEP TAGIS)",
+          "update_frequency": "daily",
+          "url": "https://tagis.dep.wv.gov/arcgis/rest/services/WVDEP_enterprise/oil_gas/MapServer/7",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://tagis.dep.wv.gov/arcgis/rest/services/WVDEP_enterprise/oil_gas/MapServer/7",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "where": "NOT (wellx = 500000 AND welly = 4000000)",
+            "fields": {
+              "native_id": "api",
+              "name": "farmname",
+              "operator": "respparty",
+              "status": "wellstatus",
+              "well_type": "welluse",
+              "spud_date": "issuedate",
+              "total_depth": "welldepth",
+              "county": "county",
+              "field_name": "formation"
+            },
+            "name_fields": [
+              "farmname",
+              "wellnumber"
+            ],
+            "status_categories": {
+              "Abandoned Well": "shut_in",
+              "Under Construction": "drilling",
+              "Future Use": "shut_in",
+              "Never Drilled": "other",
+              "Never Issued": "other",
+              "Duplicate API": "other",
+              "Reverted Mine Vent": "other",
+              "Unlocatable": "other"
+            },
+            "skip_duplicates": true
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Annual production per well reported to the Office of Oil and Gas, through WVDEP's oil and gas data search and WVGES's pipeline",
+          "format": "Web app",
+          "url": "https://tagis.dep.wv.gov/oog"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "West Virginia production per well is available through WVDEP's and WVGES's interactive searches, not a bulk file WellAtlas loads.",
+          "how_to_get": "Search the API number on WVDEP's Oil and Gas data page, or follow the well's WVGES pipeline link in All fields.",
+          "price": "Free",
+          "where": "https://tagis.dep.wv.gov/oog"
+        }
+      ]
+    },
+    {
+      "id": "US-MI",
+      "name": "Michigan, USA",
+      "level": "subdivision",
+      "iso": "US-MI",
+      "agency": "Michigan Department of Environment, Great Lakes, and Energy (EGLE), Geologic Resources Management Division",
+      "homepage": "https://www.michigan.gov/egle/about/organization/geologic-resources-management/oil-and-gas/well-data",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-14",
+      "verified_from": [
+        "https://gisagoegle.state.mi.us/arcgis/rest/services/EGLE/GrmdOpenData/MapServer/10"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Surface locations of every oil, gas and mineral well in EGLE's RBDMS (about 93,000), extracted nightly: API, permit, well name, operator, county and township, type and status, slant, depths, field, PRU, producing formation, permit and plugging dates, H2S, logs available",
+          "format": "ArcGIS MapServer (EGLE open data)",
+          "update_frequency": "nightly",
+          "url": "https://gisagoegle.state.mi.us/arcgis/rest/services/EGLE/GrmdOpenData/MapServer/10",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gisagoegle.state.mi.us/arcgis/rest/services/EGLE/GrmdOpenData/MapServer/10",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "api_num",
+              "name": "WellNameFull",
+              "operator": "CompanyName",
+              "status": "WellStatus",
+              "well_type": "WellType",
+              "spud_date": "PermitDate",
+              "total_depth": "DTD",
+              "county": "CountyName",
+              "field_name": "FieldName"
+            },
+            "status_categories": {
+              "Drilling Completed": "shut_in",
+              "Well Completed": "shut_in",
+              "Terminated Permit": "other",
+              "Orphan": "shut_in",
+              "Plugged Back": "other",
+              "Injection Suspended": "shut_in"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Oil and gas production database (by well and PRU) on EGLE's GeoWebFace FTP site",
+          "format": "Database files (FTP)",
+          "url": "https://www.michigan.gov/egle/about/organization/geologic-resources-management/oil-and-gas/database-downloads"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Michigan's production database is on EGLE's GeoWebFace FTP site and reported partly by production unit (PRU); WellAtlas doesn't load it yet.",
+          "how_to_get": "Download the Oil & Gas Well Production Database from EGLE's GeoWebFace FTP site, or look the well up in EGLE's Data Explorer.",
+          "price": "Free",
+          "where": "https://www.michigan.gov/egle/about/organization/geologic-resources-management/oil-and-gas/database-downloads"
+        }
+      ]
+    },
+    {
+      "id": "CA-MB",
+      "name": "Manitoba, Canada",
+      "level": "subdivision",
+      "iso": "CA-MB",
+      "agency": "Manitoba Economic Development, Investment, Trade and Natural Resources, Petroleum Branch",
+      "homepage": "https://www.manitoba.ca/iem/petroleum/gis/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-14",
+      "verified_from": [
+        "https://www.manitoba.ca/iem/petroleum/gis/wells.zip",
+        "https://www.manitoba.ca/iem/petroleum/gis/"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well licence in Manitoba (about 12,000): licence, name, location, company, deviation, mineral rights, status code and date, map status, and a link to the well's scanned technical file",
+          "format": "Shapefile (NAD83 UTM 14N)",
+          "update_frequency": "periodic",
+          "url": "https://www.manitoba.ca/iem/petroleum/gis/wells.zip",
+          "adapter": {
+            "type": "shapefile",
+            "url": "https://www.manitoba.ca/iem/petroleum/gis/wells.zip",
+            "layer": "wells",
+            "depth_unit": "m",
+            "utm_zone": 14,
+            "easting_field": "EASTING",
+            "northing_field": "NORTHING",
+            "page_url": "https://www.manitoba.ca/iem/petroleum/gis/",
+            "fields": {
+              "native_id": "LICENCE",
+              "name": "NAME",
+              "operator": "COMPANY",
+              "status": "MAP_STATUS",
+              "well_type": "DEVIATION_",
+              "field_name": "LOCATION"
+            },
+            "category_code_field": "STATUS",
+            "status_from_code_when": "Horizontal or directional",
+            "category_code_rules": [
+              [
+                "ABD",
+                "plugged"
+              ],
+              [
+                "SUSP",
+                "shut_in"
+              ],
+              [
+                "RESUMED",
+                "producing"
+              ],
+              [
+                "COOP",
+                "producing"
+              ],
+              [
+                "WIW",
+                "injection"
+              ],
+              [
+                "SWD",
+                "injection"
+              ],
+              [
+                "WAG",
+                "injection"
+              ],
+              [
+                "CAN",
+                "other"
+              ],
+              [
+                "LOC",
+                "permitted"
+              ],
+              [
+                "COMP",
+                "shut_in"
+              ],
+              [
+                "WOSR",
+                "shut_in"
+              ],
+              [
+                "WSW",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Scanned technical well file (PDF) for most non-confidential wells, linked per well",
+          "format": "PDF",
+          "url": "https://www.manitoba.ca/iem/petroleum/gis/technical.html"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production reports by well, field and pool",
+          "format": "Reports",
+          "url": "https://gov.mb.ca/iem/petroleum/pubcat/digital.html"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "Manitoba's full well database (completions, tests, treatments) is distributed as an Oracle export on request.",
+          "how_to_get": "Contact the Petroleum Branch's Geoscience Data Management office for the digital well data.",
+          "price": "Varies (see Manitoba's dataset pricing)",
+          "where": "https://gov.mb.ca/iem/petroleum/pubcat/digital.html"
         }
       ]
     }
