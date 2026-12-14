@@ -184,7 +184,12 @@ def build_well(region: str, source: str, attrs: dict[str, Any], fmap: dict[str, 
         total_depth=to_float(g("total_depth")),
         county=(str(g("county")).strip() or None) if g("county") is not None else None,
         field_name=(str(g("field_name")).strip() or None) if g("field_name") is not None else None,
-        kind=kind, raw=attrs, labels=labels, source_url=source_url,
+        kind=kind,
+        # keep only non-empty values, and only labels that say more than the field name (saves ~70% per record)
+        raw={k: v for k, v in attrs.items() if v is not None and not (isinstance(v, str) and not v.strip())},
+        labels={k: a for k, a in (labels or {}).items() if a and a != k and attrs.get(k) not in (None, "")
+                and not (isinstance(attrs.get(k), str) and not attrs[k].strip())},
+        source_url=source_url,
     )
     return w if w.valid() else None
 
@@ -195,6 +200,12 @@ def apply_codes(w: "Well", cfg: dict[str, Any]) -> "Well":
     cats, st, ty = cfg.get("status_categories", {}), cfg.get("status_labels", {}), cfg.get("type_labels", {})
     if w.status in cats:
         w.category = cats[w.status]
+    else:  # substring rules for agencies with many status texts (e.g. Louisiana): first match wins
+        up = str(w.status or "").upper()
+        for sub, cat in cfg.get("status_category_rules", []):
+            if sub.upper() in up:
+                w.category = cat
+                break
     if w.status in st:
         w.status = st[w.status] if st[w.status] == w.status else f"{st[w.status]} ({w.status})"
     if w.well_type in ty:

@@ -155,6 +155,7 @@ def _read_main(region: str, source: str, cfg: dict[str, Any],
     fmap = auto_field_map(layer.meta.get("fields", [])) if fields_cfg == "auto" else dict(fields_cfg)
     log.info("%s field map: %s", source, fmap)
     kind = "rig" if cfg.get("layer") == "rigs" else "well"
+    seen: set[str] = set()
     for feat in layer.features(where=cfg.get("where", "1=1")):
         lat, lon = _point(feat.get("geometry"))
         w = build_well(region, source, feat.get("attributes", {}), fmap, labels,
@@ -167,6 +168,19 @@ def _read_main(region: str, source: str, cfg: dict[str, Any],
                     d = d.zfill(8)
                     w.native_id = f"{cfg['api_state']}-{d[:3]}-{d[3:]}"
                     w.id = make_id(region, w.native_id)
+            if cfg.get("skip_duplicates"):  # one row per completion (e.g. Saskatchewan): keep the first
+                if w.id in seen:
+                    continue
+                seen.add(w.id)
+            fb = cfg.get("fallback_id_field")  # e.g. Kansas KID: wells with no API, or an API shared by two wells
+            if fb:
+                a = feat.get("attributes", {})
+                if not str(w.native_id or "").strip() or w.id.endswith(":unknown"):
+                    w.native_id = f"{fb}-{a.get(fb)}"
+                    w.id = make_id(region, w.native_id)
+                elif w.id in seen:
+                    w.id = make_id(region, f"{w.native_id}-{a.get(fb)}")
+                seen.add(w.id)
             if cfg.get("name_fields"):  # e.g. California: LeaseName + WellNumber
                 a = feat.get("attributes", {})
                 w.name = " ".join(str(a.get(f) or "").strip() for f in cfg["name_fields"]).strip() or w.name

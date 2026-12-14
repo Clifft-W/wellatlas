@@ -1215,6 +1215,215 @@
       ]
     },
     {
+      "id": "US-KS",
+      "name": "Kansas, USA",
+      "level": "subdivision",
+      "iso": "US-KS",
+      "agency": "Kansas Geological Survey (KGS), with Kansas Corporation Commission well data",
+      "homepage": "https://www.kgs.ku.edu/PRS/petroDB.html",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-14",
+      "verified_from": [
+        "https://www.kgs.ku.edu/PRS/petroDB.html",
+        "https://services2.arcgis.com/ZOdjAzAQ2B0f85zi/arcgis/rest/services/Oil_and_Gas_Wells_Download/FeatureServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every oil and gas well KGS tracks (about 520,000), updated nightly: API, lease and well name, original and current operator, field, county, legal location, status and KCC status, permit/spud/completion/plug dates, total depth, elevations, producing formation and formation at total depth, initial production",
+          "format": "ArcGIS FeatureServer (KGS)",
+          "update_frequency": "nightly",
+          "url": "https://services2.arcgis.com/ZOdjAzAQ2B0f85zi/arcgis/rest/services/Oil_and_Gas_Wells_Download/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://services2.arcgis.com/ZOdjAzAQ2B0f85zi/arcgis/rest/services/Oil_and_Gas_Wells_Download/FeatureServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "API_NUMBER",
+              "name": "WELL_LABEL",
+              "operator": "CURR_OPERATOR",
+              "status": "STATUS",
+              "well_type": "STATUS2",
+              "spud_date": "SPUD_DATE_TXT",
+              "total_depth": "ROTARY_TOTAL_DEPTH",
+              "county": "COUNTY",
+              "field_name": "FIELD_NAME"
+            },
+            "status_labels": {
+              "OIL": "Oil well",
+              "GAS": "Gas well",
+              "O&G": "Oil and gas well",
+              "CBM": "Coalbed methane well",
+              "INJ": "Injection well",
+              "SWD": "Salt water disposal well",
+              "EOR": "Enhanced recovery well",
+              "SERVICE": "Service well",
+              "OTHER": "Other",
+              "D&A": "Dry and abandoned",
+              "INTENT": "Intent to drill",
+              "LOC": "Location",
+              "OIL-P&A": "Oil well, plugged and abandoned",
+              "GAS-P&A": "Gas well, plugged and abandoned",
+              "O&G-P&A": "Oil and gas well, plugged and abandoned",
+              "CBM-P&A": "Coalbed methane well, plugged and abandoned",
+              "INJ-P&A": "Injection well, plugged and abandoned",
+              "SWD-P&A": "Salt water disposal well, plugged and abandoned",
+              "EOR-P&A": "Enhanced recovery well, plugged and abandoned",
+              "SERVICE-P&A": "Service well, plugged and abandoned",
+              "OTHER-P&A": "Other, plugged and abandoned",
+              "D&A-P&A": "Dry and abandoned, plugged and abandoned",
+              "INTENT-P&A": "Intent to drill, plugged and abandoned",
+              "LOC-P&A": "Location, plugged and abandoned"
+            },
+            "status_categories": {
+              "OIL": "producing",
+              "GAS": "producing",
+              "O&G": "producing",
+              "CBM": "producing",
+              "INJ": "injection",
+              "SWD": "injection",
+              "EOR": "injection",
+              "SERVICE": "other",
+              "OTHER": "other",
+              "D&A": "plugged",
+              "INTENT": "permitted",
+              "LOC": "permitted",
+              "OIL-P&A": "plugged",
+              "GAS-P&A": "plugged",
+              "O&G-P&A": "plugged",
+              "CBM-P&A": "plugged",
+              "INJ-P&A": "plugged",
+              "SWD-P&A": "plugged",
+              "EOR-P&A": "plugged",
+              "SERVICE-P&A": "plugged",
+              "OTHER-P&A": "plugged",
+              "D&A-P&A": "plugged",
+              "INTENT-P&A": "plugged",
+              "LOC-P&A": "plugged"
+            },
+            "fallback_id_field": "KID",
+            "refresh_days": 1
+          }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Formation tops for Kansas wells from various sources (not all confirmed by KGS)",
+          "format": "Zipped CSV",
+          "url": "https://www.kgs.ku.edu/PRS/Ora_Archive/ks_tops.zip"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly oil production by lease and gas production by well or lease from the Kansas Department of Revenue, through KGS's interactive production tools",
+          "format": "Web app",
+          "url": "https://www.kgs.ku.edu/PRS/petroDB.html"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Kansas reports oil production by lease, not by well, and KGS offers it only through interactive lookups, so WellAtlas doesn't load it.",
+          "how_to_get": "Open the well's KGS page, follow its oil or gas lease link, and download the lease's monthly production.",
+          "price": "Free",
+          "where": "https://www.kgs.ku.edu/PRS/petroDB.html"
+        }
+      ]
+    },
+    {
+      "id": "US-LA",
+      "name": "Louisiana, USA",
+      "level": "subdivision",
+      "iso": "US-LA",
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every oil and gas well in SONRIS (about 247,000): serial number and API, well name and number, operator, field, parish, status and product, permit/spud/completion dates, measured and true vertical depth, perforations, sands and reservoirs, unit (LUW), orphan status, links to the well profile and scanned documents",
+          "format": "ArcGIS MapServer (Louisiana DNR, Office of Conservation)",
+          "update_frequency": "daily",
+          "url": "https://sonris-gis.dnr.la.gov/arcgis/rest/services/DNRSvc/OC/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://sonris-gis.dnr.la.gov/arcgis/rest/services/DNRSvc/OC/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "fields": {
+              "native_id": "API_NUM",
+              "name": "WELL_NAME",
+              "operator": "ORG_OPER_NAME",
+              "status": "LEGEND_DESC",
+              "well_type": "PRODUCT_TYPE_CODE",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "MEASURED_DEPTH",
+              "county": "PARISH_NAME",
+              "field_name": "FIELD_NAME"
+            },
+            "name_fields": [
+              "WELL_NAME",
+              "WELL_NUM"
+            ],
+            "fallback_id_field": "WELL_SERIAL_NUM",
+            "status_category_rules": [
+              [
+                "PERMIT EXPIRED",
+                "other"
+              ],
+              [
+                "UNABLE TO LOCATE",
+                "other"
+              ],
+              [
+                "PLUGGED BACK",
+                "other"
+              ],
+              [
+                "VIRTUAL/BAD DATA",
+                "other"
+              ],
+              [
+                "ORPHAN",
+                "shut_in"
+              ],
+              [
+                "REVERTED TO SINGLE",
+                "producing"
+              ],
+              [
+                "CONVERSION TO OIL",
+                "producing"
+              ],
+              [
+                "APPROVAL TO CONSTRUCT",
+                "permitted"
+              ]
+            ],
+            "refresh_days": 1
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Louisiana reports production by lease/unit (LUW) in SONRIS, through interactive reports rather than a bulk file WellAtlas loads.",
+          "how_to_get": "Open the well's SONRIS profile (linked in All fields), follow its LUW code, and run the production report for that unit.",
+          "price": "Free",
+          "where": "https://www.sonris.com/"
+        }
+      ],
+      "agency": "Louisiana Department of Energy and Natural Resources, Office of Conservation (SONRIS)",
+      "homepage": "https://www.sonris.com/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-14",
+      "verified_from": [
+        "https://sonris-gis.dnr.la.gov/arcgis/rest/services/DNRSvc/OC/MapServer/0"
+      ]
+    },
+    {
       "id": "US-FRACFOCUS",
       "name": "United States: frac chemical disclosures (overlay)",
       "level": "overlay",
@@ -1456,15 +1665,100 @@
       "name": "Saskatchewan, Canada",
       "level": "subdivision",
       "iso": "CA-SK",
-      "agency": "Government of Saskatchewan, Ministry of Energy and Resources",
-      "homepage": "https://www.saskatchewan.ca/",
-      "status": "planned",
-      "verification": "partial",
-      "last_verified": "2026-12-10",
+      "agency": "Saskatchewan Ministry of Energy and Resources, Petroleum and Natural Gas Division",
+      "homepage": "https://gisappl.saskatchewan.ca/Html5Ext/index.html?viewer=GeoAtlas",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-14",
       "verified_from": [
-        "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"
+        "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report",
+        "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer"
       ],
       "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every vertical well in the Petroleum and Natural Gas Division's data warehouse: CWI, UWI, licence and licensee, status, spud/finish/abandon dates, wellbore depths, completion type, pool and formations, rural municipality",
+          "format": "ArcGIS MapServer (Saskatchewan Mining and Petroleum GeoAtlas)",
+          "update_frequency": "daily",
+          "url": "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "m",
+            "fields": {
+              "native_id": "WELL_CWI",
+              "name": "LEGACYWELLNAME",
+              "operator": "WELLLICENCEBUSINESSASSOCIATE",
+              "status": "WELLSTATUS",
+              "well_type": "WELLBORECOMP_CURRENTCOMPTYPE",
+              "spud_date": "WELLDERIVEDSPUDDATE",
+              "field_name": "COMPLETIONPOOL",
+              "county": "RURALMUNICIPALITY"
+            },
+            "status_categories": {
+              "Active": "producing",
+              "Abandoned": "plugged",
+              "Abandoned (Junked)": "plugged",
+              "Abandoned (Reentered)": "plugged",
+              "Downhole Abandoned": "plugged",
+              "Downhole Abandoned (Junked)": "plugged",
+              "Downhole Abandoned (Reentered)": "plugged",
+              "Suspended": "shut_in",
+              "Cased": "shut_in",
+              "Completed": "shut_in",
+              "Preset": "drilling",
+              "Drilling": "drilling",
+              "Deepened (Reentered)": "drilling",
+              "Planned": "permitted",
+              "Planned (Cancelled)": "other"
+            },
+            "skip_duplicates": true
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every horizontal and directional well (surface location shown; the layer holds the full path) with the same attributes",
+          "format": "ArcGIS MapServer (Saskatchewan Mining and Petroleum GeoAtlas)",
+          "update_frequency": "daily",
+          "url": "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer/1",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.saskatchewan.ca/arcgis/rest/services/Economy/Petroleum/MapServer/1",
+            "layer": "wells_directional",
+            "depth_unit": "m",
+            "fields": {
+              "native_id": "WELL_CWI",
+              "name": "LEGACYWELLNAME",
+              "operator": "WELLLICENCEBUSINESSASSOCIATE",
+              "status": "WELLSTATUS",
+              "well_type": "WELLBORECOMP_CURRENTCOMPTYPE",
+              "spud_date": "WELLDERIVEDSPUDDATE",
+              "field_name": "COMPLETIONPOOL",
+              "county": "RURALMUNICIPALITY"
+            },
+            "status_categories": {
+              "Active": "producing",
+              "Abandoned": "plugged",
+              "Abandoned (Junked)": "plugged",
+              "Abandoned (Reentered)": "plugged",
+              "Downhole Abandoned": "plugged",
+              "Downhole Abandoned (Junked)": "plugged",
+              "Downhole Abandoned (Reentered)": "plugged",
+              "Suspended": "shut_in",
+              "Cased": "shut_in",
+              "Completed": "shut_in",
+              "Preset": "drilling",
+              "Drilling": "drilling",
+              "Deepened (Reentered)": "drilling",
+              "Planned": "permitted",
+              "Planned (Cancelled)": "other"
+            },
+            "skip_duplicates": true
+          }
+        },
         {
           "kind": "rigs",
           "access": "free",
@@ -1481,7 +1775,15 @@
           "url": "https://saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"
         }
       ],
-      "missing": []
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Saskatchewan publishes production by well through IRIS and monthly reports, not as a free bulk download WellAtlas can load.",
+          "how_to_get": "Look the well up in Saskatchewan's IRIS public search, or use the Ministry's monthly production statistics.",
+          "price": "Free (per well lookup)",
+          "where": "https://www.saskatchewan.ca/business/agriculture-natural-resources-and-industry/oil-and-gas/oil-and-gas-news-and-bulletins/well-and-facility-bulletins-data-files-and-drilling-activity-report"
+        }
+      ]
     },
     {
       "id": "NO",
@@ -1800,24 +2102,49 @@
       "iso": "NL",
       "agency": "TNO Geological Survey of the Netherlands, through NLOG",
       "homepage": "https://www.nlog.nl/en",
-      "status": "planned",
+      "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-14",
       "verified_from": [
         "https://nlog.nl/en/data",
         "https://www.nlog.nl/en/boreholes",
-        "https://www.nlog.nl/en/node/567"
+        "https://www.nlog.nl/en/node/567",
+        "https://www.nlog.nl/en/node/567",
+        "https://www.nlog.nl/en/nieuws/important-update-new-url-wfs-and-wms-services"
       ],
       "datasets": [
         {
-          "kind": "headers",
+          "kind": "locations",
           "access": "free",
-          "description": "Administrative borehole data, public immediately",
-          "format": "Datacenter, WFS/WMS",
-          "url": "https://nlog.nl/en/data",
+          "description": "Every borehole and sidetrack on NLOG (about 6,700, onshore and offshore): name and code, current owner and original operator, type and result, status, drilling dates, rig and drilling company, depths (along hole and TVD), shape, field and facility, end-depth lithostratigraphy, public-as-of date, link to the NLOG borehole page",
+          "format": "OGC WFS (NLOG GeoServer)",
+          "update_frequency": "daily",
+          "url": "https://www.nlog.nl/en/node/567",
           "adapter": {
             "type": "wfs",
-            "todo": "Find the wells WFS layer on the 'Files interactive map' page"
+            "url": "https://www.gdngeoservices.nl/geoserver/nlog/ows",
+            "type_name": "nlog:gdw_ng_wll_all_utm",
+            "layer": "wells",
+            "depth_unit": "m",
+            "url_field": "URL",
+            "fields": {
+              "native_id": "BOREHOLE_CODE",
+              "name": "BOREHOLE_NAME",
+              "operator": "CURRENT_OWNER",
+              "status": "STATUS",
+              "well_type": "BOREHOLE_TYPE_DESCRIPTION",
+              "spud_date": "START_DATE_DRILLING",
+              "total_depth": "END_DEPTH_MAH",
+              "field_name": "FIELD_NAME"
+            },
+            "status_categories": {
+              "Producing/Injecting": "producing",
+              "Suspended": "shut_in",
+              "Closed-In": "shut_in",
+              "Plugged and abandoned": "plugged",
+              "Sidetracked": "plugged",
+              "Monitoring": "other"
+            }
           }
         },
         {
