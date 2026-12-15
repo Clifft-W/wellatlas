@@ -106,6 +106,7 @@ KS_COLUMNS = [
 COLUMNS = {"ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
+BASIS = {"ks_production": "lease"}  # default: well. "lease": every well on a lease shows the lease's totals
 
 
 def _num(v: str | None) -> int | float | None:
@@ -803,5 +804,5 @@ def build_production(cache_root: Path, out_root: Path, key: str, kind: str = "co
         (out / f"{b}.json.gz").write_bytes(_gz(merged))
     return {"path": f"prod/{safe}", "buckets": PROD_BUCKETS, "wells": wells_with_data,
             "first_month": first, "last_month": last, "years": [p.name for p in years],
-            "period": PERIOD.get(kind, "month"),
+            "period": PERIOD.get(kind, "month"), "basis": BASIS.get(kind, "well"),
             "columns": [{"key": k, "label": l, "unit": u} for k, l, u in COLUMNS[kind]]}

@@ -19,7 +19,7 @@ const fmt = (v: number) => v.toLocaleString(undefined, { maximumFractionDigits: 
 
 export interface ProdSummary { first: string; last: string; months: number; totals: Record<string, number>;
   annual: Record<string, Record<string, number>>; recent: Record<string, unknown>[]; formations: string[];
-  units: Record<string, string>; period: string }
+  units: Record<string, string>; period: string; basis: string }
 
 /** Monthly totals across sidetracks and formations. */
 function monthly(p: Production, ix: Ix) {
@@ -49,7 +49,9 @@ export function summarize(p: Production, meta: ProdMeta): ProdSummary {
     recent: mon.slice(-12).map(([ym, t]) => ({ month: ymLabel(ym), ...t })),
     formations: [...new Set(p.rows.map((r) => String(r[2])))],
     units: Object.fromEntries(meta.columns.filter((c) => c.unit).map((c) => [c.key, c.unit])),
-    period: meta.period || "month" };
+    period: meta.period || "month",
+    // "lease": the volumes are the whole lease's, shared by every well on it (e.g. Kansas)
+    basis: meta.basis === "lease" ? "lease totals (every well on the lease shows the same volumes; not this well alone)" : "this well" };
 }
 
 export function renderProduction(el: HTMLElement, p: Production | null, meta: ProdMeta, sourceName: string) {
@@ -71,15 +73,18 @@ export function renderProduction(el: HTMLElement, p: Production | null, meta: Pr
   // hide columns that are empty for this well (e.g. sidetrack/status in North Dakota's files)
   const show = meta.columns.map((_, i) => i === 0 || p.rows.some((r) => r[i] !== null && r[i] !== ""));
   const peak = mon.reduce((a, b) => (b[1].oil > a[1].oil ? b : a));
+  const lease = meta.basis === "lease";
+  const cum = lease ? "Lease cumulative" : "Cumulative";
   el.innerHTML = `
     <dl class="facts">
-      <div><dt>Cumulative oil</dt><dd class="mono">${fmt(s.totals.oil)} ${U.oil}</dd></div>
-      <div><dt>Cumulative gas</dt><dd class="mono">${fmt(s.totals.gas)} ${U.gas}</dd></div>
-      <div><dt>Cumulative water</dt><dd class="mono">${fmt(s.totals.water)} ${U.water}</dd></div>
+      <div><dt>${cum} oil</dt><dd class="mono">${fmt(s.totals.oil)} ${U.oil}</dd></div>
+      <div><dt>${cum} gas</dt><dd class="mono">${fmt(s.totals.gas)} ${U.gas}</dd></div>
+      <div><dt>${cum} water</dt><dd class="mono">${fmt(s.totals.water)} ${U.water}</dd></div>
       <div><dt>Reported</dt><dd class="mono">${esc(s.first)} to ${esc(s.last)}</dd></div>
       <div><dt>Peak oil ${per}</dt><dd class="mono">${esc(label(peak[0]))}: ${fmt(peak[1].oil)} ${U.oil}</dd></div>
       <div><dt>${esc(meta.columns[2]?.label || "Formations")}</dt><dd>${esc(s.formations.join(", ") || "Not reported")}</dd></div>
     </dl>
+    ${lease ? `<p class="note"><b>Lease totals, not this well alone.</b> ${esc(sourceName)} reports production by lease, so every well on a lease shows the same volumes. The table names each lease and how many wells reported.</p>` : ""}
     <div class="chart-head"><h3>${yearly ? "Yearly" : "Monthly"} volumes</h3>
       <div class="seg small" role="radiogroup" aria-label="Scale">
         <button role="radio" aria-checked="true" data-scale="log">Log</button><button role="radio" aria-checked="false" data-scale="lin">Linear</button></div></div>
