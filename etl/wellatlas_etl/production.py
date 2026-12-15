@@ -98,7 +98,12 @@ OCS_COLUMNS = [
     ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "bbl"),
     ("gas", "Gas produced", "mcf"), ("water", "Water produced", "bbl"), ("water_inj", "Injected", "bbl"),
 ]
-COLUMNS = {"ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+KS_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Lease ID (O oil / G gas)", ""), ("formation", "Producing zone", ""),
+    ("status", "Lease (whole-lease total)", ""), ("operator", "Operator", ""), ("days", "Days produced", "days"),
+    ("oil", "Oil, whole lease", "bbl"), ("gas", "Gas, whole lease", "mcf"), ("water", "Water produced", "bbl"),
+]
+COLUMNS = {"ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
 
@@ -622,7 +627,68 @@ def split_ocs_ogora(data: bytes, out_dir: Path) -> int:
     return n
 
 
-SPLITTERS = {"ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+_KS_IDS: set[str] = set()
+
+
+def _ks_ids(data_root: Path) -> set[str]:
+    """Kansas well ids from the wells file synced just before (some carry a -0001 style event suffix)."""
+    if not _KS_IDS:
+        raw = data_root / "raw" / "US-KS__wells.ndjson"
+        if raw.exists():
+            with raw.open(encoding="utf-8") as fh:
+                for line in fh:
+                    i = line.find('"id": "')
+                    if i >= 0:
+                        _KS_IDS.add(line[i + 7:line.index('"', i + 7)])
+        _KS_IDS.add("__loaded__")
+    return _KS_IDS
+
+
+def split_ks_leases(data: bytes, out_dir: Path) -> int:
+    """KGS oil_leases_*/gas_leases_* archives: monthly production per lease, each row listing the API numbers
+    of the lease's wells. Kansas reports by lease, so each well gets its whole lease's volumes, labeled as such."""
+    ids = _ks_ids(out_dir.parents[3])
+    z = zipfile.ZipFile(io.BytesIO(data))
+    name = next(n for n in z.namelist() if n.lower().endswith(".txt"))
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    with z.open(name) as fh:
+        rd = csv.reader(io.TextIOWrapper(fh, encoding="latin-1"))
+        head = next(rd)
+        ix = {h: i for i, h in enumerate(head)}
+        c_kid, c_lease, c_api, c_zone, c_op = ix["LEASE_KID"], ix["LEASE"], ix["API_NUMBER"], ix["PRODUCING_ZONE"], ix["OPERATOR"]
+        c_my, c_prod, c_wells, c_vol = ix["MONTH-YEAR"], ix["PRODUCT"], ix["WELLS"], ix["PRODUCTION"]
+        for x in rd:
+            if len(x) <= c_vol:
+                continue
+            mo, _, yr = x[c_my].partition("-")
+            if not (mo.isdigit() and yr.isdigit()) or not 1 <= int(mo) <= 12:
+                continue  # yearly summary rows use month 0
+            ym, prod = int(yr) * 100 + int(mo), x[c_prod].strip().upper()
+            vol = _num(x[c_vol])
+            label = f"{x[c_lease].strip()} ({x[c_wells].strip() or '?'} wells reporting)"
+            op = x[c_op].strip()
+            for api in {a.strip() for a in x[c_api].split(",") if a.strip()}:
+                wid = f"US-KS:{api}"
+                if len(ids) > 1 and wid not in ids:
+                    wid = f"US-KS:{api[:12]}"
+                    if wid not in ids:
+                        continue
+                w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+                if op not in w["ops"]:
+                    w["ops"].append(op)
+                w["rows"].append([ym, f"{x[c_kid].strip()}-{prod[:1]}", x[c_zone].strip(), label, w["ops"].index(op),
+                                  None, vol if prod == "O" else None, vol if prod == "G" else None, None])
+                n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,

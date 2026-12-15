@@ -1482,16 +1482,30 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Monthly oil production by lease and gas production by well or lease from the Kansas Department of Revenue, through KGS's interactive production tools",
-          "format": "Web app",
-          "url": "https://www.kgs.ku.edu/PRS/petroDB.html"
+          "description": "Monthly oil production by lease and gas production by lease from the Kansas Department of Revenue (2000 to present), via KGS's bulk archive; each well shows its lease's totals",
+          "format": "Zipped text per decade (KGS)",
+          "url": "https://www.kgs.ku.edu/PRS/Ora_Archive/",
+          "update_frequency": "monthly",
+          "adapter": {
+            "type": "ks_production",
+            "for_source": "US-KS:wells",
+            "file_urls": {
+              "oil_2000_2009": "https://www.kgs.ku.edu/PRS/Ora_Archive/oil_leases_2000_2009.zip",
+              "oil_2010_2019": "https://www.kgs.ku.edu/PRS/Ora_Archive/oil_leases_2010_2019.zip",
+              "oil_2020_present": "https://www.kgs.ku.edu/PRS/Ora_Archive/oil_leases_2020_present.zip",
+              "gas_2000_2009": "https://www.kgs.ku.edu/PRS/Ora_Archive/gas_leases_2000_2009.zip",
+              "gas_2010_2019": "https://www.kgs.ku.edu/PRS/Ora_Archive/gas_leases_2010_2019.zip",
+              "gas_2020_present": "https://www.kgs.ku.edu/PRS/Ora_Archive/gas_leases_2020_present.zip"
+            },
+            "refresh_days": 7
+          }
         }
       ],
       "missing": [
         {
           "kind": "production",
-          "reason": "Kansas reports oil production by lease, not by well, and KGS offers it only through interactive lookups, so WellAtlas doesn't load it.",
-          "how_to_get": "Open the well's KGS page, follow its oil or gas lease link, and download the lease's monthly production.",
+          "reason": "Kansas reports production by lease, not by well. WellAtlas shows each well its whole lease's monthly totals, so wells on a shared lease show the same numbers. Production before 2000 isn't loaded.",
+          "how_to_get": "See KGS's lease pages for the per-lease detail and pre-2000 history (KGS archive files for the 1980s and 1990s).",
           "price": "Free",
           "where": "https://www.kgs.ku.edu/PRS/petroDB.html"
         }

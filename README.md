@@ -90,7 +90,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | California (**live**) | Every well in CalGEM's WellSTAR (daily): lease, operator, field, status, type, spud date | Monthly production is in WellSTAR's bulk download (not loaded yet) |
 | Utah (**live**) | Every well (nightly) with lifetime cumulative oil, gas and water | Monthly production per well is in DOGM's interactive app |
 | Wyoming (**live**) | Every well in WOGCC's well header download (WSGS copy, periodic) | Current statuses and production per well are in WOGCC's Data Explorer |
-| Kansas (**live**) | Every well KGS tracks (~520,000, nightly) with lease, operator, field, formations, dates, depth, initial production | Oil production is by lease, via KGS's interactive tools |
+| Kansas (**live**) | Every well KGS tracks (~520,000, nightly) with lease, operator, field, formations, dates, depth, initial production | Monthly oil and gas by lease 2000–present (~90,000 wells), shown on each well as its whole lease's totals |
 | Louisiana (**live**) | Every well in SONRIS (~247,000, daily) with field, parish, status, depths, perforations, sands, unit, and links to the well profile and scanned documents | Production is by lease/unit in SONRIS reports |
 | New York (**live**) | All ~46,000 wells in DEC's well database with operator, status, type and depths | Yearly oil/gas/water per well 1985–present from DEC (data.ny.gov) |
 | Alabama (**live**) | Every OGB-permitted well (~16,000, incl. coalbed methane) with operator, field, pool, unit, status, type, dates, depths and Board orders | Monthly production only through the OGB's online search |
