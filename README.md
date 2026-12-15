@@ -93,6 +93,9 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Kansas (**live**) | Every well KGS tracks (~520,000, nightly) with lease, operator, field, formations, dates, depth, initial production | Oil production is by lease, via KGS's interactive tools |
 | Louisiana (**live**) | Every well in SONRIS (~247,000, daily) with field, parish, status, depths, perforations, sands, unit, and links to the well profile and scanned documents | Production is by lease/unit in SONRIS reports |
 | New York (**live**) | All ~46,000 wells in DEC's well database with operator, status, type and depths | Yearly oil/gas/water per well 1985–present from DEC (data.ny.gov) |
+| Alabama (**live**) | Every OGB-permitted well (~16,000, incl. coalbed methane) with operator, field, pool, unit, status, type, dates, depths and Board orders | Monthly production only through the OGB's online search |
+| Kentucky (**live**) | ~162,000 mapped KGS wells (of ~194,000 records) with permit, operator, result, plugging, depths, formations, pool | Yearly production is only in KGS's interactive search; ~32,000 records have no usable location |
+| Illinois (**live**) | Every hole ISGS tracks (~207,000) with operator, status, completion date, depth and formation at TD, which logs/cores/samples exist, and a link to ISGS's per-well summary | Illinois has no statewide per-well production reporting |
 | Ohio (**live**) | Every locatable well in ODNR's RBDMS (~239,000) with owner, status, formations, Utica/Marcellus flags | Yearly oil/gas/brine per well 2021–present from ODNR's yearly workbooks; ODNR's 2010–2020 file links are currently broken |
 | West Virginia (not yet) | WVDEP's free well layer (~115,000 wells) | Its server refuses cloud servers, so the scheduled sync can't load it |
 | Michigan (**live**) | Every oil, gas and mineral well surface location (~93,000, nightly) with operator, type, status, depths, field, PRU | Production database is on EGLE's FTP site |

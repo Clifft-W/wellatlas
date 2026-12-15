@@ -3033,6 +3033,294 @@
           "where": "https://gov.mb.ca/iem/petroleum/pubcat/digital.html"
         }
       ]
+    },
+    {
+      "id": "US-IL",
+      "name": "Illinois, USA",
+      "level": "subdivision",
+      "iso": "US-IL",
+      "agency": "Illinois State Geological Survey (ISGS), with IDNR Oil and Gas permits",
+      "homepage": "https://isgs.illinois.edu/research/oil-and-gas",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://maps.isgs.illinois.edu/arcgis/rest/services/ILOIL/Wells2/MapServer",
+        "https://maps.isgs.illinois.edu/arcgis/rest/services/ILOIL/Wells2/MapServer/8"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every oil and gas hole ISGS tracks (about 207,000): API, operator, lease and well number, status, permit and completion dates, total depth and formation at TD, elevation, legal location, which logs/cores/samples exist, and a link to ISGS's per-well data summary",
+          "format": "ArcGIS MapServer (ISGS)",
+          "update_frequency": "regularly (ISGS ILOIL)",
+          "url": "https://maps.isgs.illinois.edu/arcgis/rest/services/ILOIL/Wells2/MapServer/8",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps.isgs.illinois.edu/arcgis/rest/services/ILOIL/Wells2/MapServer/8",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "name_fields": [
+              "FARM_NAME",
+              "FARM_NUM"
+            ],
+            "fields": {
+              "native_id": "API_NUMBER",
+              "operator": "COMPANY_NAME",
+              "status": "STATUS_TEXT",
+              "spud_date": "COMP_DATE",
+              "total_depth": "TOTAL_DEPTH",
+              "field_name": "TDFMTEXT"
+            },
+            "status_category_rules": [
+              [
+                "Plugged",
+                "plugged"
+              ],
+              [
+                "Corrosion",
+                "other"
+              ],
+              [
+                "Dead Permit",
+                "other"
+              ],
+              [
+                "Coal Bed Methane",
+                "producing"
+              ],
+              [
+                "Coal Mine Methane",
+                "producing"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Illinois doesn't require per-well production reporting; ISGS's per-well summary pages list what is known",
+          "format": "Web pages",
+          "url": "https://data.prairie.illinois.edu/GEOPROD/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Illinois has no statewide per-well production reporting; oil is reported by lease to the Department of Revenue, and only field totals are published.",
+          "how_to_get": "Use ISGS's per-well data summary (linked on each well) and ISGS's oil field production tables; lease totals come from the Illinois Department of Revenue.",
+          "price": "Free",
+          "where": "https://isgs.illinois.edu/research/oil-and-gas"
+        },
+        {
+          "kind": "headers",
+          "reason": "The 'spud date' shown for Illinois wells is ISGS's completion date; ISGS doesn't publish spud dates in its map service.",
+          "how_to_get": "Open the well's ISGS data summary for permit and completion details.",
+          "price": "Free",
+          "where": "https://data.prairie.illinois.edu/GEOPROD/"
+        }
+      ]
+    },
+    {
+      "id": "US-KY",
+      "name": "Kentucky, USA",
+      "level": "subdivision",
+      "iso": "US-KY",
+      "agency": "Kentucky Geological Survey (KGS), with Kentucky Division of Oil and Gas permits",
+      "homepage": "https://kgs.uky.edu/kgsmap/kgsgeoserver/viewer.asp",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://kgs.uky.edu/arcgis/rest/services/KYOilGas",
+        "https://kgs.uky.edu/arcgis/rest/services/KYOilGas/KYOilGasWells_SZ_OneLayer/MapServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Kentucky oil and gas wells from KGS (about 194,000 records, about 162,000 with a mapped location): permit, API, operator, farm and well number, result at completion, plugging status and date, spud and completion dates, total/measured/true vertical depth, formation at TD and deepest pay, pool, and which logs, cores, samples and tops exist",
+          "format": "ArcGIS MapServer (KGS)",
+          "update_frequency": "daily (KGS database)",
+          "url": "https://kgs.uky.edu/arcgis/rest/services/KYOilGas/KYOilGasWells_SZ_OneLayer/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://kgs.uky.edu/arcgis/rest/services/KYOilGas/KYOilGasWells_SZ_OneLayer/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "name_fields": [
+              "farm_name",
+              "well_number"
+            ],
+            "fallback_id_field": "ogID",
+            "fields": {
+              "native_id": "API_Number",
+              "operator": "operator",
+              "status": "original_result",
+              "spud_date": "date_spudded",
+              "total_depth": "total_depth",
+              "county": "county_name",
+              "field_name": "pool_name"
+            },
+            "category_code_field": "plugged",
+            "category_code_rules": [
+              [
+                "-1",
+                "plugged"
+              ]
+            ],
+            "status_labels": {
+              "OIL": "Oil well",
+              "GAS": "Gas well",
+              "O&G": "Oil and gas well",
+              "CBM": "Coalbed methane well",
+              "D&A": "Dry and abandoned",
+              "DRY": "Dry hole",
+              "LOC": "Permitted location",
+              "TRM": "Permit terminated",
+              "SRI": "Secondary recovery injection",
+              "ERI": "Enhanced recovery injection",
+              "WI": "Water injection",
+              "GI": "Gas injection",
+              "GS": "Gas storage",
+              "SWD": "Salt water disposal",
+              "WD": "Waste disposal",
+              "TA": "Temporarily abandoned",
+              "SI": "Shut in",
+              "AB": "Abandoned",
+              "UN": "Unknown",
+              "WS": "Water supply",
+              "WW": "Water well",
+              "OB": "Observation well",
+              "ST": "Stratigraphic test"
+            },
+            "status_categories": {
+              "OIL": "producing",
+              "GAS": "producing",
+              "O&G": "producing",
+              "CBM": "producing",
+              "D&A": "plugged",
+              "DRY": "plugged",
+              "AB": "plugged",
+              "LOC": "permitted",
+              "TRM": "other",
+              "SRI": "injection",
+              "ERI": "injection",
+              "WI": "injection",
+              "GI": "injection",
+              "GS": "injection",
+              "SWD": "injection",
+              "WD": "injection",
+              "TA": "shut_in",
+              "SI": "shut_in",
+              "UN": "other",
+              "WS": "other",
+              "WW": "other",
+              "OB": "other",
+              "ST": "other"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Yearly oil and gas production reported to the Kentucky Department of Revenue, searchable per well or lease in KGS's database",
+          "format": "Web app",
+          "url": "https://kgs.uky.edu/kygeode/services/oilgas/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "About 32,000 KGS records have no usable location (flagged 'bogus location' by KGS), so they can't be placed on the map.",
+          "how_to_get": "Search the permit or record number in KGS's oil and gas well search.",
+          "price": "Free",
+          "where": "https://kgs.uky.edu/kygeode/services/oilgas/"
+        },
+        {
+          "kind": "headers",
+          "reason": "Kentucky's status shown is the well's result at completion (KGS's 'original result'); wells later plugged are colored as plugged, but other later changes aren't tracked here.",
+          "how_to_get": "Check the Division of Oil and Gas well records for the current status.",
+          "price": "Free",
+          "where": "https://eec.ky.gov/Natural-Resources/Oil-and-Gas/Pages/default.aspx"
+        },
+        {
+          "kind": "production",
+          "reason": "Kentucky production is reported yearly by lease or well to the Department of Revenue and published only through KGS's interactive search, not as a bulk file.",
+          "how_to_get": "Look the well up in KGS's oil and gas search, which shows reported yearly volumes.",
+          "price": "Free",
+          "where": "https://kgs.uky.edu/kygeode/services/oilgas/"
+        }
+      ]
+    },
+    {
+      "id": "US-AL",
+      "name": "Alabama, USA",
+      "level": "subdivision",
+      "iso": "US-AL",
+      "agency": "State Oil and Gas Board of Alabama (OGB)",
+      "homepage": "https://www.gsa.state.al.us/ogb/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://gis.ogb.state.al.us/arcgis/rest/services/OGB/OGBOnlineMap/MapServer",
+        "https://gis.ogb.state.al.us/arcgis/rest/services/OGB/OGBOnlineMap/MapServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every permitted Alabama oil, gas and coalbed methane well (about 16,000): permit, API, well name, operator, field, pool, unit, status and type, legal location, permit/spud/first production/status dates, total depths, elevations, drilling unit and Board orders",
+          "format": "ArcGIS MapServer (OGB)",
+          "update_frequency": "daily (OGB database)",
+          "url": "https://gis.ogb.state.al.us/arcgis/rest/services/OGB/OGBOnlineMap/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.ogb.state.al.us/arcgis/rest/services/OGB/OGBOnlineMap/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "operator": "Operator",
+              "status": "StatusDesc",
+              "well_type": "TypeDesc",
+              "spud_date": "SpudDate",
+              "total_depth": "DTD",
+              "county": "CountyName",
+              "field_name": "FieldName"
+            },
+            "status_categories": {
+              "Plugged Back": "other",
+              "Converted": "other",
+              "Released Jurisdiction": "other",
+              "Regulatory Change": "other",
+              "Undesignated": "other"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well and unit through the OGB's online well records",
+          "format": "Web app",
+          "url": "https://www.gsa.state.al.us/ogb/production"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "The OGB publishes monthly production per well only through its online database, not as a bulk download.",
+          "how_to_get": "Look the permit number up in the OGB's online well and production search.",
+          "price": "Free",
+          "where": "https://www.gsa.state.al.us/ogb/production"
+        }
+      ]
     }
   ],
   "default_missing": {
