@@ -4132,6 +4132,103 @@
           "where": "https://dnr.mo.gov/"
         }
       ]
+    },
+    {
+      "id": "US-NE",
+      "name": "Nebraska, USA",
+      "level": "subdivision",
+      "iso": "US-NE",
+      "agency": "Nebraska Oil and Gas Conservation Commission (NOGCC)",
+      "homepage": "http://www.nogcc.ne.gov/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "http://www.nogcc.ne.gov/NOGCCPublications.aspx",
+        "http://nogcc.ne.gov/Publications/NE_WELLS.zip"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every Nebraska oil and gas well NOGCC tracks (about 22,600): API, well name, operator, type, status, county, field, legal location and footages, ground and KB elevation",
+          "format": "Zipped shapefile (NOGCC)",
+          "update_frequency": "daily",
+          "url": "http://nogcc.ne.gov/Publications/NE_WELLS.zip",
+          "adapter": {
+            "type": "shapefile",
+            "url": "http://nogcc.ne.gov/Publications/NE_WELLS.zip",
+            "layer": "wells",
+            "encoding": "latin-1",
+            "refresh_days": 7,
+            "page_url": "http://www.nogcc.ne.gov/NOGCCPublications.aspx",
+            "fields": {
+              "native_id": "API_WellNo",
+              "lat": "Lat",
+              "lon": "Long",
+              "name": "Well_Name",
+              "operator": "Co_Name",
+              "status": "Well_Statu",
+              "well_type": "Well_Type",
+              "county": "County",
+              "field_name": "Field"
+            },
+            "status_labels": {
+              "DA": "Dry and abandoned",
+              "PA": "Plugged and abandoned",
+              "PR": "Producing",
+              "EX": "Expired location",
+              "AI": "Active injection",
+              "SI": "Shut in",
+              "JA": "Junked and abandoned",
+              "UN": "Unknown",
+              "TA": "Temporarily abandoned",
+              "AB": "Abandoned (not plugged)",
+              "AX": "Abandoned, orphaned",
+              "PW": "Permitted well",
+              "WS": "Water source"
+            },
+            "status_categories": {
+              "DA": "plugged",
+              "PA": "plugged",
+              "PR": "producing",
+              "EX": "other",
+              "AI": "injection",
+              "SI": "shut_in",
+              "JA": "plugged",
+              "UN": "other",
+              "TA": "shut_in",
+              "AB": "shut_in",
+              "AX": "shut_in",
+              "PW": "permitted",
+              "WS": "other"
+            }
+          }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Full well database with formation tops (Access)",
+          "format": "Access database",
+          "url": "http://nogcc.ne.gov/Publications/NebraskaWellData_Tops.zip"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly oil, gas and water by lease, 2005 to present, one Access database per year",
+          "format": "Access database per year",
+          "url": "http://www.nogcc.ne.gov/NOGCCPublications.aspx"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Nebraska reports production by lease, not by well, and the well file doesn't say which lease each well belongs to, so WellAtlas can't attach production to wells.",
+          "how_to_get": "Download the yearly production databases from NOGCC's publications page and match by lease name, or use NOGCC's data mining site.",
+          "price": "Free",
+          "where": "http://www.nogcc.ne.gov/NOGCCPublications.aspx"
+        }
+      ]
     }
   ],
   "default_missing": {
