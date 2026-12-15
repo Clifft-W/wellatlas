@@ -1,4 +1,5 @@
 import type { Manifest, Missing, Region, Registry, Well, Dataset } from "./data";
+import { renderStreet, streetHtml } from "./streetview";
 import { ask, getProduction } from "./data";
 import { renderProduction, summarize, type ProdSummary } from "./production";
 import { ago, COVERAGE_LABEL, css, esc, fmtValue, safeUrl, STATUS_LABEL, valueHtml } from "./util";
@@ -116,13 +117,19 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
   const production = () => `<div id="prod"><p class="note">Loading production history…</p></div>`;
   tabs([["overview", "Overview"], ...(prodMeta ? [["production", "Production"] as [string, string]] : []),
         ["fields", "All fields", rawKeys.length], ...(rel.length ? [["records", "Records", nRows] as [string, string, number]] : []),
-        ["gaps", "Data gaps", nGaps], ["ask", "Ask AI"]],
-    { overview, production, fields: allFields, records, gaps: gapsView, ask: () => askView(w) },
+        ["gaps", "Data gaps", nGaps], ["street", "Street-level"], ["ask", "Ask AI"]],
+    { overview, production, fields: allFields, records, gaps: gapsView, ask: () => askView(w), street: () => streetHtml(w.lat, w.lon) },
     (t) => {
       if (t === "fields") {
         const inp = panel.querySelector<HTMLInputElement>("#ff")!;
         inp.oninput = () => panel.querySelectorAll<HTMLTableRowElement>("tr[data-k]").forEach((tr) =>
           (tr.hidden = !tr.dataset.k!.includes(inp.value.toLowerCase())));
+      }
+      if (t === "street") {
+        renderStreet(panel.querySelector<HTMLElement>("#street-box")!, w.lat, w.lon)
+          .catch(() => { const b = panel.querySelector<HTMLElement>("#street-box"); if (b) b.innerHTML = `<p class="note">Street-level photos couldn't be loaded right now.</p>`; });
+        panel.querySelector<HTMLButtonElement>("#ground-view")!.onclick = () =>
+          dispatchEvent(new CustomEvent("wellatlas:ground", { detail: { lat: w.lat, lon: w.lon } }));
       }
       if (t === "ask") wireAsk(w, srcPath, prodMeta ? () => getProduction(prodMeta, w.id).then((p) => (p ? summarize(p, prodMeta) : null)) : undefined);
       if (t === "production" && prodMeta) {

@@ -78,6 +78,7 @@ export function createMap(container: string): MLMap {
     attributionControl: { compact: true }, hash: "view",
   });
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
+  map.setMaxPitch(80);
   map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }), "bottom-right");
   return map;
 }
@@ -126,6 +127,44 @@ export function addOverlays(map: MLMap, m: Manifest, cov: GeoJSON.FeatureCollect
     paint: { "circle-color": css("--rig"), "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 3, 10, 6], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
   map.addLayer({ id: "selected", type: "circle", source: "wells", ...sl, filter: ["==", ["get", "id"], ""],
     paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": "#fff", "circle-stroke-width": 3 } });
+}
+
+/** Google Earth-style relief: open elevation tiles (AWS Terrain Tiles, free, keyless) + hillshade. */
+const DEM = { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
+  encoding: "terrarium", tileSize: 256, maxzoom: 15,
+  attribution: "Elevation: <a href=\"https://registry.opendata.aws/terrain-tiles/\">AWS Terrain Tiles</a> (Mapzen, USGS, SRTM and others)" } as const;
+
+export function setTerrain(map: MLMap, on: boolean) {
+  try {
+    if (on) {
+      if (!map.getSource("dem")) map.addSource("dem", DEM as any);
+      if (!map.getSource("dem-shade")) map.addSource("dem-shade", DEM as any);
+      if (!map.getLayer("hillshade")) {
+        const before = map.getLayer("land") ? undefined : map.getStyle().layers.find((l) => l.type === "symbol")?.id;
+        map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-shade",
+          paint: { "hillshade-exaggeration": 0.35, "hillshade-shadow-color": "#0b1620" } }, map.getLayer("coverage-fill") ? "coverage-fill" : before);
+      }
+      map.setTerrain({ source: "dem", exaggeration: 1.4 });
+    } else {
+      map.setTerrain(null);
+      if (map.getLayer("hillshade")) map.removeLayer("hillshade");
+    }
+  } catch (e) { console.warn("terrain unavailable", e); }
+}
+
+/** Swoop down to a low, tilted view of a well's surroundings and slowly circle it. */
+export function groundView(map: MLMap, lat: number, lon: number) {
+  setTerrain(map, true);
+  map.flyTo({ center: [lon, lat], zoom: 16.2, pitch: 74, bearing: map.getBearing() - 40, duration: 3500, essential: true });
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  map.once("moveend", () => {
+    let stop = false;
+    const halt = () => { stop = true; };
+    map.once("mousedown", halt); map.once("touchstart", halt); map.once("wheel", halt);
+    const spin = () => { if (stop) return; map.rotateTo(map.getBearing() + 12, { duration: 1500, easing: (t) => t }); map.once("rotateend", spin); };
+    spin();
+    setTimeout(halt, 30000);
+  });
 }
 
 export function setVisible(map: MLMap, ids: string[], on: boolean) {

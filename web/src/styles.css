@@ -178,3 +178,12 @@ details.rec .longtext p { margin: 6px 0; white-space: pre-wrap; }
 
 .web-toggle { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--muted, #6b6b6b); cursor: pointer; }
 .web-toggle input { accent-color: var(--accent, #c2410c); }
+
+.street-actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 8px 0 12px; }
+.btn.ghost { background: transparent; border: 1px solid currentColor; }
+.pano { width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; overflow: hidden; background: #0b1620; }
+.pano img, .pano iframe { width: 100%; height: 100%; object-fit: cover; border: 0; display: block; }
+.thumbs { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 8px; }
+.thumb { padding: 0; border: 0; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer; background: #0b1620; aspect-ratio: 4 / 3; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.thumb span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.75)); padding: 6px 4px 3px; text-align: left; }

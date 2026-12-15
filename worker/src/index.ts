@@ -22,6 +22,7 @@ export interface Env {
   PLANNER_MODEL?: string;
   TAVILY_API_KEY?: string; // optional secret: general web search (free plan, no card)
   OPENALEX_API_KEY?: string; // optional secret: free OpenAlex key (higher rate limit)
+  MAPILLARY_TOKEN?: string; // optional: free Mapillary *client* token (public by design) for street-level photos
 }
 
 import { gather, keywords, plan, type WebHit } from "./websearch";
@@ -35,6 +36,7 @@ export default {
     try {
       if (url.pathname.startsWith("/data/")) return await serveData(url, req, env, ctx);
       if (url.pathname === "/api/ask" && req.method === "POST") return await ask(req, env, ctx);
+      if (url.pathname === "/api/config") return json({ mapillary: env.MAPILLARY_TOKEN || null }, 200, { "cache-control": "max-age=300" });
       if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
       return env.ASSETS.fetch(req);
     } catch (e) {

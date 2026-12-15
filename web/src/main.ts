@@ -1,7 +1,7 @@
 import "./styles.css";
 import maplibregl from "maplibre-gl";
 import { getWell, loadManifest, loadRegistry, search, type Manifest, type Registry } from "./data";
-import { addOverlays, coverageGeoJSON, createMap, pulseRigs, setBasemap, setVisible, STATUS_KEYS, type Overlay } from "./map";
+import { addOverlays, coverageGeoJSON, createMap, groundView, pulseRigs, setBasemap, setTerrain, setVisible, STATUS_KEYS, type Overlay } from "./map";
 import { close, setOnClose, showRegion, showSources, showWell } from "./panel";
 import { ago, COVERAGE_LABEL, css, esc, STATUS_LABEL } from "./util";
 
@@ -21,7 +21,8 @@ async function boot() {
   const cov = coverageGeoJSON(reg, m);
   const o: Overlay = { show: { wells: true, rigs: true, coverage: false } };
   const map = createMap("map");
-  map.on("style.load", () => { addOverlays(map, m, cov, o); select(currentId); });
+  let terrainOn = false;
+  map.on("style.load", () => { addOverlays(map, m, cov, o); select(currentId); if (terrainOn) setTerrain(map, true); });
   pulseRigs(map);
 
   // status bar
@@ -55,6 +56,17 @@ async function boot() {
   bind("t-wells", "wells", ["wells", "wells-glow"]);
   bind("t-rigs", "rigs", ["rigs", "rigs-pulse"]);
   bind("t-coverage", "coverage", ["coverage-fill", "coverage-line"]);
+  const t3d = $<HTMLInputElement>("t-3d");
+  t3d.onchange = () => {
+    terrainOn = t3d.checked;
+    setTerrain(map, terrainOn);
+    map.easeTo({ pitch: terrainOn ? Math.max(map.getPitch(), 60) : 0, duration: 1200 });
+  };
+  addEventListener("wellatlas:ground", (e) => {
+    const { lat, lon } = (e as CustomEvent).detail;
+    terrainOn = true; t3d.checked = true;
+    groundView(map, lat, lon);
+  });
 
   // selection
   let currentId = "";
