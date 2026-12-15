@@ -10,7 +10,7 @@ Safeguards, all enforced BEFORE any upload happens:
      and upload only files whose bytes changed. Unchanged data costs nothing.
   2. A ledger at `_meta/ledger.json` in the bucket counts every Class A
      operation we make this calendar month (UTC). If a run would push the month
-     past CLASS_A_MONTHLY_CAP (30% of the free tier), the run uploads nothing.
+     past CLASS_A_MONTHLY_CAP (40% of the free tier), the run uploads nothing.
      If the ledger can't be read, we assume the worst and stop.
   3. Per-run cap: a single run never makes more than RUN_CAP Class A ops (15,000).
   4. Storage cap: refuses to publish if the bucket would exceed STORAGE_CAP_BYTES.
@@ -26,6 +26,7 @@ and caching keeps real usage far lower.
 from __future__ import annotations
 
 import argparse
+import gzip
 import hashlib
 import json
 import logging
@@ -40,10 +41,12 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 CLASS_A_FREE = 1_000_000
-CLASS_A_MONTHLY_CAP = 300_000          # 30% of the free tier
+CLASS_A_MONTHLY_CAP = 400_000          # 40% of the free tier (raised from 30% on 2026-12-15 so a big first load can finish in one month)
 RUN_CAP = 15_000                       # Class A ops in one run (1.5% of the free tier; only a first load of a big region gets near it)
 STORAGE_CAP_BYTES = 5 * 1024**3        # 5 GB of the 10 GB free
 LEDGER_KEY = "_meta/ledger.json"
+INDEX_KEY = "_meta/index.json.gz"       # cached listing of the bucket: one read instead of ~140 paid LIST calls a run
+INDEX_MAX_AGE_DAYS = 7                  # re-list fully once a week so the cache can't drift for long
 
 
 class BudgetExceeded(RuntimeError):
@@ -77,7 +80,7 @@ def check_budget(ledger: dict[str, Any] | None, list_ops: int, uploads: int, fin
     if ledger is None:
         raise BudgetExceeded("Couldn't read the usage ledger, so stopping to be safe.")
     used = ledger.get("class_a", 0) if ledger.get("month") == month() else 0
-    run_ops = list_ops + uploads + 2  # + reading/writing the ledger itself
+    run_ops = list_ops + uploads + 2  # + writing the ledger and the cached index
     if run_ops > RUN_CAP:  # callers trim the upload list first (see batch); this is the backstop
         raise BudgetExceeded(f"This run needs {run_ops} Class A ops, over the per-run cap of {RUN_CAP}.")
     if used + run_ops > CLASS_A_MONTHLY_CAP:
@@ -129,10 +132,33 @@ def list_remote(s3, bucket: str) -> tuple[dict[str, tuple[str, int]], int]:
     return out, pages
 
 
+def read_index(s3, bucket: str) -> dict[str, Any] | None:
+    """The cached listing written by the last run (GetObject is a free-tier Class B read)."""
+    try:
+        idx = json.loads(gzip.decompress(s3.get_object(Bucket=bucket, Key=INDEX_KEY)["Body"].read()))
+    except Exception:  # missing or unreadable: fall back to a full listing
+        return None
+    try:
+        age = datetime.now(timezone.utc) - datetime.fromisoformat(idx["listed_at"])
+    except (KeyError, ValueError):
+        return None
+    return idx if age.days < INDEX_MAX_AGE_DAYS else None
+
+
+def remote_state(s3, bucket: str) -> tuple[dict[str, tuple[str, int]], int, str]:
+    """(key -> (etag, size), Class A ops spent, when the bucket was last fully listed)."""
+    idx = read_index(s3, bucket)
+    if idx is not None:
+        return {k: (v[0], v[1]) for k, v in idx["objects"].items()}, 0, idx["listed_at"]
+    remote, ops = list_remote(s3, bucket)
+    return remote, ops, datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+
 def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, Any]:
     s3 = client()
     ledger = read_ledger(s3, bucket)
-    remote, list_ops = list_remote(s3, bucket)
+    remote, list_ops, listed_at = remote_state(s3, bucket)
+    log.info("bucket state from %s (%d LIST calls)", "a full listing" if list_ops else "the cached index", list_ops)
     uploads, deletes, final_size = plan(local_dir, remote)
     pending = len(uploads)
     uploads, complete = batch(uploads, RUN_CAP - list_ops - 2)
@@ -171,6 +197,13 @@ def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, An
         put(kp)
     for i in range(0, len(deletes), 1000):  # DeleteObjects is free
         s3.delete_objects(Bucket=bucket, Delete={"Objects": [{"Key": k} for k in deletes[i:i + 1000]]})
+    # Written only after every upload succeeded: if a run dies midway, the next run sees the old index and
+    # re-sends those files (wasteful but correct), and the weekly full listing catches anything else.
+    objs = {k: list(v) for k, v in remote.items() if k not in set(deletes)}
+    for key, path in uploads:
+        objs[key] = [f'"{md5_of(path)}"', path.stat().st_size]
+    s3.put_object(Bucket=bucket, Key=INDEX_KEY, ContentType="application/gzip",
+                  Body=gzip.compress(json.dumps({"listed_at": listed_at, "objects": objs}).encode(), 6))
     return new_ledger
 
 

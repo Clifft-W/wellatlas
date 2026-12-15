@@ -184,7 +184,7 @@ def test_budget_blocks_before_free_tier():
         pub.check_budget({"month": pub.month(), "class_a": 0}, 1, 1, pub.STORAGE_CAP_BYTES + 1)
     ok = pub.check_budget({"month": "1999-01", "class_a": 999_999}, 1, 10, 100)   # new month resets
     assert ok["class_a"] == 13
-    assert pub.CLASS_A_MONTHLY_CAP <= pub.CLASS_A_FREE * 0.3
+    assert pub.CLASS_A_MONTHLY_CAP <= pub.CLASS_A_FREE * 0.4   # never more than 40% of the free tier
 
 
 def test_number_name_keys_only_for_north_sea_style():
@@ -242,3 +242,48 @@ def test_publish_batches_big_updates(tmp_path):
     assert not done and [k for k, _ in got] == ["detail/x/1.json", "wells.pmtiles"]
     got, done = batch(ups, 10)
     assert done and len(got) == 4
+
+
+class FakeS3:
+    """In-memory bucket counting paid LIST calls."""
+    def __init__(self, objects):
+        self.objects = dict(objects)  # key -> bytes
+        self.list_calls = 0
+
+    def get_object(self, Bucket, Key):
+        import io as _io
+        if Key not in self.objects:
+            raise KeyError(Key)
+        return {"Body": _io.BytesIO(self.objects[Key])}
+
+    def put_object(self, Bucket, Key, Body, **kw):
+        self.objects[Key] = Body if isinstance(Body, bytes) else Body.read()
+
+    def get_paginator(self, name):
+        fake = self
+        class P:
+            def paginate(self, Bucket):
+                fake.list_calls += 1
+                import hashlib as _h
+                yield {"Contents": [{"Key": k, "ETag": f'"{_h.md5(v).hexdigest()}"', "Size": len(v)} for k, v in fake.objects.items()]}
+        return P()
+
+    def delete_objects(self, Bucket, Delete):
+        for o in Delete["Objects"]:
+            self.objects.pop(o["Key"], None)
+
+
+def test_publish_uses_cached_index_instead_of_listing(tmp_path, monkeypatch):
+    import json as _j
+    (tmp_path / "a.json").write_text("1")
+    (tmp_path / "manifest.json").write_text("{}")
+    s3 = FakeS3({pub.LEDGER_KEY: _j.dumps({"month": pub.month(), "class_a": 0}).encode()})
+    monkeypatch.setattr(pub, "client", lambda: s3)
+    pub.publish(tmp_path, "b")
+    assert s3.list_calls == 1 and pub.INDEX_KEY in s3.objects       # first run lists and writes the index
+    led = pub.publish(tmp_path, "b")
+    assert s3.list_calls == 1                                          # second run: no LIST at all
+    assert led["last_run_ops"] == 2                                    # nothing changed: only ledger + index writes
+    (tmp_path / "a.json").write_text("2")
+    led = pub.publish(tmp_path, "b")
+    assert s3.list_calls == 1 and led["last_run_ops"] == 3 and s3.objects["a.json"] == b"2"
