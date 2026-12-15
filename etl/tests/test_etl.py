@@ -128,7 +128,8 @@ def test_registry_entries_are_complete(region):
         assert region["last_verified"]
     for ds in region["datasets"]:
         assert ds["kind"] in REG["kinds"] and ds["access"] in REG["access_levels"]
-        assert ds["url"].startswith("https://")
+        # plain http only where the publisher offers no https, and the registry says why
+        assert ds["url"].startswith("https://") or (ds["url"].startswith("http://") and (ds.get("adapter") or ds).get("plain_http"))
     for m in region["missing"]:
         for k in ("kind", "reason", "how_to_get", "price", "where"):
             assert k in m, f"{region['id']} missing-entry lacks {k}"
@@ -137,7 +138,7 @@ def test_registry_entries_are_complete(region):
 def test_runnable_sources_have_urls():
     rs = registry.runnable_sources(REG)
     assert {r.key for r in rs} >= {"US-ND:rigs", "US-ND:wells"}
-    assert all(r.cfg["url"].startswith("https://") for r in rs)
+    assert all(r.cfg["url"].startswith("https://") or r.cfg.get("plain_http") for r in rs)
 
 
 @pytest.mark.parametrize("raw,cat", [("Plugged and Abandoned", "plugged"), ("PA", "plugged"),

@@ -4202,22 +4202,26 @@
               "AX": "shut_in",
               "PW": "permitted",
               "WS": "other"
-            }
-          }
+            },
+            "plain_http": "NOGCC's site doesn't answer over https (checked 2026-12-15); the file is public data, and WellAtlas only reads coordinates and text from it"
+          },
+          "plain_http": "NOGCC's site doesn't answer over https (checked 2026-12-15); the file is public data, and WellAtlas only reads coordinates and text from it"
         },
         {
           "kind": "headers",
           "access": "free",
           "description": "Full well database with formation tops (Access)",
           "format": "Access database",
-          "url": "http://nogcc.ne.gov/Publications/NebraskaWellData_Tops.zip"
+          "url": "http://nogcc.ne.gov/Publications/NebraskaWellData_Tops.zip",
+          "plain_http": "NOGCC's site doesn't answer over https (checked 2026-12-15); the file is public data, and WellAtlas only reads coordinates and text from it"
         },
         {
           "kind": "production",
           "access": "free",
           "description": "Monthly oil, gas and water by lease, 2005 to present, one Access database per year",
           "format": "Access database per year",
-          "url": "http://www.nogcc.ne.gov/NOGCCPublications.aspx"
+          "url": "http://www.nogcc.ne.gov/NOGCCPublications.aspx",
+          "plain_http": "NOGCC's site doesn't answer over https (checked 2026-12-15); the file is public data, and WellAtlas only reads coordinates and text from it"
         }
       ],
       "missing": [
@@ -4227,6 +4231,13 @@
           "how_to_get": "Download the yearly production databases from NOGCC's publications page and match by lease name, or use NOGCC's data mining site.",
           "price": "Free",
           "where": "http://www.nogcc.ne.gov/NOGCCPublications.aspx"
+        },
+        {
+          "kind": "locations",
+          "reason": "NOGCC publishes its files only over unencrypted http, so the copy WellAtlas downloads can't be verified in transit the way https downloads are.",
+          "how_to_get": "Compare against NOGCC's GIS data-mining site if a value looks wrong.",
+          "price": "Free",
+          "where": "http://datamining.nogcc.ne.gov"
         }
       ]
     },
