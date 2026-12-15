@@ -137,18 +137,23 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext) {
   // Web lookups, only when a small model judges the record can't answer (saves free AI and search quota)
   let web: WebHit[] = [];
   let searched: string[] = [];
+  let lookup: { queries: string[]; note?: string; errors?: string[] } | undefined;
   if (body.web !== false) {
     const r = well.raw || {};
     const brief = [well.name, well.operator && `operator ${well.operator}`, well.field_name && `field ${well.field_name}`,
       well.county, region?.name, well.status, well.well_type].filter(Boolean).join("; ").slice(0, 400);
     const p = await plan(env.AI, env.PLANNER_MODEL || "@cf/meta/llama-3.1-8b-instruct-fast", question, brief || Object.keys(r).slice(0, 10).join(", "));
-    if (p.web) ({ hits: web, searched } = await gather(p.queries, env.TAVILY_API_KEY, well.source_url, ctx));
+    lookup = { queries: p.web ? p.queries : [], note: p.note };
+    if (p.web) {
+      const g = await gather(p.queries, env.TAVILY_API_KEY, well.source_url, ctx);
+      web = g.hits; searched = g.searched; lookup.errors = g.errors;
+    }
   }
 
   const system = `You are WellAtlas's assistant for petroleum engineers and students.
 Use the CONTEXT: first the well's published record, its region's source catalog and document passages (authoritative), then WEB_RESULTS (background from Wikipedia, OpenAlex papers, the agency's page${env.TAVILY_API_KEY ? " and a web search" : ""}).
 Production volumes are in production_summary (oil and water in bbl, gas in mcf), computed from the agency's reports; check its "basis" field before calling them this well's own volumes.
-Cite web facts inline as [W1], [W2] matching WEB_RESULTS numbers. If the record and the web disagree, trust the record and say they disagree.
+Cite web facts inline as [W1], [W2] matching WEB_RESULTS numbers; never cite a [W#] that isn't listed. If the record and the web disagree, trust the record and say they disagree.
 If neither contains the answer, say plainly that you couldn't confirm it, then explain where the data could be obtained using the region catalog (including cost). Don't guess.
 Never invent production numbers, dates, depths or operators. Quote field names when you use them. Keep answers short and concrete; use units the source uses.`;
   // Related tables: full history text, up to 25 rows of everything else (keeps tokens, and free AI quota, small)
@@ -180,5 +185,5 @@ Never invent production numbers, dates, depths or operators. Quote field names w
     ...(region?.verified_from || []).slice(0, 2).map((u) => ({ title: new URL(u).hostname, url: u })),
   ].filter(Boolean).filter((c: any, i, a: any[]) => a.findIndex((x) => x.url === c.url) === i);
 
-  return json({ answer: out.response?.trim() || "No answer was generated.", citations, searched });
+  return json({ answer: out.response?.trim() || "No answer was generated.", citations, searched, lookup });
 }

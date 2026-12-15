@@ -89,7 +89,7 @@ export async function agencyPage(url: string | undefined): Promise<WebHit[]> {
 }
 
 /** Ask a small, cheap model whether the record answers the question, and if not, what to look up. */
-export async function plan(ai: Ai, model: string, question: string, brief: string): Promise<{ web: boolean; queries: string[] }> {
+export async function plan(ai: Ai, model: string, question: string, brief: string): Promise<{ web: boolean; queries: string[]; note?: string }> {
   try {
     const out = (await ai.run(model as any, {
       messages: [{ role: "system", content:
@@ -101,19 +101,22 @@ Reply with JSON only: {"web": true|false, "queries": ["...", "..."]} with at mos
     const m = /\{[\s\S]*\}/.exec(out.response || "");
     const j = m ? JSON.parse(m[0]) : null;
     const queries = Array.isArray(j?.queries) ? j.queries.map((q: unknown) => String(q).slice(0, 120)).filter(Boolean).slice(0, 2) : [];
-    return { web: !!j?.web && queries.length > 0, queries };
-  } catch {
-    return { web: false, queries: [] };
+    return { web: !!j?.web && queries.length > 0, queries, note: j ? undefined : `planner said: ${(out.response || "").slice(0, 200)}` };
+  } catch (e) {
+    // planner unavailable: search with the question itself rather than not at all
+    return { web: true, queries: [question.slice(0, 120)], note: `planner error: ${String(e).slice(0, 200)}` };
   }
 }
 
 export async function gather(queries: string[], tavilyKey: string | undefined, sourceUrl: string | undefined,
-  ctx: ExecutionContext): Promise<{ hits: WebHit[]; searched: string[] }> {
+  ctx: ExecutionContext): Promise<{ hits: WebHit[]; searched: string[]; errors: string[] }> {
   const jobs: Promise<WebHit[]>[] = [agencyPage(sourceUrl)];
   for (const q of queries) jobs.push(wikipedia(q), openalex(q), tavily(q, tavilyKey, ctx));
-  const all = (await Promise.allSettled(jobs)).flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  const settled = await Promise.allSettled(jobs);
+  const all = settled.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
+  const errors = settled.flatMap((r) => (r.status === "rejected" ? [String(r.reason).slice(0, 160)] : []));
   const seen = new Set<string>();
   const hits = all.filter((h) => !seen.has(h.url) && seen.add(h.url)).slice(0, 10);
   const searched = [...new Set(hits.map((h) => h.source))];
-  return { hits, searched };
+  return { hits, searched, errors };
 }
