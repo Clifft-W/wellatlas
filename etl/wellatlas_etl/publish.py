@@ -134,9 +134,11 @@ def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, An
     ledger = read_ledger(s3, bucket)
     remote, list_ops = list_remote(s3, bucket)
     uploads, deletes, final_size = plan(local_dir, remote)
+    pending = len(uploads)
     uploads, complete = batch(uploads, RUN_CAP - list_ops - 2)
     if not complete:
-        log.warning("big update: uploading %d files now, the rest on the next runs (per-run cap %d)", len(uploads), RUN_CAP)
+        log.warning("big update: uploading %d of %d changed files now, the other %d on the next runs (per-run cap %d)",
+                    len(uploads), pending, pending - len(uploads), RUN_CAP)
         deletes = []  # keep old files until the new set is fully up
     new_ledger = check_budget(ledger, list_ops, len(uploads), final_size)
     log.info("upload %d changed files, delete %d, skip %d unchanged; month-to-date Class A after run: %d of %d free",
