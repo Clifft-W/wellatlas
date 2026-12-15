@@ -2,7 +2,7 @@
 
 Config:
   {"type": "xlsx", "url": "...", "sheet": "WELLS", "fields": {"native_id": "API_NO", "lat": "LATITUDE", ...},
-   "name_fields": [...], "drop_formulas": true}
+   "name_fields": [...], "zip_member": "dir/file.xlsx"}
 Formula cells (e.g. HYPERLINK) are dropped; repeated header names get a numeric suffix.
 """
 from __future__ import annotations
@@ -35,7 +35,11 @@ def read_layer(region: str, source: str, cfg: dict[str, Any],
     s.headers["User-Agent"] = UA
     r = s.get(cfg["url"], timeout=300)
     r.raise_for_status()
-    wb = openpyxl.load_workbook(io.BytesIO(r.content), read_only=True, data_only=False)
+    data = r.content
+    if cfg.get("zip_member"):  # workbook inside a zip (e.g. South Dakota's SDOILexport.zip)
+        import zipfile
+        data = zipfile.ZipFile(io.BytesIO(data)).read(cfg["zip_member"])
+    wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=False)
     ws = wb[cfg["sheet"]] if cfg.get("sheet") else wb[wb.sheetnames[0]]
     it = ws.iter_rows(values_only=True)
     head: list[str] = []

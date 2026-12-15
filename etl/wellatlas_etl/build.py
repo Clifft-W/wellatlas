@@ -26,6 +26,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from .registry import runnable_sources
 from .schema import shard_of, status_category
 
 log = logging.getLogger(__name__)
@@ -67,12 +68,15 @@ def search_words(name: str | None, operator: str | None) -> set[str]:
     return {w for w in words(name) + words(operator) if len(w) >= 2 and w[0].isalpha() and w not in STOPWORDS}
 
 
-def search_keys(name: str | None, operator: str | None, native_id: str | None) -> set[str]:
+def search_keys(name: str | None, operator: str | None, native_id: str | None, by_id: bool = True) -> set[str]:
     """Shard keys a well is filed under (before oversized word shards are split, see write_search).
-    The web client derives the key from a query with the same rules (web/src/data.ts)."""
+    The web client derives the key from a query with the same rules (web/src/data.ts).
+    ID keys are only made for numeric ID prefixes: the search box only looks those up, so a key like
+    "id-ws0797" would be a file nobody can reach. by_id=False (registry "search_by_id": false) skips
+    them for sources whose short IDs would give almost every well its own file."""
     keys = {w[:3] for w in search_words(name, operator)}
     compact = digits(native_id)
-    if len(compact) >= 6:
+    if by_id and len(compact) >= 6 and compact[:6].isdigit():
         keys.add("id-" + compact[:6])
     # North Sea style names ("6507/7-4", "9/13a-A12") are searched by their leading numbers
     if name and re.match(r"^\s*\d+\s*/", name):
@@ -162,6 +166,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
     search: dict[str, list[tuple[str, str]]] = defaultdict(list)
     by_word: dict[str, list[tuple[str, str]]] = defaultdict(list)
     total = 0
+    no_id_search = {r.key for r in runnable_sources(reg) if r.cfg.get("search_by_id") is False} if "regions" in reg else set()
 
     with seq_path.open("w", encoding="utf-8") as seq:
         for f in sorted(raw.glob("*.ndjson")):
@@ -187,7 +192,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                     base["category"] = props["c"]  # same color category as the map dot
                     entry = _dump([r["id"], r.get("name"), r.get("operator"), r.get("native_id"), r.get("region"),
                                    r["lat"], r["lon"], safe])
-                    for sk in search_keys(r.get("name"), r.get("operator"), r.get("native_id")):
+                    for sk in search_keys(r.get("name"), r.get("operator"), r.get("native_id"), key not in no_id_search):
                         if sk.startswith(("id-", "n-")):
                             search[sk].append((r["id"], entry))
                     for w in search_words(r.get("name"), r.get("operator")):

@@ -287,3 +287,27 @@ def test_publish_uses_cached_index_instead_of_listing(tmp_path, monkeypatch):
     (tmp_path / "a.json").write_text("2")
     led = pub.publish(tmp_path, "b")
     assert s3.list_calls == 1 and led["last_run_ops"] == 3 and s3.objects["a.json"] == b"2"
+
+
+def test_search_id_keys_only_for_numeric_prefixes():
+    from wellatlas_etl.build import search_keys
+    assert "id-330530" in search_keys(None, None, "33-053-06512-00-00")
+    assert not any(k.startswith("id-") for k in search_keys(None, None, "WS0797-A"))
+    assert not any(k.startswith("id-") for k in search_keys(None, None, "126133", by_id=False))
+
+
+def test_daily_pacing_spreads_the_rest_of_the_month():
+    from datetime import datetime, timezone
+    from wellatlas_etl import publish as pub
+    now = datetime(2026, 12, 15, 12, tzinfo=timezone.utc)
+    assert pub.days_left_in_month(now) == 17
+    assert pub.days_left_in_month(datetime(2026, 12, 31, tzinfo=timezone.utc)) == 1
+    assert pub.days_left_in_month(datetime(2027, 2, 1, tzinfo=timezone.utc)) == 28
+    led = {"month": pub.month(), "class_a": pub.CLASS_A_MONTHLY_CAP - 1700, "day": "1999-01-01"}
+    share = pub.daily_room(led)
+    assert 0 < share <= 1700
+    spent = dict(led, day=pub.today(), day_start=led["class_a"], class_a=led["class_a"] + share)  # today's share used
+    assert pub.daily_room(spent) == 0
+    half = dict(spent, class_a=led["class_a"] + share // 2)
+    assert pub.daily_room(half) == share - share // 2
+    assert pub.daily_room(None) == 0

@@ -2588,15 +2588,98 @@
       "iso": "AR",
       "agency": "Secretaría de Energía (Ministerio de Economía)",
       "homepage": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv",
-      "status": "planned",
+      "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-15",
       "verified_from": [
         "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv/archivo/energia_0abd7bf1-c184-4940-b8cf-5f37961a2ba8",
         "https://datos.gob.ar/ar/dataset?tags=Pozos",
-        "https://www.datos.gob.ar/th/dataset?tags=Pozos"
+        "https://www.datos.gob.ar/th/dataset?tags=Pozos",
+        "https://services1.arcgis.com/gKFHG0iKXPnKkg1l/arcgis/rest/services/Hidrocarburos_Argentina_SENRes319/FeatureServer/0"
       ],
       "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well reported to the Secretaría de Energía under Resolution 319/93 (about 85,600, incl. Vaca Muerta): SEN well ID, code, company, concession area, field, formation, basin, province, department, elevation, depth, classification, conventional/unconventional, well type, lift method, drilling and completion dates, current state",
+          "format": "ArcGIS FeatureServer (copy of SEN data published by Aeroterra, an Esri distributor)",
+          "update_frequency": "a few times a year (copy last refreshed 2026-09)",
+          "url": "https://services1.arcgis.com/gKFHG0iKXPnKkg1l/arcgis/rest/services/Hidrocarburos_Argentina_SENRes319/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://services1.arcgis.com/gKFHG0iKXPnKkg1l/arcgis/rest/services/Hidrocarburos_Argentina_SENRes319/FeatureServer/0",
+            "layer": "wells",
+            "depth_unit": "m",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "IDENTIFICA",
+              "name": "SIGLA",
+              "operator": "EMPRESA",
+              "status": "TIPO_ESTAD",
+              "well_type": "TIPO_POZO",
+              "spud_date": "FECHA_INIC",
+              "total_depth": "PROFUNDIDA",
+              "county": "PROVINCIA",
+              "field_name": "YACIMIENTO"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Abandono Temporario",
+                "shut_in"
+              ],
+              [
+                "A Abandonar",
+                "shut_in"
+              ],
+              [
+                "Abandonado",
+                "plugged"
+              ],
+              [
+                "Extracción Efectiva",
+                "producing"
+              ],
+              [
+                "Inyección",
+                "injection"
+              ],
+              [
+                "Mantenimiento de Presión",
+                "injection"
+              ],
+              [
+                "En Reserva de Gas",
+                "shut_in"
+              ],
+              [
+                "En Reserva",
+                "shut_in"
+              ],
+              [
+                "Parado",
+                "shut_in"
+              ],
+              [
+                "Inactivo",
+                "shut_in"
+              ],
+              [
+                "Reparación",
+                "shut_in"
+              ],
+              [
+                "En Estudio",
+                "other"
+              ],
+              [
+                "Otras Situación Activo",
+                "producing"
+              ]
+            ],
+            "search_by_id": false
+          }
+        },
         {
           "kind": "production",
           "access": "free",
@@ -2610,13 +2693,6 @@
           }
         },
         {
-          "kind": "locations",
-          "access": "free",
-          "description": "Wells shapefile",
-          "format": "Shapefile",
-          "url": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv"
-        },
-        {
           "kind": "completions",
           "access": "free",
           "description": "Drilling detail per well (horizontal length, number of frac stages, completion type, tonnes of sand) and frac data (Adjunto IV)",
@@ -2624,7 +2700,15 @@
           "url": "https://datos.gob.ar/ar/dataset?tags=Pozos"
         }
       ],
-      "missing": []
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The Secretaría de Energía's own open-data portals (datos.gob.ar, datos.energia.gob.ar) were unreachable from WellAtlas's servers, so wells come from a public copy of the SEN Resolution 319 data that may lag the official file by a few months.",
+          "how_to_get": "Download the official wells shapefile from datos.gob.ar when it's online.",
+          "price": "Free",
+          "where": "https://datos.gob.ar/dataset/energia-produccion-petroleo-gas-por-pozo-capitulo-iv"
+        }
+      ]
     },
     {
       "id": "BR",
@@ -3007,14 +3091,54 @@
       "iso": "US-WV",
       "agency": "West Virginia Department of Environmental Protection, Office of Oil and Gas",
       "homepage": "https://dep.wv.gov/oil-and-gas/",
-      "status": "planned",
+      "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-14",
+      "last_verified": "2026-12-15",
       "verified_from": [
         "https://tagis.dep.wv.gov/arcgis/rest/services/WVDEP_enterprise/oil_gas/MapServer/7",
-        "https://dep.wv.gov/oil-and-gas/databaseinfo/Pages/GIS-Data-Download-and-Information-Link.aspx"
+        "https://dep.wv.gov/oil-and-gas/databaseinfo/Pages/GIS-Data-Download-and-Information-Link.aspx",
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
       ],
       "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='West Virginia' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        },
         {
           "kind": "locations",
           "access": "free",
@@ -3067,18 +3191,18 @@
       ],
       "missing": [
         {
-          "kind": "locations",
-          "reason": "WVDEP publishes every well free, but its map server refuses connections from the cloud servers WellAtlas updates from, so West Virginia isn't on the map yet.",
-          "how_to_get": "Use WVDEP's own well map or download the well shapefile from the TAGIS downloads page.",
-          "price": "Free",
-          "where": "https://tagis.dep.wv.gov/home/Downloads"
-        },
-        {
           "kind": "production",
           "reason": "West Virginia production per well is available through WVDEP's and WVGES's interactive searches, not a bulk file WellAtlas loads.",
           "how_to_get": "Search the API number on WVDEP's Oil and Gas data page, or follow the well's WVGES pipeline link in All fields.",
           "price": "Free",
           "where": "https://tagis.dep.wv.gov/oog"
+        },
+        {
+          "kind": "locations",
+          "reason": "NETL's West Virginia records come from WVDEP's 2016 statewide extract, the WV Geological Survey's Wellfinder and federal datasets, so wells permitted since 2016 may be missing or out of date. WVDEP's own map service refuses connections from cloud servers, so WellAtlas can't load the current file directly.",
+          "how_to_get": "Search current wells in WVDEP's Oil and Gas Search or the TAGIS map viewer.",
+          "price": "Free",
+          "where": "https://dep.wv.gov/oil-and-gas/databaseinfo/Pages/default.aspx"
         }
       ]
     },
@@ -5328,6 +5452,1577 @@
           "how_to_get": "Order from the OGSR Library.",
           "price": "Varies by product",
           "where": "https://www.ogsrlibrary.com/"
+        }
+      ]
+    },
+    {
+      "id": "US-SD",
+      "name": "South Dakota, USA",
+      "level": "subdivision",
+      "iso": "US-SD",
+      "agency": "South Dakota Department of Agriculture and Natural Resources (DANR), Minerals and Mining Program, with the SD Geological Survey",
+      "homepage": "https://danr.sd.gov/Environment/MineralsMining/OilGas/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://danr.sd.gov/Environment/MineralsMining/OilGas/Data.aspx",
+        "http://www.sdgs.usd.edu/SDOIL/oilgas_databases.aspx",
+        "https://sddenr.net/pubs/og/SDOILexport.zip"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every South Dakota oil and gas well and permit (about 2,100): API, permit, operator, name, status, field, enhanced recovery unit, footages and legal location, elevations, current and permitted type, permit/spud/completion/plug dates, bottom-hole formation, and links to the scanned permit file and e-logs, plus core/cuttings availability",
+          "format": "Excel in a zip (DANR SDOIL export)",
+          "update_frequency": "monthly",
+          "url": "https://sddenr.net/pubs/og/SDOILexport.zip",
+          "adapter": {
+            "type": "xlsx",
+            "url": "https://sddenr.net/pubs/og/SDOILexport.zip",
+            "zip_member": "SDOILexport/Wells.xlsx",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "page_url": "https://danr.sd.gov/Environment/MineralsMining/OilGas/Data.aspx",
+            "fields": {
+              "native_id": "API Number",
+              "lat": "Latitude (GCS NAD 83)",
+              "lon": "Longitude (GCS NAD 83)",
+              "name": "Well Name",
+              "operator": "Operator",
+              "status": "Administrative Status",
+              "well_type": "Current Well Type",
+              "spud_date": "Spud Date",
+              "county": "County",
+              "field_name": "Oil or Gas Field"
+            },
+            "fallback_id_field": "Permit",
+            "url_field": "Permit file URL"
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly oil, gas and water per well since 1950 (DANR), with days produced, status and operator",
+          "format": "Excel in a zip (Strict Open XML)",
+          "update_frequency": "monthly",
+          "url": "https://sddenr.net/pubs/og/SDOILexport.zip",
+          "adapter": {
+            "type": "sd_production",
+            "for_source": "US-SD:wells",
+            "file_urls": {
+              "all": "https://sddenr.net/pubs/og/SDOILexport.zip"
+            },
+            "refresh_days": 7
+          }
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Scanned permit/well files (PDF) for every well, linked from each record",
+          "format": "PDF",
+          "url": "https://sddenr.net/ogfiles/"
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Formation tops and well completions tables (Excel)",
+          "format": "Excel",
+          "url": "https://sddenr.net/pubs/og/SDOILexport.zip"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Months an operator has marked confidential aren't published until the confidentiality period ends.",
+          "how_to_get": "They appear in DANR's monthly file once released.",
+          "price": "Free",
+          "where": "https://danr.sd.gov/Environment/MineralsMining/OilGas/Data.aspx"
+        }
+      ]
+    },
+    {
+      "id": "US-VA",
+      "name": "Virginia, USA",
+      "level": "subdivision",
+      "iso": "US-VA",
+      "agency": "Virginia Energy (formerly DMME), Division of Gas and Oil",
+      "homepage": "https://energy.virginia.gov/gas-oil/GasOil.shtml",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Active wells from Virginia Energy's Division of Gas and Oil: file number, operator, farm, county, quadrangle, operation type, permit status and date, elevation, drilling and completion dates, total depth",
+          "format": "ArcGIS MapServer (Virginia Energy)",
+          "update_frequency": "regularly",
+          "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/0",
+            "layer": "active",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "FiNo",
+              "operator": "CoName",
+              "status": "TblPsDesc",
+              "well_type": "TblOpDesc",
+              "county": "TblCnName",
+              "name": "FiFarm",
+              "total_depth": "TotalDepth"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Partial Plug/Producing",
+                "producing"
+              ],
+              [
+                "Partial Plug/Shut In",
+                "shut_in"
+              ],
+              [
+                "Temporary Plugged",
+                "shut_in"
+              ],
+              [
+                "Release",
+                "other"
+              ],
+              [
+                "Forfeiture",
+                "shut_in"
+              ],
+              [
+                "Plugged",
+                "plugged"
+              ],
+              [
+                "Orphan",
+                "shut_in"
+              ],
+              [
+                "Pending",
+                "permitted"
+              ],
+              [
+                "Permitted",
+                "permitted"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ],
+              [
+                "Producing",
+                "producing"
+              ],
+              [
+                "Active",
+                "producing"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Pending permits from Virginia Energy's Division of Gas and Oil: file number, operator, farm, county, quadrangle, operation type, permit status and date, elevation, drilling and completion dates, total depth",
+          "format": "ArcGIS MapServer (Virginia Energy)",
+          "update_frequency": "regularly",
+          "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/1",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/1",
+            "layer": "pending",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "FiNo",
+              "operator": "CoName",
+              "status": "TblPsDesc",
+              "well_type": "TblOpDesc",
+              "county": "TblCnName",
+              "name": "FiFarm",
+              "total_depth": "TotalDepth"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Partial Plug/Producing",
+                "producing"
+              ],
+              [
+                "Partial Plug/Shut In",
+                "shut_in"
+              ],
+              [
+                "Temporary Plugged",
+                "shut_in"
+              ],
+              [
+                "Release",
+                "other"
+              ],
+              [
+                "Forfeiture",
+                "shut_in"
+              ],
+              [
+                "Plugged",
+                "plugged"
+              ],
+              [
+                "Orphan",
+                "shut_in"
+              ],
+              [
+                "Pending",
+                "permitted"
+              ],
+              [
+                "Permitted",
+                "permitted"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ],
+              [
+                "Producing",
+                "producing"
+              ],
+              [
+                "Active",
+                "producing"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Permitted, not yet drilled from Virginia Energy's Division of Gas and Oil: file number, operator, farm, county, quadrangle, operation type, permit status and date, elevation, drilling and completion dates, total depth",
+          "format": "ArcGIS MapServer (Virginia Energy)",
+          "update_frequency": "regularly",
+          "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/4",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/4",
+            "layer": "undrilled",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "FiNo",
+              "operator": "CoName",
+              "status": "TblPsDesc",
+              "well_type": "TblOpDesc",
+              "county": "TblCnName",
+              "name": "FiFarm",
+              "total_depth": "TotalDepth"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Partial Plug/Producing",
+                "producing"
+              ],
+              [
+                "Partial Plug/Shut In",
+                "shut_in"
+              ],
+              [
+                "Temporary Plugged",
+                "shut_in"
+              ],
+              [
+                "Release",
+                "other"
+              ],
+              [
+                "Forfeiture",
+                "shut_in"
+              ],
+              [
+                "Plugged",
+                "plugged"
+              ],
+              [
+                "Orphan",
+                "shut_in"
+              ],
+              [
+                "Pending",
+                "permitted"
+              ],
+              [
+                "Permitted",
+                "permitted"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ],
+              [
+                "Producing",
+                "producing"
+              ],
+              [
+                "Active",
+                "producing"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Plugged wells from Virginia Energy's Division of Gas and Oil: file number, operator, farm, county, quadrangle, operation type, permit status and date, elevation, drilling and completion dates, total depth",
+          "format": "ArcGIS MapServer (Virginia Energy)",
+          "update_frequency": "regularly",
+          "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/5",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/5",
+            "layer": "plugged",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "FiNo",
+              "operator": "CoName",
+              "status": "TblPsDesc",
+              "well_type": "TblOpDesc",
+              "county": "TblCnName",
+              "name": "FiFarm",
+              "total_depth": "TotalDepth"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Partial Plug/Producing",
+                "producing"
+              ],
+              [
+                "Partial Plug/Shut In",
+                "shut_in"
+              ],
+              [
+                "Temporary Plugged",
+                "shut_in"
+              ],
+              [
+                "Release",
+                "other"
+              ],
+              [
+                "Forfeiture",
+                "shut_in"
+              ],
+              [
+                "Plugged",
+                "plugged"
+              ],
+              [
+                "Orphan",
+                "shut_in"
+              ],
+              [
+                "Pending",
+                "permitted"
+              ],
+              [
+                "Permitted",
+                "permitted"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ],
+              [
+                "Producing",
+                "producing"
+              ],
+              [
+                "Active",
+                "producing"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Waste disposal wells from Virginia Energy's Division of Gas and Oil: file number, operator, farm, county, quadrangle, operation type, permit status and date, elevation, drilling and completion dates, total depth",
+          "format": "ArcGIS MapServer (Virginia Energy)",
+          "update_frequency": "regularly",
+          "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/6",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://energy.virginia.gov/gis/rest/services/DGO/DGO_wells/MapServer/6",
+            "layer": "disposal",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "FiNo",
+              "operator": "CoName",
+              "status": "TblPsDesc",
+              "well_type": "TblOpDesc",
+              "county": "TblCnName",
+              "name": "FiFarm",
+              "total_depth": "TotalDepth"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Partial Plug/Producing",
+                "producing"
+              ],
+              [
+                "Partial Plug/Shut In",
+                "shut_in"
+              ],
+              [
+                "Temporary Plugged",
+                "shut_in"
+              ],
+              [
+                "Release",
+                "other"
+              ],
+              [
+                "Forfeiture",
+                "shut_in"
+              ],
+              [
+                "Plugged",
+                "plugged"
+              ],
+              [
+                "Orphan",
+                "shut_in"
+              ],
+              [
+                "Pending",
+                "permitted"
+              ],
+              [
+                "Permitted",
+                "permitted"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ],
+              [
+                "Producing",
+                "producing"
+              ],
+              [
+                "Active",
+                "producing"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Production by well through Virginia Energy's DGO data search",
+          "format": "Web app",
+          "url": "https://energy.virginia.gov/gas-oil/GasOil.shtml"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Virginia publishes production through its DGO data search, not as a bulk file WellAtlas can load.",
+          "how_to_get": "Look the well's file number up in Virginia Energy's DGO data search.",
+          "price": "Free",
+          "where": "https://energy.virginia.gov/gas-oil/GasOil.shtml"
+        },
+        {
+          "kind": "headers",
+          "reason": "Virginia's public map service has no API numbers or coordinates-quality notes; wells are identified by DGO file number.",
+          "how_to_get": "Use the DGO data search for API numbers and full well files.",
+          "price": "Free",
+          "where": "https://energy.virginia.gov/gas-oil/GasOil.shtml"
+        }
+      ]
+    },
+    {
+      "id": "US-AZ",
+      "name": "Arizona, USA",
+      "level": "subdivision",
+      "iso": "US-AZ",
+      "agency": "Arizona Oil and Gas Conservation Commission (AZOGCC), map service hosted for ADEQ",
+      "homepage": "https://www.azogcc.az.gov/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://mercator.env.nm.gov/server/rest/services/azdeq/azogcc/MapServer",
+        "https://mercator.env.nm.gov/server/rest/services/azdeq/azogcc/MapServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every Arizona oil, gas, CO2, helium and related well AZOGCC has located (about 1,200), in the National Geothermal Data System well-header format: API, name, operator, driller, lease, spud and end-of-drilling dates, type, status and date, commodity, producing interval, field, legal location, depths and elevations, and location uncertainty",
+          "format": "ArcGIS MapServer",
+          "update_frequency": "occasionally",
+          "url": "https://mercator.env.nm.gov/server/rest/services/azdeq/azogcc/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://mercator.env.nm.gov/server/rest/services/azdeq/azogcc/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "apino",
+              "name": "wellname",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "welltype",
+              "spud_date": "spuddate",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Temoprarily",
+                "shut_in"
+              ],
+              [
+                "Abandoned temporary",
+                "shut_in"
+              ],
+              [
+                "Abandoned junked",
+                "plugged"
+              ],
+              [
+                "Planned",
+                "permitted"
+              ],
+              [
+                "Unknown",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Arizona's small production (Dineh-bi-Keyah, Teec Nos Pos and helium wells) is reported to AZOGCC and published only in its reports.",
+          "how_to_get": "Contact AZOGCC or see its production reports.",
+          "price": "Free",
+          "where": "https://www.azogcc.az.gov/"
+        }
+      ]
+    },
+    {
+      "id": "IE",
+      "name": "Ireland (offshore)",
+      "level": "country",
+      "iso": "IE",
+      "agency": "Petroleum Affairs Division / Geoscience Regulation Office, published by the Marine Institute",
+      "homepage": "https://www.gov.ie/en/collection/1a6ae-petroleum-exploration-and-production/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://data.gov.ie/dataset/exploration-wells-in-the-irish-offshore",
+        "https://basemap.marine.ie/arcgis/rest/services/Physical/OffshoreEnergy/MapServer/7"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well drilled offshore Ireland 1970-2019 (about 170): well number, class, operator, rig, measured depth, rig datum, water depth, spud and rig release dates, status",
+          "format": "ArcGIS MapServer (Marine Institute)",
+          "update_frequency": "occasionally",
+          "url": "https://basemap.marine.ie/arcgis/rest/services/Physical/OffshoreEnergy/MapServer/7",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://basemap.marine.ie/arcgis/rest/services/Physical/OffshoreEnergy/MapServer/7",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "WELL_NO_",
+              "operator": "OPERATOR",
+              "status": "WELL_STATU",
+              "well_type": "WELL_CLASS",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "TD__MD_"
+            },
+            "fallback_id_field": "ID",
+            "status_category_rules": [
+              [
+                "P & A",
+                "plugged"
+              ],
+              [
+                "Suspended",
+                "shut_in"
+              ],
+              [
+                "Producer",
+                "producing"
+              ],
+              [
+                "Gas production",
+                "producing"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Ireland's gas production (Kinsale, Corrib) is reported by field, not well.",
+          "how_to_get": "See the Department's annual reports.",
+          "price": "Free",
+          "where": "https://www.gov.ie/en/collection/1a6ae-petroleum-exploration-and-production/"
+        },
+        {
+          "kind": "logs",
+          "reason": "Well reports and logs for released wells are held by the Petroleum Affairs Division.",
+          "how_to_get": "Request released well data from the Department (Exploration and Mining / PAD).",
+          "price": "Free for released data",
+          "where": "https://www.gov.ie/en/collection/1a6ae-petroleum-exploration-and-production/"
+        },
+        {
+          "kind": "locations",
+          "reason": "Onshore Ireland wells (a few dozen, mostly in the Northwest Carboniferous Basin) aren't in this dataset.",
+          "how_to_get": "Geological Survey Ireland holds onshore borehole records.",
+          "price": "Free",
+          "where": "https://www.gsi.ie/"
+        }
+      ]
+    },
+    {
+      "id": "CA-NS",
+      "name": "Nova Scotia, Canada (onshore and offshore)",
+      "level": "subdivision",
+      "iso": "CA-NS",
+      "agency": "Canada-Nova Scotia Offshore Energy Regulator (offshore, via NRCan) and Nova Scotia Department of Natural Resources and Renewables (onshore)",
+      "homepage": "https://www.cnsoer.ca/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://open.canada.ca/data/dataset/6278d435-fdd6-4889-a3fb-7f31134cf8eb",
+        "https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/Nova_Scotia_Offshore_Petroleum_en/MapServer/0",
+        "https://data.novascotia.ca/d/5q4c-27fh"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every well in the Nova Scotia offshore area (about 210, incl. Sable and Deep Panuke): name, operator, rig, spud and termination dates, RT elevation, water depth, total depth (m and ft), type, result, status",
+          "format": "ArcGIS MapServer (NRCan)",
+          "update_frequency": "yearly (Directory of Wells)",
+          "url": "https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/Nova_Scotia_Offshore_Petroleum_en/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps-cartes.services.geo.ca/server_serveur/rest/services/NRCan/Nova_Scotia_Offshore_Petroleum_en/MapServer/0",
+            "layer": "offshore",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "name_fields": [
+              "Well_Name",
+              "Well_Nam_1"
+            ],
+            "fields": {
+              "native_id": "Well_Nam_1",
+              "operator": "Company",
+              "status": "Well_1",
+              "well_type": "Well_Type",
+              "spud_date": "Spud_Date",
+              "total_depth": "Total_Dept"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "Abandoned",
+                "plugged"
+              ],
+              [
+                "Suspended",
+                "shut_in"
+              ],
+              [
+                "Producer",
+                "producing"
+              ],
+              [
+                "Production",
+                "producing"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Petroleum wells drilled onshore Nova Scotia (about 130, from 1869): ID, name, company, spud and rig release dates, total depth, location description, status",
+          "format": "CSV (Nova Scotia open data)",
+          "update_frequency": "occasionally",
+          "url": "https://data.novascotia.ca/api/views/5q4c-27fh/rows.csv?accessType=DOWNLOAD",
+          "adapter": {
+            "type": "csv",
+            "url": "https://data.novascotia.ca/api/views/5q4c-27fh/rows.csv?accessType=DOWNLOAD",
+            "layer": "onshore",
+            "wkt_field": "the_geom",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "WELL_ID",
+              "name": "WELL_NAME",
+              "operator": "COMPANY",
+              "status": "STATUS_DES",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "TOTAL_DE_2",
+              "county": "GEOGRAPHIC"
+            }
+          }
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Well reports, logs and core photos for released offshore wells (free registration)",
+          "format": "Data Management Centre",
+          "url": "https://www.cnsopbdmc.ca/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "logs",
+          "reason": "Offshore well reports and logs are released through the regulator's Data Management Centre, which needs a free account.",
+          "how_to_get": "Apply for a free Data Management Centre login and download the well's files.",
+          "price": "Free (registration)",
+          "where": "https://www.cnsopbdmc.ca/"
+        },
+        {
+          "kind": "production",
+          "reason": "Offshore production (Sable, Deep Panuke, both now ended) is published by field.",
+          "how_to_get": "See the regulator's production reports.",
+          "price": "Free",
+          "where": "https://www.cnsoer.ca/"
+        }
+      ]
+    },
+    {
+      "id": "CA-NORTH",
+      "name": "Canadian North (Northwest Territories, Yukon, Nunavut, Beaufort Sea)",
+      "level": "subdivision",
+      "iso": "CA-NT",
+      "agency": "Office of the Regulator of Oil and Gas Operations (OROGO, NWT) and the Canada Energy Regulator (federal frontier lands), via the NWT Centre for Geomatics",
+      "homepage": "https://www.orogo.gov.nt.ca/en/well-data",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://www.apps.geomatics.gov.nt.ca/arcgis/rest/services/GNWT/Economy_LCC/MapServer/26",
+        "https://www.apps.geomatics.gov.nt.ca/arcgis/rest/services/GNWT/Economy_LCC/MapServer/27"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells on federal frontier lands regulated by the Canada Energy Regulator (about 1,360: Inuvialuit Settlement Region and Beaufort Sea, Norman Wells, Arctic Islands, Yukon): name, UWI, operator, status, class, release status, spud and rig release dates, land title",
+          "format": "ArcGIS MapServer (GNWT)",
+          "update_frequency": "occasionally",
+          "url": "https://www.apps.geomatics.gov.nt.ca/arcgis/rest/services/GNWT/Economy_LCC/MapServer/26",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://www.apps.geomatics.gov.nt.ca/arcgis/rest/services/GNWT/Economy_LCC/MapServer/26",
+            "layer": "federal",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "UWI",
+              "name": "WELL_NAME",
+              "operator": "OPERATOR",
+              "status": "STATUS",
+              "well_type": "CLASS",
+              "spud_date": "SPUD_DATE",
+              "county": "REGION"
+            },
+            "fallback_id_field": "WELL_ID",
+            "status_category_rules": [
+              [
+                "Abandoned",
+                "plugged"
+              ],
+              [
+                "Suspended",
+                "shut_in"
+              ],
+              [
+                "Producing",
+                "producing"
+              ],
+              [
+                "Injection",
+                "injection"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells regulated by OROGO in the rest of the Northwest Territories (about 690, from 1920): name, UWI, last operator and current owner, status, classification, region, first and last spud, rig release",
+          "format": "ArcGIS MapServer (GNWT)",
+          "update_frequency": "occasionally",
+          "url": "https://www.apps.geomatics.gov.nt.ca/arcgis/rest/services/GNWT/Economy_LCC/MapServer/27",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://www.apps.geomatics.gov.nt.ca/arcgis/rest/services/GNWT/Economy_LCC/MapServer/27",
+            "layer": "orogo",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "UWI",
+              "name": "Well_Name",
+              "operator": "Last_Operator",
+              "status": "Well_Status",
+              "well_type": "Classification",
+              "spud_date": "Last_SPUD_Date",
+              "county": "Region"
+            },
+            "fallback_id_field": "Well_ID",
+            "skip_duplicates": true,
+            "status_category_rules": [
+              [
+                "Abandoned",
+                "plugged"
+              ],
+              [
+                "Suspended",
+                "shut_in"
+              ],
+              [
+                "Producing",
+                "producing"
+              ],
+              [
+                "Injection",
+                "injection"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Production by field for federal and OROGO areas (CSV)",
+          "format": "CSV",
+          "url": "https://www.cer-rec.gc.ca/en/about/north-offshore/statistics/index.html"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Northern production (Norman Wells, Ikhil, Cameron Hills) is published by field, not by well.",
+          "how_to_get": "Download the Canada Energy Regulator's frontier production statistics.",
+          "price": "Free",
+          "where": "https://www.cer-rec.gc.ca/en/about/north-offshore/statistics/index.html"
+        },
+        {
+          "kind": "logs",
+          "reason": "Well histories, reports and logs are available on paper and microfiche at the CER and OROGO information offices.",
+          "how_to_get": "Visit or contact the CER Frontier Information Office or OROGO.",
+          "price": "Free to view; copying fees may apply",
+          "where": "https://www.cer-rec.gc.ca/en/about/library/north-offshore-data.html"
+        }
+      ]
+    },
+    {
+      "id": "US-TN",
+      "name": "Tennessee, USA",
+      "level": "subdivision",
+      "iso": "US-TN",
+      "agency": "Tennessee Department of Environment and Conservation, Oil and Gas Program (records via DOE NETL WELLS)",
+      "homepage": "https://www.tn.gov/environment/mineral-geologic/oil-gas.html",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Tennessee' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "TDEC's own oil and gas map service refused WellAtlas's automated requests (HTTP 403), so these are NETL's compiled copy of TDEC's data, which may lag TDEC's database.",
+          "how_to_get": "Search TDEC's Oil & Gas Well Data Viewer for current records; it also has yearly production history.",
+          "price": "Free",
+          "where": "https://dataviewers.tdec.tn.gov"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "Search TDEC's Oil & Gas Well Data Viewer for current records; it also has yearly production history.",
+          "price": "Free",
+          "where": "https://dataviewers.tdec.tn.gov"
+        }
+      ]
+    },
+    {
+      "id": "US-MD",
+      "name": "Maryland, USA",
+      "level": "subdivision",
+      "iso": "US-MD",
+      "agency": "Maryland Department of the Environment (records via DOE NETL WELLS)",
+      "homepage": "https://mde.maryland.gov/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Maryland' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Maryland's gas wells (mostly storage fields in Garrett County) come from NETL's compilation, not a live state feed.",
+          "how_to_get": "Contact MDE's Mining Program for well files.",
+          "price": "Free",
+          "where": "https://mde.maryland.gov/"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "Contact MDE's Mining Program for well files.",
+          "price": "Free",
+          "where": "https://mde.maryland.gov/"
+        }
+      ]
+    },
+    {
+      "id": "US-NV",
+      "name": "Nevada, USA",
+      "level": "subdivision",
+      "iso": "US-NV",
+      "agency": "Nevada Division of Minerals, Oil and Gas (records via DOE NETL WELLS)",
+      "homepage": "https://minerals.nv.gov/Programs/OG/OG/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Nevada' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Nevada's wells come from NETL's compilation, not a live state feed.",
+          "how_to_get": "Nevada Division of Minerals and the Nevada Bureau of Mines and Geology publish well lists and logs.",
+          "price": "Free",
+          "where": "https://minerals.nv.gov/Programs/OG/OG/"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "Nevada Division of Minerals and the Nevada Bureau of Mines and Geology publish well lists and logs.",
+          "price": "Free",
+          "where": "https://minerals.nv.gov/Programs/OG/OG/"
+        }
+      ]
+    },
+    {
+      "id": "US-OR",
+      "name": "Oregon, USA",
+      "level": "subdivision",
+      "iso": "US-OR",
+      "agency": "Oregon Department of Geology and Mineral Industries (records via DOE NETL WELLS)",
+      "homepage": "https://www.oregon.gov/dogami/mlrr/Pages/Oil-Gas.aspx",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Oregon' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Oregon's wells (incl. Mist gas storage) come from NETL's compilation, not a live state feed.",
+          "how_to_get": "DOGAMI publishes its oil and gas well data and logs.",
+          "price": "Free",
+          "where": "https://www.oregon.gov/dogami/mlrr/Pages/Oil-Gas.aspx"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "DOGAMI publishes its oil and gas well data and logs.",
+          "price": "Free",
+          "where": "https://www.oregon.gov/dogami/mlrr/Pages/Oil-Gas.aspx"
+        }
+      ]
+    },
+    {
+      "id": "US-WA",
+      "name": "Washington, USA",
+      "level": "subdivision",
+      "iso": "US-WA",
+      "agency": "Washington Department of Natural Resources (records via DOE NETL WELLS)",
+      "homepage": "https://www.dnr.wa.gov/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Washington' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Washington's handful of oil and gas wells come from NETL's compilation.",
+          "how_to_get": "Washington DNR's Geology Portal has well records.",
+          "price": "Free",
+          "where": "https://geologyportal.dnr.wa.gov/"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "Washington DNR's Geology Portal has well records.",
+          "price": "Free",
+          "where": "https://geologyportal.dnr.wa.gov/"
+        }
+      ]
+    },
+    {
+      "id": "US-ID",
+      "name": "Idaho, USA",
+      "level": "subdivision",
+      "iso": "US-ID",
+      "agency": "Idaho Department of Lands, Oil and Gas (records via DOE NETL WELLS)",
+      "homepage": "https://www.idl.idaho.gov/oil-gas/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Idaho' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Idaho's wells come from NETL's compilation, not the Idaho Oil and Gas Conservation Commission's live data; production from the Payette basin wells isn't included.",
+          "how_to_get": "See the Idaho Oil and Gas Conservation Commission's well and production data.",
+          "price": "Free",
+          "where": "https://www.idl.idaho.gov/oil-gas/"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "See the Idaho Oil and Gas Conservation Commission's well and production data.",
+          "price": "Free",
+          "where": "https://www.idl.idaho.gov/oil-gas/"
+        }
+      ]
+    },
+    {
+      "id": "US-NC",
+      "name": "North Carolina, USA",
+      "level": "subdivision",
+      "iso": "US-NC",
+      "agency": "North Carolina Geological Survey (records via DOE NETL WELLS)",
+      "homepage": "https://www.deq.nc.gov/about/divisions/energy-mineral-and-land-resources/north-carolina-geological-survey",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='North Carolina' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "North Carolina's test wells come from NETL's compilation; the state has no production.",
+          "how_to_get": "Contact the NC Geological Survey for well records.",
+          "price": "Free",
+          "where": "https://www.deq.nc.gov/"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "Contact the NC Geological Survey for well records.",
+          "price": "Free",
+          "where": "https://www.deq.nc.gov/"
+        }
+      ]
+    },
+    {
+      "id": "CA-NL",
+      "name": "Newfoundland and Labrador, Canada (onshore and offshore)",
+      "level": "subdivision",
+      "iso": "CA-NL",
+      "agency": "Newfoundland and Labrador Department of Energy and Mines (GIS), with offshore data from the Canada-Newfoundland and Labrador Offshore Energy Regulator (C-NLOER)",
+      "homepage": "https://home-cnlopb.hub.arcgis.com/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://services8.arcgis.com/jSziFsB3BeiveI9A/arcgis/rest/services/NL_Petro_Well/FeatureServer/3",
+        "https://services8.arcgis.com/jSziFsB3BeiveI9A/arcgis/rest/services/Onshore_Petroleum_Wells/FeatureServer/0",
+        "https://www.gov.nl.ca/iet/energy/petroleum/offshore/offmaps/"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore well and re-entry (about 860, incl. Hibernia, Terra Nova, White Rose and Hebron development wells): operator, area, land tenure region, classification, rig, datum, water depth, total depth, spud/termination/data-release dates, status, unique well ID, and a link to C-NLOER's well page",
+          "format": "ArcGIS FeatureServer (NL Energy and Mines)",
+          "update_frequency": "as wells are drilled",
+          "url": "https://services8.arcgis.com/jSziFsB3BeiveI9A/arcgis/rest/services/NL_Petro_Well/FeatureServer/3",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://services8.arcgis.com/jSziFsB3BeiveI9A/arcgis/rest/services/NL_Petro_Well/FeatureServer/3",
+            "layer": "offshore",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "Unique_Wel",
+              "name": "WellNumber",
+              "operator": "Operator",
+              "status": "Well_Statu",
+              "well_type": "Classifica",
+              "spud_date": "Spud_Date1",
+              "total_depth": "Total_Dept",
+              "field_name": "Area"
+            },
+            "fallback_id_field": "OBJECTID",
+            "status_category_rules": [
+              [
+                "Abandon",
+                "plugged"
+              ],
+              [
+                "Suspended",
+                "shut_in"
+              ],
+              [
+                "Injector",
+                "injection"
+              ],
+              [
+                "Disposal",
+                "injection"
+              ],
+              [
+                "Producer",
+                "producing"
+              ],
+              [
+                "Drilling",
+                "drilling"
+              ],
+              [
+                "Compl",
+                "drilling"
+              ],
+              [
+                "Well Int",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every onshore petroleum well in western Newfoundland (about 40): name, spud and rig release dates, class, status, total depth, rig, and a link to the final well report",
+          "format": "ArcGIS FeatureServer (NL Energy and Mines)",
+          "update_frequency": "occasionally",
+          "url": "https://services8.arcgis.com/jSziFsB3BeiveI9A/arcgis/rest/services/Onshore_Petroleum_Wells/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://services8.arcgis.com/jSziFsB3BeiveI9A/arcgis/rest/services/Onshore_Petroleum_Wells/FeatureServer/0",
+            "layer": "onshore",
+            "depth_unit": "m",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "WELLNUM",
+              "name": "WELLNAME",
+              "status": "STATUS",
+              "well_type": "CLASS",
+              "spud_date": "SPUDDATE",
+              "total_depth": "TD_M"
+            },
+            "fallback_id_field": "OBJECTID"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "C-NLOER publishes production by field and by well in monthly spreadsheets, not in a feed WellAtlas loads yet.",
+          "how_to_get": "Download the monthly production spreadsheets from C-NLOER's Data and Information Hub.",
+          "price": "Free",
+          "where": "https://home-cnlopb.hub.arcgis.com/"
+        },
+        {
+          "kind": "logs",
+          "reason": "Digital logs (LAS) and seismic are released after the confidentiality period, on request.",
+          "how_to_get": "Request released digital well data from C-NLOER (information@cnlopb.ca).",
+          "price": "Free for released data",
+          "where": "https://home-cnlopb.hub.arcgis.com/"
+        }
+      ]
+    },
+    {
+      "id": "CA-YT",
+      "name": "Yukon, Canada",
+      "level": "subdivision",
+      "iso": "CA-YT",
+      "agency": "Government of Yukon, Oil and Gas Resources Branch",
+      "homepage": "https://yukon.ca/en/oil-and-gas",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_OilGas/MapServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every oil and gas well in Yukon (about 76, Eagle Plain and Kotaneelee): UWI, licence, licensee, operator, classification, type, status, licensed/first production/abandoned dates, grid location, basin",
+          "format": "ArcGIS MapServer (GeoYukon)",
+          "update_frequency": "as wells are licensed",
+          "url": "https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_OilGas/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://mapservices.gov.yk.ca/arcgis/rest/services/GeoYukon/GY_OilGas/MapServer/0",
+            "layer": "wells",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "WELL_UWI",
+              "name": "WELL_NAME",
+              "operator": "WELL_LICENSEE",
+              "status": "WELL_STATUS",
+              "well_type": "WELL_CLASSIFICATION",
+              "spud_date": "LICENSED_DATE",
+              "field_name": "SEDIMENT_BASIN_NAME"
+            },
+            "fallback_id_field": "OBJECTID"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Yukon's only producing field (Kotaneelee gas) shut in; historical production is reported in branch publications, not as a data file.",
+          "how_to_get": "Ask Yukon's Oil and Gas Resources Branch.",
+          "price": "Free",
+          "where": "https://yukon.ca/en/oil-and-gas"
         }
       ]
     }

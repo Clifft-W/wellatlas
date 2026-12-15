@@ -14,6 +14,10 @@ Safeguards, all enforced BEFORE any upload happens:
      If the ledger can't be read, we assume the worst and stop.
   3. Per-run cap: a single run never makes more than RUN_CAP Class A ops (15,000).
   4. Storage cap: refuses to publish if the bucket would exceed STORAGE_CAP_BYTES.
+  5. Daily pacing: what's left of the monthly cap is spread evenly over the days left in the
+     month, so busy days can't use up the month and freeze the map until the 1st. A run that
+     has more changes than today's share uploads part of them (well details first) and the
+     rest goes up on later days.
 
 Reads by visitors (Class B) are bounded separately: the Worker does at most
 3 R2 reads per request and the Workers Free plan stops at 100,000
@@ -47,6 +51,9 @@ STORAGE_CAP_BYTES = 5 * 1024**3        # 5 GB of the 10 GB free
 LEDGER_KEY = "_meta/ledger.json"
 INDEX_KEY = "_meta/index.json.gz"       # cached listing of the bucket: one read instead of ~140 paid LIST calls a run
 INDEX_MAX_AGE_DAYS = 7                  # re-list fully once a week so the cache can't drift for long
+
+
+MIN_RUN = 50                            # below this much room left today, skip the run instead of trickling
 
 
 class BudgetExceeded(RuntimeError):
@@ -88,8 +95,33 @@ def check_budget(ledger: dict[str, Any] | None, list_ops: int, uploads: int, fin
                              f"{CLASS_A_MONTHLY_CAP} (free tier is {CLASS_A_FREE}).")
     if final_size > STORAGE_CAP_BYTES:
         raise BudgetExceeded(f"Data would be {final_size / 1e9:.2f} GB, over the {STORAGE_CAP_BYTES / 1e9:.0f} GB cap.")
+    day_start = ledger.get("day_start", used) if ledger.get("day") == today() and ledger.get("month") == month() else used
     return {"month": month(), "class_a": used + run_ops, "last_run": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "last_run_ops": run_ops, "bytes": final_size}
+            "last_run_ops": run_ops, "bytes": final_size, "day": today(), "day_start": day_start}
+
+
+def today() -> str:
+    return datetime.now(timezone.utc).strftime("%Y-%m-%d")
+
+
+def days_left_in_month(now: datetime | None = None) -> int:
+    """Days left in this UTC month, counting today."""
+    now = now or datetime.now(timezone.utc)
+    nxt = datetime(now.year + (now.month == 12), now.month % 12 + 1, 1, tzinfo=timezone.utc)
+    return (nxt.date() - now.date()).days
+
+
+def daily_room(ledger: dict[str, Any] | None, now: datetime | None = None) -> int:
+    """Class A ops this run may still spend today: an even share of what's left of the monthly cap."""
+    if ledger is None:
+        return 0
+    used = ledger.get("class_a", 0) if ledger.get("month") == month() else 0
+    if ledger.get("day") == today() and ledger.get("month") == month():
+        start, spent = ledger.get("day_start", used), used - ledger.get("day_start", used)
+    else:
+        start, spent = used, 0
+    share = (CLASS_A_MONTHLY_CAP - start) // max(1, days_left_in_month(now))
+    return max(0, share - spent)
 
 
 def client():
@@ -161,10 +193,16 @@ def publish(local_dir: Path, bucket: str, dry_run: bool = False) -> dict[str, An
     log.info("bucket state from %s (%d LIST calls)", "a full listing" if list_ops else "the cached index", list_ops)
     uploads, deletes, final_size = plan(local_dir, remote)
     pending = len(uploads)
-    uploads, complete = batch(uploads, RUN_CAP - list_ops - 2)
+    today_room = daily_room(ledger) - list_ops - 2
+    room = min(RUN_CAP - list_ops - 2, today_room)
+    if pending and room < MIN_RUN:
+        log.warning("pacing: today's share of the monthly budget is used up; %d changed files wait for tomorrow", pending)
+        print(f"::notice::Pacing: {pending} changed files wait for tomorrow's share of the R2 budget")
+        uploads, deletes = [], []
+    uploads, complete = batch(uploads, room) if uploads else (uploads, True)
     if not complete:
-        log.warning("big update: uploading %d of %d changed files now, the other %d on the next runs (per-run cap %d)",
-                    len(uploads), pending, pending - len(uploads), RUN_CAP)
+        log.warning("big update: uploading %d of %d changed files now, the other %d on the next runs "
+                    "(per-run cap %d, today's share %d)", len(uploads), pending, pending - len(uploads), RUN_CAP, today_room)
         deletes = []  # keep old files until the new set is fully up
     new_ledger = check_budget(ledger, list_ops, len(uploads), final_size)
     log.info("upload %d changed files, delete %d, skip %d unchanged; month-to-date Class A after run: %d of %d free",

@@ -11,6 +11,7 @@ Config:
 from __future__ import annotations
 
 import csv
+import re
 import io
 import zipfile
 from typing import Any, Iterator
@@ -60,7 +61,12 @@ def read_text(region: str, source: str, cfg: dict[str, Any], text: str) -> Itera
     labels = {c: cfg.get("labels", {}).get(c, c.replace("_", " ")) for c in cols}
     for row in reader:
         row = {k: (v.strip() if isinstance(v, str) else v) for k, v in row.items()}
-        w = build_well(region, source, row, fmap, labels, None, None, source_url=cfg.get("page_url") or cfg.get("url"))
+        lat = lon = None
+        if cfg.get("wkt_field"):  # "POINT (lon lat)" (e.g. Socrata exports)
+            m = re.match(r"\s*POINT\s*\(\s*([-0-9.eE]+)\s+([-0-9.eE]+)", str(row.get(cfg["wkt_field"]) or ""))
+            if m:
+                lon, lat = float(m.group(1)), float(m.group(2))
+        w = build_well(region, source, row, fmap, labels, lat, lon, source_url=cfg.get("page_url") or cfg.get("url"))
         if not w:
             continue
         if cfg.get("name_fields"):  # e.g. Oklahoma: WELL_NAME + WELL_NUM

@@ -28,7 +28,7 @@ from typing import Any
 import requests
 
 from .adapters.arcgis import UA
-from .schema import shard_of
+from .schema import make_id, shard_of
 
 log = logging.getLogger(__name__)
 PROD_BUCKETS = 1024
@@ -109,7 +109,12 @@ MI_COLUMNS = [
     ("days", "Days produced", "days"), ("oil", "Oil + condensate, whole unit", "bbl"),
     ("gas", "Gas sold, whole unit", "mcf"), ("water", "Water, whole unit", "bbl"),
 ]
-COLUMNS = {"mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+SD_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Enhanced recovery unit", ""), ("formation", "Field", ""), ("status", "Reported status", ""),
+    ("operator", "Reporting operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "bbl"),
+    ("gas", "Gas produced (total)", "mcf"), ("water", "Water produced", "bbl"),
+]
+COLUMNS = {"sd_production": SD_COLUMNS, "mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
 BASIS = {"ks_production": "lease", "mi_production": "lease"}  # default: well. "lease": every well on a lease shows the lease's totals
@@ -755,7 +760,43 @@ def split_ks_leases(data: bytes, out_dir: Path) -> int:
     return n
 
 
-SPLITTERS = {"ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+def split_sd(data: bytes, out_dir: Path) -> int:
+    """South Dakota DANR SDOILexport.zip -> Oil_Gas_Production_All_Years.xlsx (Strict Open XML):
+    monthly oil, gas and water per well since 1950. Confidential months are skipped."""
+    from .xlsx_strict import rows as strict_rows
+    z = zipfile.ZipFile(io.BytesIO(data))
+    member = next(n for n in z.namelist() if n.lower().endswith("oil_gas_production_all_years.xlsx"))
+    it = strict_rows(io.BytesIO(z.read(member)))
+    head = [str(h or "").strip() for h in next(it)]
+    ix = {h: i for i, h in enumerate(head)}
+    g = lambda r, k: (r[ix[k]] if ix.get(k) is not None and ix[k] < len(r) else None)  # noqa: E731
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    for r in it:
+        api, d = str(g(r, "API_No") or "").strip(), str(g(r, "Date_Production") or "")
+        if not api or len(d) < 7 or not d[:4].isdigit() or str(g(r, "Production_Confidential") or "0").strip() not in ("0", "", "False"):
+            continue
+        ym = int(d[:4]) * 100 + int(d[5:7])
+        if ym > NOW_YM:
+            continue
+        wid = make_id("US-SD", api)  # same id rule as the wells ("40 033 05005" -> "40-033-05005")
+        w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+        op = str(g(r, "Reported_Operator_Name") or "").strip()
+        if op not in w["ops"]:
+            w["ops"].append(op)
+        eru = str(g(r, "Enhanced_Recovery_Unit") or "").strip()
+        w["rows"].append([ym, "" if eru == "None" else eru, str(g(r, "Field_Name") or "").strip(), str(g(r, "Reported_Well_Status_A") or "").strip(),
+                          w["ops"].index(op), _num(g(r, "Prod_Days")), _num(g(r, "Oil_bbls")), _num(g(r, "Total_Gas_mcf")), _num(g(r, "Water_bbls"))])
+        n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"sd_production": split_sd, "ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,
