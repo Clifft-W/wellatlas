@@ -45,7 +45,7 @@ export async function wikipedia(q: string): Promise<WebHit[]> {
 
 export async function openalex(q: string): Promise<WebHit[]> {
   return cached(`oa:${q}`, DAY, async () => {
-    const d = await getJSON(`https://api.openalex.org/works?per-page=3&search=${encodeURIComponent(q)}&select=display_name,publication_year,doi,id,abstract_inverted_index`);
+    const d = await getJSON(`https://api.openalex.org/works?per-page=3&mailto=wellatlas-project@users.noreply.github.com&search=${encodeURIComponent(q)}&select=display_name,publication_year,doi,id,abstract_inverted_index`);
     return (d?.results || []).map((w: any) => {
       // abstracts come as word -> positions; rebuild the first ~180 words
       const pos: string[] = [];
@@ -88,6 +88,9 @@ export async function agencyPage(url: string | undefined): Promise<WebHit[]> {
   });
 }
 
+const STOP = new Set("a an and are as at be by can could did do does for from has have how i in is it its me my of on or should tell than that the their there this to was were what when where which who why will with would well wells about explain".split(" "));
+export const keywords = (q: string) => q.toLowerCase().replace(/[^a-z0-9\s-]/g, " ").split(/\s+/).filter((w) => w && !STOP.has(w)).slice(0, 8).join(" ");
+
 /** Ask a small, cheap model whether the record answers the question, and if not, what to look up. */
 export async function plan(ai: Ai, model: string, question: string, brief: string): Promise<{ web: boolean; queries: string[]; note?: string }> {
   try {
@@ -97,14 +100,16 @@ export async function plan(ai: Ai, model: string, question: string, brief: strin
 Reply with JSON only: {"web": true|false, "queries": ["...", "..."]} with at most 2 short search queries (no quotes or site: operators). Include specific names (field, formation, operator, county, state) in queries.` },
         { role: "user", content: `WELL: ${brief}\nQUESTION: ${question}` }],
       max_tokens: 120,
-    })) as { response?: string };
-    const m = /\{[\s\S]*\}/.exec(out.response || "");
-    const j = m ? JSON.parse(m[0]) : null;
+    })) as { response?: unknown };
+    // some models return the JSON already parsed
+    const raw = out.response;
+    const j: any = raw && typeof raw === "object" ? raw
+      : (() => { const m = /\{[\s\S]*\}/.exec(String(raw ?? "")); try { return m ? JSON.parse(m[0]) : null; } catch { return null; } })();
     const queries = Array.isArray(j?.queries) ? j.queries.map((q: unknown) => String(q).slice(0, 120)).filter(Boolean).slice(0, 2) : [];
-    return { web: !!j?.web && queries.length > 0, queries, note: j ? undefined : `planner said: ${(out.response || "").slice(0, 200)}` };
+    return { web: !!j?.web && queries.length > 0, queries, note: j ? undefined : `planner said: ${String(raw ?? "").slice(0, 200)}` };
   } catch (e) {
-    // planner unavailable: search with the question itself rather than not at all
-    return { web: true, queries: [question.slice(0, 120)], note: `planner error: ${String(e).slice(0, 200)}` };
+    // planner unavailable: search with the question's key words rather than not at all
+    return { web: true, queries: [keywords(question)], note: `planner error: ${String(e).slice(0, 200)}` };
   }
 }
 
