@@ -21,6 +21,7 @@ export interface Env {
   EMBED_MODEL: string;
   PLANNER_MODEL?: string;
   TAVILY_API_KEY?: string; // optional secret: general web search (free plan, no card)
+  OPENALEX_API_KEY?: string; // optional secret: free OpenAlex key (higher rate limit)
 }
 
 import { gather, keywords, plan, type WebHit } from "./websearch";
@@ -145,13 +146,13 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext) {
     const p = await plan(env.AI, env.PLANNER_MODEL || "@cf/meta/llama-3.1-8b-instruct-fast", question, brief || Object.keys(r).slice(0, 10).join(", "));
     lookup = { queries: p.web ? p.queries : [], note: p.note };
     if (p.web) {
-      const g = await gather(p.queries, env.TAVILY_API_KEY, well.source_url, ctx);
+      const g = await gather(p.queries, env.TAVILY_API_KEY, well.source_url, ctx, env.OPENALEX_API_KEY);
       web = g.hits; searched = g.searched; lookup.errors = g.errors;
     }
   }
 
   const system = `You are WellAtlas's assistant for petroleum engineers and students.
-Use the CONTEXT: first the well's published record, its region's source catalog and document passages (authoritative), then WEB_RESULTS (background from Wikipedia, OpenAlex papers, the agency's page${env.TAVILY_API_KEY ? " and a web search" : ""}).
+Use the CONTEXT: first the well's published record, its region's source catalog and document passages (authoritative), then WEB_RESULTS (background from Wikipedia, research paper abstracts, the agency's page${env.TAVILY_API_KEY ? " and a web search" : ""}).
 Production volumes are in production_summary (oil and water in bbl, gas in mcf), computed from the agency's reports; check its "basis" field before calling them this well's own volumes.
 Cite web facts inline as [W1], [W2] matching WEB_RESULTS numbers; never cite a [W#] that isn't listed. If the record and the web disagree, trust the record and say they disagree.
 If neither contains the answer, say plainly that you couldn't confirm it, then explain where the data could be obtained using the region catalog (including cost). Don't guess.
@@ -182,7 +183,7 @@ Never invent production numbers, dates, depths or operators. Quote field names w
   // Second chance: the planner thought the record was enough but the answer couldn't confirm it.
   if (body.web !== false && !web.length && /couldn'?t confirm|could not confirm|not (?:in|included in|available in|contain)|doesn'?t (?:contain|include|say)/i.test(out.response || "")) {
     const terms = [keywords(question), [well.field_name, well.county, region?.name].filter(Boolean).join(" ")].filter(Boolean);
-    const g = await gather([terms.join(" ").slice(0, 120)], env.TAVILY_API_KEY, well.source_url, ctx);
+    const g = await gather([terms.join(" ").slice(0, 120)], env.TAVILY_API_KEY, well.source_url, ctx, env.OPENALEX_API_KEY);
     if (g.hits.length) {
       web = g.hits; searched = g.searched;
       lookup = { ...(lookup || { queries: [] }), queries: [terms.join(" ").slice(0, 120)], errors: g.errors, note: "searched after the record couldn't answer" };

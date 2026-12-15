@@ -1,7 +1,8 @@
 /**
  * Web lookups for /api/ask, all free:
  *   - Wikipedia (keyless) for fields, basins, formations, companies, places, terms
- *   - OpenAlex (keyless) for technical and scientific papers (abstracts)
+ *   - OpenAlex for technical and scientific papers (abstracts); keyless, or with the free
+ *     OPENALEX_API_KEY secret for a higher limit; Semantic Scholar (keyless) when it's busy
  *   - the well's own page on the regulator's site, when the record links one
  *   - Tavily (optional) for a general web search, only if the TAVILY_API_KEY secret is set.
  *     Tavily's free plan has no card on file, so when its monthly credits run out searches
@@ -50,9 +51,9 @@ export async function wikipedia(q: string): Promise<WebHit[]> {
   });
 }
 
-export async function openalex(q: string): Promise<WebHit[]> {
+export async function openalex(q: string, key?: string): Promise<WebHit[]> {
   return cached(`oa:${q}`, DAY, async () => {
-    const d = await getJSON(`https://api.openalex.org/works?per-page=3&mailto=wellatlas-project@users.noreply.github.com&search=${encodeURIComponent(q)}&select=display_name,publication_year,doi,id,abstract_inverted_index`);
+    const d = await getJSON(`https://api.openalex.org/works?per-page=3&mailto=wellatlas-project@users.noreply.github.com&search=${encodeURIComponent(q)}&select=display_name,publication_year,doi,id,abstract_inverted_index${key ? `&api_key=${encodeURIComponent(key)}` : ""}`);
     return (d?.results || []).map((w: any) => {
       // abstracts come as word -> positions; rebuild the first ~180 words
       const pos: string[] = [];
@@ -60,6 +61,18 @@ export async function openalex(q: string): Promise<WebHit[]> {
         for (const i of at) if (i < 180) pos[i] = word;
       const text = pos.filter(Boolean).join(" ");
       return text ? { title: `${w.display_name} (${w.publication_year})`, url: w.doi || w.id, text, source: "OpenAlex" } : null;
+    }).filter(Boolean) as WebHit[];
+  });
+}
+
+/** Semantic Scholar (keyless, shared rate limit): paper titles and abstracts or TL;DRs. */
+export async function semanticScholar(q: string): Promise<WebHit[]> {
+  return cached(`s2:${q}`, DAY, async () => {
+    const d = await getJSON(`https://api.semanticscholar.org/graph/v1/paper/search?limit=3&fields=title,year,abstract,tldr,url,externalIds&query=${encodeURIComponent(q)}`);
+    return (d?.data || []).map((p: any) => {
+      const text = String(p.abstract || p.tldr?.text || "").slice(0, 1500);
+      const url = p.externalIds?.DOI ? `https://doi.org/${p.externalIds.DOI}` : p.url;
+      return text ? { title: `${p.title} (${p.year ?? "n.d."})`, url, text, source: "Semantic Scholar" } : null;
     }).filter(Boolean) as WebHit[];
   });
 }
@@ -121,9 +134,13 @@ Reply with JSON only: {"web": true|false, "queries": ["...", "..."]} with at mos
 }
 
 export async function gather(queries: string[], tavilyKey: string | undefined, sourceUrl: string | undefined,
-  ctx: ExecutionContext): Promise<{ hits: WebHit[]; searched: string[]; errors: string[] }> {
+  ctx: ExecutionContext, openalexKey?: string): Promise<{ hits: WebHit[]; searched: string[]; errors: string[] }> {
   const jobs: Promise<WebHit[]>[] = [agencyPage(sourceUrl)];
-  for (const q of queries) jobs.push(wikipedia(q), openalex(q), tavily(q, tavilyKey, ctx));
+  for (const q of queries) {
+    // papers: OpenAlex, or Semantic Scholar when OpenAlex is rate-limited
+    const papers = openalex(q, openalexKey).then((h) => (h.length ? h : semanticScholar(q))).catch(() => semanticScholar(q));
+    jobs.push(wikipedia(q), papers, tavily(q, tavilyKey, ctx));
+  }
   const settled = await Promise.allSettled(jobs);
   const all = settled.flatMap((r) => (r.status === "fulfilled" ? r.value : []));
   const errors = settled.flatMap((r) => (r.status === "rejected" ? [String(r.reason).slice(0, 160)] : []));
