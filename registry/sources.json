@@ -7913,6 +7913,103 @@
           "where": "https://videscentrs.lvgmc.lv/"
         }
       ]
+    },
+    {
+      "id": "CA-QC",
+      "name": "Quebec, Canada",
+      "level": "subdivision",
+      "iso": "CA-QC",
+      "agency": "Ministère de l'Économie, de l'Innovation et de l'Énergie (SIGPEG)",
+      "homepage": "https://sigpeg.mrn.gouv.qc.ca/",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://www.quebec.ca/agriculture-environnement-et-ressources-naturelles/energie/production-approvisionnement-distribution/puits-hydrocarbures/securisation"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "All 907 oil and gas wells and stratigraphic holes drilled since 1860 (none produce today; hydrocarbon exploration was banned in 2022), with permit, depth, status, type and operator",
+          "format": "Interactive map (SIGPEG)",
+          "url": "https://sigpeg.mrn.gouv.qc.ca/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "SIGPEG, Quebec's petroleum geoscience system, didn't answer requests from WellAtlas's cloud servers, and the province doesn't post the well list on its open-data portal.",
+          "how_to_get": "Use SIGPEG's interactive map or ask the ministry for the well list (it has been released through access-to-information requests).",
+          "price": "Free",
+          "where": "https://sigpeg.mrn.gouv.qc.ca/"
+        }
+      ]
+    },
+    {
+      "id": "PE",
+      "name": "Peru",
+      "level": "country",
+      "iso": "PE",
+      "agency": "PERUPETRO and INGEMMET (GEOCATMIN)",
+      "homepage": "https://www.perupetro.com.pe/",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://geocatmin.ingemmet.gob.pe/arcgis/rest/services/SERV_OTRAS_FUENTES/MapServer/36"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "PERUPETRO's petroleum wells layer, published on INGEMMET's GEOCATMIN map service",
+          "format": "ArcGIS MapServer (GEOCATMIN)",
+          "url": "https://geocatmin.ingemmet.gob.pe/geocatmin/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "INGEMMET's map server didn't answer requests from WellAtlas's cloud servers when tried (2026-12-15).",
+          "how_to_get": "Open GEOCATMIN and turn on the 'Pozos Petroleros PERUPETRO' layer; PERUPETRO sells well data packages.",
+          "price": "Free to view; data packages priced by PERUPETRO",
+          "where": "https://geocatmin.ingemmet.gob.pe/geocatmin/"
+        }
+      ]
+    },
+    {
+      "id": "DE",
+      "name": "Germany",
+      "level": "country",
+      "iso": "DE",
+      "agency": "LBEG (Landesamt für Bergbau, Energie und Geologie), which keeps the national hydrocarbon well database for the federal states",
+      "homepage": "https://www.lbeg.niedersachsen.de/",
+      "status": "planned",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://inspire-geoportal.ec.europa.eu/srv/api/records/04d1dd1e-dd4a-42df-acc2-47c0bef78c98",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Master data of every oil and gas borehole, shown on the NIBIS map server",
+          "format": "WMS (NIBIS map server)",
+          "url": "https://nibis.lbeg.de/cardoMap3/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "LBEG shows wells on its NIBIS map but its terms of use for the data are listed as unknown, and EMODnet excludes Germany's offshore wells to comply with the BSH's terms, so WellAtlas doesn't copy them.",
+          "how_to_get": "View wells on the NIBIS map server, or request data from LBEG (fees per its schedule).",
+          "price": "Free to view; extracts per LBEG's fee schedule",
+          "where": "https://nibis.lbeg.de/cardoMap3/"
+        }
+      ]
     }
   ],
   "default_missing": {
