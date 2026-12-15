@@ -307,7 +307,9 @@ def test_daily_pacing_spreads_the_rest_of_the_month():
     share = pub.daily_room(led)
     assert 0 < share <= 1700
     spent = dict(led, day=pub.today(), day_start=led["class_a"], class_a=led["class_a"] + share)  # today's share used
-    assert pub.daily_room(spent) == 0
+    assert pub.daily_room(spent) == 0   # near the cap: no spare above the reserve either
+    roomy = {"month": pub.month(), "class_a": 0, "day": "1999-01-01"}
+    assert pub.daily_room(roomy) >= pub.CLASS_A_MONTHLY_CAP - pub.DAILY_RESERVE * 31
     half = dict(spent, class_a=led["class_a"] + share // 2)
     assert pub.daily_room(half) == share - share // 2
     assert pub.daily_room(None) == 0

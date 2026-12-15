@@ -14,10 +14,10 @@ Safeguards, all enforced BEFORE any upload happens:
      If the ledger can't be read, we assume the worst and stop.
   3. Per-run cap: a single run never makes more than RUN_CAP Class A ops (15,000).
   4. Storage cap: refuses to publish if the bucket would exceed STORAGE_CAP_BYTES.
-  5. Daily pacing: what's left of the monthly cap is spread evenly over the days left in the
-     month, so busy days can't use up the month and freeze the map until the 1st. A run that
-     has more changes than today's share uploads part of them (well details first) and the
-     rest goes up on later days.
+  5. Daily pacing: a run may use today's even share of what's left of the monthly cap, or
+     anything above a 1,000-a-day reserve for the rest of the month, whichever is more, so a
+     big load can't use up the month and freeze the map until the 1st. A run with more changes
+     than that uploads part of them (well details first) and the rest goes up on later days.
 
 Reads by visitors (Class B) are bounded separately: the Worker does at most
 3 R2 reads per request and the Workers Free plan stops at 100,000
@@ -53,6 +53,7 @@ INDEX_KEY = "_meta/index.json.gz"       # cached listing of the bucket: one read
 INDEX_MAX_AGE_DAYS = 7                  # re-list fully once a week so the cache can't drift for long
 
 
+DAILY_RESERVE = 1_000                  # kept back for each remaining day; ordinary runs change only a handful of files
 MIN_RUN = 50                            # below this much room left today, skip the run instead of trickling
 
 
@@ -120,8 +121,11 @@ def daily_room(ledger: dict[str, Any] | None, now: datetime | None = None) -> in
         start, spent = ledger.get("day_start", used), used - ledger.get("day_start", used)
     else:
         start, spent = used, 0
-    share = (CLASS_A_MONTHLY_CAP - start) // max(1, days_left_in_month(now))
-    return max(0, share - spent)
+    days = max(1, days_left_in_month(now))
+    share = (CLASS_A_MONTHLY_CAP - start) // days
+    # A one-off load (a new region) may use whatever is above a reserve for the days after today
+    spare = CLASS_A_MONTHLY_CAP - used - DAILY_RESERVE * (days - 1)
+    return max(0, share - spent, spare)
 
 
 def client():
