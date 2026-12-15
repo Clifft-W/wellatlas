@@ -25,9 +25,16 @@ const SATELLITE: StyleSpecification = {
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
 // ISO 3166 numeric ids used by world-atlas, for countries in the registry
-const ISO_NUM: Record<string, string> = { US: "840", CA: "124", NO: "578", GB: "826", NL: "528", AU: "036", NZ: "554", AR: "032", BR: "076", MX: "484" };
+const ISO_NUM: Record<string, string> = {
+  US: "840", CA: "124", NO: "578", GB: "826", NL: "528", AU: "036", NZ: "554", AR: "032", BR: "076", MX: "484",
+  CO: "170", DK: "208", DE: "276", IE: "372", FR: "250", IT: "380", IN: "356", ID: "360", MY: "458", TH: "764",
+  NG: "566", EG: "818", ZA: "710", KZ: "398", RU: "643", CN: "156", PE: "604", EC: "218", VE: "862", TT: "780",
+};
 // US state FIPS codes used by us-atlas
-const FIPS: Record<string, string> = { "US-ND": "38", "US-TX": "48", "US-OK": "40", "US-CO": "08", "US-NM": "35", "US-MT": "30" };
+// every state, so any state the registry covers is drawn with its status
+const FIPS: Record<string, string> = {
+  "US-AL": "01", "US-AK": "02", "US-AZ": "04", "US-AR": "05", "US-CA": "06", "US-CO": "08", "US-CT": "09", "US-DE": "10", "US-DC": "11", "US-FL": "12", "US-GA": "13", "US-HI": "15", "US-ID": "16", "US-IL": "17", "US-IN": "18", "US-IA": "19", "US-KS": "20", "US-KY": "21", "US-LA": "22", "US-ME": "23", "US-MD": "24", "US-MA": "25", "US-MI": "26", "US-MN": "27", "US-MS": "28", "US-MO": "29", "US-MT": "30", "US-NE": "31", "US-NV": "32", "US-NH": "33", "US-NJ": "34", "US-NM": "35", "US-NY": "36", "US-NC": "37", "US-ND": "38", "US-OH": "39", "US-OK": "40", "US-OR": "41", "US-PA": "42", "US-RI": "44", "US-SC": "45", "US-SD": "46", "US-TN": "47", "US-TX": "48", "US-UT": "49", "US-VT": "50", "US-VA": "51", "US-WA": "53", "US-WV": "54", "US-WI": "55", "US-WY": "56",
+};
 const RANK = ["integrated", "partial", "planned", "paid_only", "not_public", "unknown"];
 const best = (a: string, b: string) => (RANK.indexOf(a) <= RANK.indexOf(b) ? a : b);
 
