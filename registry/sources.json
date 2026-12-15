@@ -7025,6 +7025,798 @@
           "where": "https://yukon.ca/en/oil-and-gas"
         }
       ]
+    },
+    {
+      "id": "IT",
+      "name": "Italy (offshore)",
+      "level": "country",
+      "iso": "IT",
+      "agency": "Ministero dell'Ambiente e della Sicurezza Energetica, UNMIG",
+      "homepage": "https://unmig.mase.gov.it/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Italy's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Italy'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells (about 7,000 drilled since 1895) and per-well production are published by UNMIG only as PDF lists and the ViDEPI archive, not as a data file.",
+          "how_to_get": "UNMIG publishes well lists (PDF), monthly production by concession, and ViDEPI scanned well reports.",
+          "price": "Free",
+          "where": "https://unmig.mase.gov.it/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "UNMIG publishes well lists (PDF), monthly production by concession, and ViDEPI scanned well reports.",
+          "price": "Free",
+          "where": "https://unmig.mase.gov.it/"
+        }
+      ]
+    },
+    {
+      "id": "ES",
+      "name": "Spain (offshore)",
+      "level": "country",
+      "iso": "ES",
+      "agency": "Ministerio para la Transición Ecológica (hydrocarbons registry), via EMODnet",
+      "homepage": "https://www.miteco.gob.es/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Spain's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Spain'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells are in IGME's borehole archive and the hydrocarbon registry, not loaded.",
+          "how_to_get": "Search IGME's ATH (Archivo Técnico de Hidrocarburos).",
+          "price": "Free",
+          "where": "https://info.igme.es/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Search IGME's ATH (Archivo Técnico de Hidrocarburos).",
+          "price": "Free",
+          "where": "https://info.igme.es/"
+        }
+      ]
+    },
+    {
+      "id": "HR",
+      "name": "Croatia (offshore)",
+      "level": "country",
+      "iso": "HR",
+      "agency": "Croatian Hydrocarbon Agency, via EMODnet",
+      "homepage": "https://www.azu.hr/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Croatia's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Croatia'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells (Pannonian basin) aren't published as open data.",
+          "how_to_get": "Request well data from the Croatian Hydrocarbon Agency's data room.",
+          "price": "Free",
+          "where": "https://www.azu.hr/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Request well data from the Croatian Hydrocarbon Agency's data room.",
+          "price": "Free",
+          "where": "https://www.azu.hr/"
+        }
+      ]
+    },
+    {
+      "id": "PL",
+      "name": "Poland (offshore)",
+      "level": "country",
+      "iso": "PL",
+      "agency": "Polish Geological Institute, via EMODnet",
+      "homepage": "https://www.pgi.gov.pl/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Poland's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Poland'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells are in PGI's CBDG borehole database (searchable online, bulk not loaded).",
+          "how_to_get": "Search PGI's Central Geological Database (CBDG).",
+          "price": "Free",
+          "where": "https://baza.pgi.gov.pl/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Search PGI's Central Geological Database (CBDG).",
+          "price": "Free",
+          "where": "https://baza.pgi.gov.pl/"
+        }
+      ]
+    },
+    {
+      "id": "FR",
+      "name": "France (offshore)",
+      "level": "country",
+      "iso": "FR",
+      "agency": "BEPH / Ministère de la Transition écologique, via EMODnet",
+      "homepage": "https://www.ecologie.gouv.fr/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in France's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'France'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells (Paris and Aquitaine basins) are in BRGM's InfoTerre/BSS and the BEPH, not loaded.",
+          "how_to_get": "Search BRGM InfoTerre (Banque du sous-sol) or the BEPH well list.",
+          "price": "Free",
+          "where": "https://infoterre.brgm.fr/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Search BRGM InfoTerre (Banque du sous-sol) or the BEPH well list.",
+          "price": "Free",
+          "where": "https://infoterre.brgm.fr/"
+        }
+      ]
+    },
+    {
+      "id": "PT",
+      "name": "Portugal (offshore)",
+      "level": "country",
+      "iso": "PT",
+      "agency": "ENMC / DGEG, via EMODnet",
+      "homepage": "https://www.dgeg.gov.pt/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Portugal's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Portugal'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells (Lusitanian basin) aren't loaded.",
+          "how_to_get": "DGEG publishes the petroleum well archive on request.",
+          "price": "Free",
+          "where": "https://www.dgeg.gov.pt/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "DGEG publishes the petroleum well archive on request.",
+          "price": "Free",
+          "where": "https://www.dgeg.gov.pt/"
+        }
+      ]
+    },
+    {
+      "id": "GR",
+      "name": "Greece (offshore)",
+      "level": "country",
+      "iso": "GR",
+      "agency": "Hellenic Hydrocarbons and Energy Resources Management Company (HEREMA), via EMODnet",
+      "homepage": "https://www.herema.gr/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Greece's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Greece'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells aren't published as open data.",
+          "how_to_get": "Request data from HEREMA.",
+          "price": "Free",
+          "where": "https://www.herema.gr/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Request data from HEREMA.",
+          "price": "Free",
+          "where": "https://www.herema.gr/"
+        }
+      ]
+    },
+    {
+      "id": "CY",
+      "name": "Cyprus (offshore)",
+      "level": "country",
+      "iso": "CY",
+      "agency": "Ministry of Energy, Commerce and Industry (Hydrocarbons Service), via EMODnet",
+      "homepage": "https://www.mcit.gov.cy/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Cyprus's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Cyprus'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Only well locations and results are public; well data is confidential while licences run.",
+          "how_to_get": "Ask the Hydrocarbons Service.",
+          "price": "Free",
+          "where": "https://www.mcit.gov.cy/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Ask the Hydrocarbons Service.",
+          "price": "Free",
+          "where": "https://www.mcit.gov.cy/"
+        }
+      ]
+    },
+    {
+      "id": "MT",
+      "name": "Malta (offshore)",
+      "level": "country",
+      "iso": "MT",
+      "agency": "Continental Shelf Department, via EMODnet",
+      "homepage": "https://www.csd.gov.mt/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Malta's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Malta'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Well reports are held by the Continental Shelf Department.",
+          "how_to_get": "Ask the Continental Shelf Department.",
+          "price": "Free",
+          "where": "https://www.csd.gov.mt/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Ask the Continental Shelf Department.",
+          "price": "Free",
+          "where": "https://www.csd.gov.mt/"
+        }
+      ]
+    },
+    {
+      "id": "FO",
+      "name": "Faroe Islands (offshore)",
+      "level": "country",
+      "iso": "FO",
+      "agency": "Jarðfeingi (Faroese Earth and Energy Directorate), via EMODnet",
+      "homepage": "https://www.jf.fo/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Faroe Islands's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Faroe Islands'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Released well data is held by Jarðfeingi.",
+          "how_to_get": "Request released well data from Jarðfeingi.",
+          "price": "Free",
+          "where": "https://www.jf.fo/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Request released well data from Jarðfeingi.",
+          "price": "Free",
+          "where": "https://www.jf.fo/"
+        }
+      ]
+    },
+    {
+      "id": "ME",
+      "name": "Montenegro (offshore)",
+      "level": "country",
+      "iso": "ME",
+      "agency": "Hydrocarbons Administration of Montenegro, via EMODnet",
+      "homepage": "https://www.uzu.gov.me/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Montenegro's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Montenegro'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells aren't published.",
+          "how_to_get": "Ask the Hydrocarbons Administration.",
+          "price": "Free",
+          "where": "https://www.uzu.gov.me/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Ask the Hydrocarbons Administration.",
+          "price": "Free",
+          "where": "https://www.uzu.gov.me/"
+        }
+      ]
+    },
+    {
+      "id": "LV",
+      "name": "Latvia (offshore)",
+      "level": "country",
+      "iso": "LV",
+      "agency": "Latvian Environment, Geology and Meteorology Centre, via EMODnet",
+      "homepage": "https://videscentrs.lvgmc.lv/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://ows.emodnet-humanactivities.eu/wfs?service=WFS&request=GetCapabilities",
+        "https://emodnet.ec.europa.eu/geonetwork/srv/api/records/d16bc9d4-84eb-4713-87ff-d1d978616f0f"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every offshore oil and gas well in Latvia's waters that national authorities report to the EU's EMODnet Human Activities: name, operator, drilling company, year, purpose, content (oil, gas, dry), status, water depth, distance to coast",
+          "format": "OGC WFS (EMODnet Human Activities, GeoServer)",
+          "update_frequency": "yearly",
+          "url": "https://ows.emodnet-humanactivities.eu/wfs",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://ows.emodnet-humanactivities.eu/wfs",
+            "type_name": "emodnet:hydrocarbons",
+            "cql_filter": "country = 'Latvia'",
+            "sort_by": "name",
+            "layer": "offshore",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "name",
+              "name": "name",
+              "operator": "operator",
+              "status": "status",
+              "well_type": "purpose"
+            },
+            "skip_duplicates": true,
+            "page_url": "https://emodnet.ec.europa.eu/en/human-activities",
+            "status_categories": {
+              "Abandoned": "plugged",
+              "Suspended": "shut_in",
+              "Active": "producing",
+              "N/A": "other",
+              "Other": "other"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Onshore wells are in LVGMC's archive.",
+          "how_to_get": "Ask LVGMC.",
+          "price": "Free",
+          "where": "https://videscentrs.lvgmc.lv/"
+        },
+        {
+          "kind": "production",
+          "reason": "EMODnet has no production volumes; national authorities publish production by field or concession, if at all.",
+          "how_to_get": "Ask LVGMC.",
+          "price": "Free",
+          "where": "https://videscentrs.lvgmc.lv/"
+        }
+      ]
     }
   ],
   "default_missing": {
