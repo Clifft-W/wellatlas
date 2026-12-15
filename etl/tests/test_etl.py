@@ -311,3 +311,10 @@ def test_daily_pacing_spreads_the_rest_of_the_month():
     half = dict(spent, class_a=led["class_a"] + share // 2)
     assert pub.daily_room(half) == share - share // 2
     assert pub.daily_room(None) == 0
+
+
+def test_oracle_style_dates_in_english_and_spanish():
+    from wellatlas_etl.schema import to_iso_date
+    assert to_iso_date("16-NOV-2017") == "2017-11-16"
+    assert to_iso_date("04-DIC-2017") == "2017-12-04"
+    assert to_iso_date("1-ENE-1990") == "1990-01-01"

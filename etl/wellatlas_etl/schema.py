@@ -81,7 +81,20 @@ def to_iso_date(v: Any) -> str | None:
             return datetime.strptime(s[:19], fmt).date().isoformat()
         except ValueError:
             continue
+    m = re.match(r"^(\d{1,2})-([A-Za-z]{3})-(\d{4})$", s)  # Oracle style "16-NOV-2017" (English or Spanish months)
+    if m:
+        mon = _MONTHS.get(m.group(2).upper())
+        if mon:
+            try:
+                return datetime(int(m.group(3)), mon, int(m.group(1))).date().isoformat()
+            except ValueError:
+                pass
     return s  # keep unparsed text rather than losing it
+
+
+_MONTHS = {k: i + 1 for i, ks in enumerate([("JAN", "ENE"), ("FEB",), ("MAR",), ("APR", "ABR"), ("MAY",), ("JUN",),
+                                              ("JUL",), ("AUG", "AGO"), ("SEP", "SET"), ("OCT",), ("NOV",), ("DEC", "DIC")])
+           for k in ks}
 
 
 _CATS = [

@@ -2867,23 +2867,119 @@
       "name": "Mexico",
       "level": "country",
       "iso": "MX",
-      "agency": "Secretaría de Energía (SENER) / Comisión Nacional de Energía (CNE). Took over from CNH in 2025.",
-      "homepage": null,
-      "status": "unknown",
-      "verification": "partial",
-      "last_verified": "2026-12-10",
+      "agency": "Secretaría de Energía (SENER), which took over the former CNH's National Hydrocarbons Information Center (CNIH); well layer hosted by SEMARNAT's geomatics service",
+      "homepage": "https://mapa.hidrocarburos.gob.mx/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
       "verified_from": [
-        "https://whitecase.com/insight-alert/new-energy-laws",
-        "https://cms.law/en/mex/publication/realignment-of-responsibilities-between-sener-and-the-cne-publication-of-internal-regulations"
+        "https://geomaticasig1.semarnat.gob.mx/arcgis/rest/services/Hosted/Pozos_2024/FeatureServer/0",
+        "https://www.datos.gob.mx/dataset/actividades_derivan_exploracion_hidrocarburos_pozos_2026",
+        "https://mapa.hidrocarburos.gob.mx/"
       ],
-      "datasets": [],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every historical and confidential well in CNIH's national well map (about 34,100, onshore and offshore incl. deep water): well, field, state, location (onshore, shallow or deep water), classification, hydrocarbon type, current state, drilling start and end dates, measured and vertical depth, trajectory, whether its documents are available, and region",
+          "format": "ArcGIS FeatureServer (SEMARNAT)",
+          "update_frequency": "yearly (2024 layer)",
+          "url": "https://geomaticasig1.semarnat.gob.mx/arcgis/rest/services/Hosted/Pozos_2024/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://geomaticasig1.semarnat.gob.mx/arcgis/rest/services/Hosted/Pozos_2024/FeatureServer/0",
+            "layer": "wells",
+            "depth_unit": "m",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "pozo",
+              "name": "pozo",
+              "status": "estado_act",
+              "well_type": "clasificac",
+              "spud_date": "fecha_inic",
+              "total_depth": "profundida",
+              "county": "entidad",
+              "field_name": "campo"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "TAPONAMIENTO TEMPORAL",
+                "shut_in"
+              ],
+              [
+                "TAPONAMIENTO",
+                "plugged"
+              ],
+              [
+                "ABANDONO",
+                "plugged"
+              ],
+              [
+                "CERRADO",
+                "shut_in"
+              ],
+              [
+                "INACTIVO",
+                "shut_in"
+              ],
+              [
+                "SUSPENDIDO",
+                "shut_in"
+              ],
+              [
+                "INYECTOR",
+                "injection"
+              ],
+              [
+                "PRODUCTOR",
+                "producing"
+              ],
+              [
+                "OPERANDO",
+                "producing"
+              ],
+              [
+                "CONSTRUCCION",
+                "drilling"
+              ],
+              [
+                "CANCELADO",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "headers",
+          "access": "free",
+          "description": "Yearly CSVs of wells drilled and exploration-well drilling authorizations",
+          "format": "CSV (datos.gob.mx)",
+          "update_frequency": "monthly",
+          "url": "https://www.datos.gob.mx/dataset/actividades_derivan_exploracion_hidrocarburos_pozos_2026"
+        }
+      ],
       "missing": [
         {
           "kind": "headers",
-          "reason": "The former hydrocarbons regulator (CNH) was dissolved in March 2025 and its duties moved to SENER and the new CNE. Where CNH's public well registries now live has not been confirmed.",
-          "how_to_get": "Check SENER and CNE transparency portals. Their public registries are said to remain accessible.",
-          "price": "Not yet researched",
-          "where": null
+          "reason": "SENER's CSV downloads on repodatos.atdt.gob.mx refuse requests from cloud servers (Access Denied), so recent drilling records aren't loaded.",
+          "how_to_get": "Download the 'Histórico de pozos perforados' CSV from datos.gob.mx in a browser.",
+          "price": "Free",
+          "where": "https://www.datos.gob.mx/dataset/actividades_derivan_exploracion_hidrocarburos_pozos_2026"
+        },
+        {
+          "kind": "production",
+          "reason": "Monthly production per well was published by the CNH's Sistema de Información de Hidrocarburos; after the CNH was dissolved its new home hasn't been confirmed.",
+          "how_to_get": "Check SENER's hydrocarbons information portal.",
+          "price": "Free",
+          "where": "https://sih.hidrocarburos.gob.mx/"
+        },
+        {
+          "kind": "logs",
+          "reason": "Well logs and reports are licensed through the CNIH's data room, not free.",
+          "how_to_get": "Request access from the CNIH (now under SENER).",
+          "price": "Varies (licensed)",
+          "where": "https://mapa.hidrocarburos.gob.mx/"
         }
       ]
     },
