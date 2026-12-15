@@ -1,0 +1,32 @@
+# Manual, read-only: lists the public anonymous FTP directories of Michigan EGLE and New Mexico OCD,
+# so their exact file names can go in the registry. It downloads nothing and has no secrets.
+name: List state FTP directories
+on:
+  workflow_dispatch:
+    inputs:
+      url:
+        description: "ftp:// directory to list (Michigan EGLE or New Mexico OCD)"
+        required: true
+        default: "ftp://ftp.egle.state.mi.us/geowebface"
+      depth:
+        description: "How many levels down"
+        required: false
+        default: "2"
+permissions:
+  contents: read
+jobs:
+  list:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: List
+        env: { URL: "${{ inputs.url }}", DEPTH: "${{ inputs.depth }}" }
+        run: |
+          case "$URL" in
+            ftp://ftp.egle.state.mi.us/*|ftp://164.64.106.6/*) ;;
+            *) echo "::error::Only the Michigan EGLE and New Mexico OCD FTP servers are allowed"; exit 1;;
+          esac
+          cd etl && python -m wellatlas_etl.ftp ls "$URL" "$DEPTH"
