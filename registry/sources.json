@@ -2589,7 +2589,7 @@
       "iso": "US-WV",
       "agency": "West Virginia Department of Environmental Protection, Office of Oil and Gas",
       "homepage": "https://dep.wv.gov/oil-and-gas/",
-      "status": "partial",
+      "status": "planned",
       "verification": "verified",
       "last_verified": "2026-12-14",
       "verified_from": [
@@ -2635,7 +2635,8 @@
               "Reverted Mine Vent": "other",
               "Unlocatable": "other"
             },
-            "skip_duplicates": true
+            "skip_duplicates": true,
+            "todo": "WVDEP's TAGIS server refuses connections from cloud servers (GitHub Actions), so the scheduled sync can't reach it; the only cloud-reachable copy (FracTracker, 2021) is too old to use"
           }
         },
         {
@@ -2647,6 +2648,13 @@
         }
       ],
       "missing": [
+        {
+          "kind": "locations",
+          "reason": "WVDEP publishes every well free, but its map server refuses connections from the cloud servers WellAtlas updates from, so West Virginia isn't on the map yet.",
+          "how_to_get": "Use WVDEP's own well map or download the well shapefile from the TAGIS downloads page.",
+          "price": "Free",
+          "where": "https://tagis.dep.wv.gov/home/Downloads"
+        },
         {
           "kind": "production",
           "reason": "West Virginia production per well is available through WVDEP's and WVGES's interactive searches, not a bulk file WellAtlas loads.",
