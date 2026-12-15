@@ -23,7 +23,7 @@ export interface Env {
   TAVILY_API_KEY?: string; // optional secret: general web search (free plan, no card)
 }
 
-import { gather, plan, type WebHit } from "./websearch";
+import { gather, keywords, plan, type WebHit } from "./websearch";
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...extra } });
@@ -170,13 +170,25 @@ Never invent production numbers, dates, depths or operators. Quote field names w
     region_catalog: region ?? reg?.default_missing,
     document_passages: passages.map((p, i) => ({ n: i + 1, title: p.title, text: p.text })),
   }).slice(0, 26000);
-  const webBlock = web.length ? `WEB_RESULTS:\n${web.map((h, i) => `[W${i + 1}] ${h.title} (${h.source}) ${h.url}\n${h.text.slice(0, 1400)}`).join("\n\n")}`.slice(0, 9000) : "WEB_RESULTS: none";
   const history = (body.history || []).slice(-6).map((h) => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content).slice(0, 1500) }));
-
-  const out = (await env.AI.run(env.LLM_MODEL as any, {
-    messages: [{ role: "system", content: system }, { role: "system", content: `CONTEXT:\n${context}\n\n${webBlock}` }, ...history, { role: "user", content: question }],
-    max_tokens: 700,
-  })) as { response?: string };
+  const answer = async () => {
+    const webBlock = web.length ? `WEB_RESULTS:\n${web.map((h, i) => `[W${i + 1}] ${h.title} (${h.source}) ${h.url}\n${h.text.slice(0, 1400)}`).join("\n\n")}`.slice(0, 9000) : "WEB_RESULTS: none";
+    return (await env.AI.run(env.LLM_MODEL as any, {
+      messages: [{ role: "system", content: system }, { role: "system", content: `CONTEXT:\n${context}\n\n${webBlock}` }, ...history, { role: "user", content: question }],
+      max_tokens: 700,
+    })) as { response?: string };
+  };
+  let out = await answer();
+  // Second chance: the planner thought the record was enough but the answer couldn't confirm it.
+  if (body.web !== false && !web.length && /couldn'?t confirm|could not confirm|not (?:in|included in|available in|contain)|doesn'?t (?:contain|include|say)/i.test(out.response || "")) {
+    const terms = [keywords(question), [well.field_name, well.county, region?.name].filter(Boolean).join(" ")].filter(Boolean);
+    const g = await gather([terms.join(" ").slice(0, 120)], env.TAVILY_API_KEY, well.source_url, ctx);
+    if (g.hits.length) {
+      web = g.hits; searched = g.searched;
+      lookup = { ...(lookup || { queries: [] }), queries: [terms.join(" ").slice(0, 120)], errors: g.errors, note: "searched after the record couldn't answer" };
+      out = await answer();
+    }
+  }
 
   const citations = [
     well.source_url && { title: region?.agency || "Source record", url: well.source_url },
