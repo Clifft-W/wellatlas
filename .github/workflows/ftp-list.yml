@@ -9,7 +9,7 @@ on:
         required: true
         default: "ftp://ftp.egle.state.mi.us/geowebface"
       command:
-        description: "ls (list a directory) or cat (print a small text file)"
+        description: "ls (list a directory), cat (print a small text file) or head (zip members and first lines)"
         required: false
         default: "ls"
       depth:
@@ -33,5 +33,5 @@ jobs:
             ftp://ftp.egle.state.mi.us/*|ftp://164.64.106.6/*) ;;
             *) echo "::error::Only the Michigan EGLE and New Mexico OCD FTP servers are allowed"; exit 1;;
           esac
-          case "$CMD" in ls|cat) ;; *) echo "::error::command must be ls or cat"; exit 1;; esac
+          case "$CMD" in ls|cat|head) ;; *) echo "::error::command must be ls, cat or head"; exit 1;; esac
           cd etl && python -m wellatlas_etl.ftp "$CMD" "$URL" "$DEPTH"

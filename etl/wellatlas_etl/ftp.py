@@ -92,6 +92,17 @@ if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "ls":
         for p, size, mod in listing(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2):
             print(f"{mod:14} {size:>12}  {p}")
+    elif len(sys.argv) >= 3 and sys.argv[1] == "head":  # zip: member list + first lines of each member
+        import zipfile
+        z = zipfile.ZipFile(io.BytesIO(fetch(sys.argv[2])))
+        for zi in z.infolist()[:20]:
+            print(f"== {zi.filename} {zi.file_size} bytes")
+            with z.open(zi) as fh:
+                for _ in range(int(sys.argv[3]) if len(sys.argv) > 3 else 8):
+                    line = fh.readline()
+                    if not line:
+                        break
+                    print(line[:600].decode("utf-8", "replace").rstrip())
     elif len(sys.argv) >= 3 and sys.argv[1] == "cat":  # small text files only (READMEs, notices)
         print(fetch(sys.argv[2], max_bytes=200_000).decode("utf-8", "replace"))
     else:

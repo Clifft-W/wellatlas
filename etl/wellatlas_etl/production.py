@@ -103,10 +103,16 @@ KS_COLUMNS = [
     ("status", "Lease (whole-lease total)", ""), ("operator", "Operator", ""), ("days", "Days produced", "days"),
     ("oil", "Oil, whole lease", "bbl"), ("gas", "Gas, whole lease", "mcf"), ("water", "Water produced", "bbl"),
 ]
-COLUMNS = {"ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+MI_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "PRU number", ""), ("formation", "Producing formation", ""),
+    ("status", "Production reporting unit (whole-unit total)", ""), ("operator", "Reporting operator", ""),
+    ("days", "Days produced", "days"), ("oil", "Oil + condensate, whole unit", "bbl"),
+    ("gas", "Gas sold, whole unit", "mcf"), ("water", "Water, whole unit", "bbl"),
+]
+COLUMNS = {"mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
-BASIS = {"ks_production": "lease"}  # default: well. "lease": every well on a lease shows the lease's totals
+BASIS = {"ks_production": "lease", "mi_production": "lease"}  # default: well. "lease": every well on a lease shows the lease's totals
 
 
 def _num(v: str | None) -> int | float | None:
@@ -553,6 +559,66 @@ def _sync_ny(key: str, cfg: dict[str, Any], cache: Path, s: requests.Session) ->
     return {"changed_years": ["all"], "rows_processed": n, "years": ["all"], "missing_years": []}
 
 
+def _mi_date(v: str) -> int | None:
+    """'3/1/2009 12:00:00 AM' -> 200903"""
+    d = (v or "").split(" ")[0].split("/")
+    return int(d[2]) * 100 + int(d[0]) if len(d) == 3 and d[0].isdigit() and d[2].isdigit() else None
+
+
+def _sync_mi(key: str, cfg: dict[str, Any], cache: Path, s: requests.Session) -> dict[str, Any]:
+    """Michigan EGLE Data Miner: monthly production per production reporting unit (PRU, 1997 on) plus a
+    PRU-to-well table with connection dates. Each well gets its PRU's totals for the months it was
+    connected, labeled as whole-unit totals. Weekly."""
+    import datetime as _dt
+    import tempfile
+    stamp_p, out = cache / "fetched.json", cache / "all"
+    if stamp_p.exists() and out.exists():
+        age = (_dt.date.today() - _dt.date.fromisoformat(json.loads(stamp_p.read_text())["date"])).days
+        if age < cfg.get("refresh_days", 7):
+            return {"changed_years": [], "rows_processed": 0, "years": ["all"], "missing_years": []}
+    r = s.get(cfg["wells_url"], timeout=600)
+    r.raise_for_status()
+    links: dict[str, list[tuple[str, int, int]]] = defaultdict(list)  # PRU -> (well id, from ym, to ym)
+    for x in csv.DictReader(io.StringIO(r.content.decode("utf-8-sig", "replace"))):
+        api = (x.get("API_WellNo") or "").strip()
+        if len(api) >= 10:
+            links[(x.get("PRUNumber") or "").strip()].append(
+                (f"US-MI:{api}", _mi_date(x.get("DateStart", "")) or 0, _mi_date(x.get("DateEnd", "")) or 999999))
+    sizes = {pru: len(ws) for pru, ws in links.items()}
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    with tempfile.TemporaryFile() as tmp:  # ~0.5 GB: stream to disk, not memory
+        with s.get(cfg["url"], timeout=1800, stream=True) as rr:
+            rr.raise_for_status()
+            for chunk in rr.iter_content(1 << 20):
+                tmp.write(chunk)
+        tmp.seek(0)
+        for x in csv.DictReader(io.TextIOWrapper(tmp, encoding="utf-8-sig", errors="replace")):
+            ym = _mi_date(x.get("rptdate", ""))
+            pru = (x.get("PRUNumber") or "").strip()
+            if not ym or pru not in links or ym > NOW_YM:
+                continue
+            oil = sum(v for v in (_num(x.get("oilprod")), _num(x.get("condprod"))) if v is not None)
+            label = f"{(x.get('PRUName') or '').strip()} ({sizes[pru]} well{'s' if sizes[pru] != 1 else ''} in unit)"
+            op = (x.get("entityname") or x.get("CurrentOpName") or "").strip()
+            for wid, a, b in links[pru]:
+                if not a <= ym <= b:
+                    continue
+                w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+                if op not in w["ops"]:
+                    w["ops"].append(op)
+                w["rows"].append([ym, pru, (x.get("ProdForm") or "").strip(), label, w["ops"].index(op), None,
+                                  oil, _num(x.get("gassold")), _num(x.get("wtrprod"))])
+                n += 1
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out / f"{b}.json.gz").write_bytes(_gz(wells))
+    stamp_p.write_text(json.dumps({"date": _dt.date.today().isoformat()}))
+    return {"changed_years": ["all"], "rows_processed": n, "years": ["all"], "missing_years": []}
+
+
 def split_oh_year(data: bytes, out_dir: Path) -> int:
     """ODNR yearly 'Horizontal and Vertical Production' workbook: one row per well (vertical) or per
     quarter (horizontal); summed to one row per well and year."""
@@ -703,6 +769,9 @@ def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path
     if cfg["type"] == "ny_production":
         cache.mkdir(parents=True, exist_ok=True)
         return _sync_ny(key, cfg, cache, s)
+    if cfg["type"] == "mi_production":
+        cache.mkdir(parents=True, exist_ok=True)
+        return _sync_mi(key, cfg, cache, s)
     if cfg["type"] == "nl_production":
         cache.mkdir(parents=True, exist_ok=True)
         return _sync_nl(key, cfg, cache, s)

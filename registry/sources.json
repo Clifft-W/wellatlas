@@ -3131,18 +3131,26 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Oil and gas production database (by well and PRU) on EGLE's GeoWebFace FTP site",
-          "format": "Database files (FTP)",
-          "url": "https://www.michigan.gov/egle/about/organization/geologic-resources-management/oil-and-gas/database-downloads"
+          "description": "Monthly oil, condensate, gas sold and water per production reporting unit (PRU) from 1997, with the PRU-to-well table; each well shows its unit's totals for the months it was connected",
+          "format": "CSV (EGLE Data Miner statewide download)",
+          "url": "https://www.deq.state.mi.us/dataminer/",
+          "update_frequency": "monthly",
+          "adapter": {
+            "type": "mi_production",
+            "for_source": "US-MI:wells",
+            "url": "https://www.deq.state.mi.us/dataminer/Downloads/ProductionData.csv",
+            "wells_url": "https://www.deq.state.mi.us/dataminer/Downloads/PRUWells.csv",
+            "refresh_days": 7
+          }
         }
       ],
       "missing": [
         {
           "kind": "production",
-          "reason": "Michigan's production database is on EGLE's GeoWebFace FTP site and reported partly by production unit (PRU); WellAtlas doesn't load it yet.",
-          "how_to_get": "Download the Oil & Gas Well Production Database from EGLE's GeoWebFace FTP site, or look the well up in EGLE's Data Explorer.",
+          "reason": "Michigan reports production by production reporting unit (PRU), which can hold many wells (Antrim units up to several hundred), so a well shows its whole unit's volumes. Computerized production starts in 1997 (1982 for prorated wells); earlier records are scanned reports.",
+          "how_to_get": "Ask EGLE's Geologic Resources Management Division for the scanned Early Production reports; per-unit detail is in Data Miner.",
           "price": "Free",
-          "where": "https://www.michigan.gov/egle/about/organization/geologic-resources-management/oil-and-gas/database-downloads"
+          "where": "https://www.michigan.gov/egle/about/organization/geologic-resources-management/resources-and-data"
         }
       ]
     },
