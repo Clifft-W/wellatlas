@@ -155,6 +155,7 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext) {
 Use the CONTEXT: first the well's published record, its region's source catalog and document passages (authoritative), then WEB_RESULTS (background from Wikipedia, research paper abstracts, the agency's page${env.TAVILY_API_KEY ? " and a web search" : ""}).
 Production volumes are in production_summary (oil and water in bbl, gas in mcf), computed from the agency's reports; check its "basis" field before calling them this well's own volumes.
 Cite web facts inline as [W1], [W2] matching WEB_RESULTS numbers; never cite a [W#] that isn't listed. If the record and the web disagree, trust the record and say they disagree.
+Research abstracts describe one study, often a simulation, lab sample or single well: say what kind of study it is, and don't present its numbers as typical for a formation or field unless the source itself says they are typical or representative. Prefer encyclopedia or regulator sources for "typical" values; if only one study's numbers exist, say that and that they may not be representative.
 If neither contains the answer, say plainly that you couldn't confirm it, then explain where the data could be obtained using the region catalog (including cost). Don't guess.
 Never invent production numbers, dates, depths or operators. Quote field names when you use them. Keep answers short and concrete; use units the source uses.`;
   // Related tables: full history text, up to 25 rows of everything else (keeps tokens, and free AI quota, small)
