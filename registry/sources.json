@@ -4321,6 +4321,580 @@
           "where": "https://www.in.gov/dnr/oil-and-gas/"
         }
       ]
+    },
+    {
+      "id": "US-AK",
+      "name": "Alaska, USA",
+      "level": "subdivision",
+      "iso": "US-AK",
+      "agency": "Alaska Oil and Gas Conservation Commission (AOGCC)",
+      "homepage": "https://www.commerce.alaska.gov/web/aogcc/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Exploration wells: surface hole locations from AOGCC's well database (API, permit, well name, class and status)",
+          "format": "ArcGIS MapServer (AOGCC)",
+          "update_frequency": "daily (AOGCC database)",
+          "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/1",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/1",
+            "layer": "exploration",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "status": "WellStatus",
+              "well_type": "WellClass"
+            },
+            "fallback_id_field": "Permit",
+            "status_labels": {
+              "P&A": "Plugged and abandoned",
+              "1-OIL": "Producing oil (single completion)",
+              "1-GAS": "Producing gas (single completion)",
+              "2-OIL": "Producing oil (dual completion)",
+              "2-GAS": "Producing gas (dual completion)",
+              "SUSP": "Suspended",
+              "ADMA": "Administratively abandoned",
+              "SI": "Shut in",
+              "WAGIN": "Water-alternating-gas injector",
+              "WINJ": "Water injector",
+              "GINJ": "Gas injector"
+            },
+            "status_category_rules": [
+              [
+                "GSTOR",
+                "injection"
+              ],
+              [
+                "WTRSP",
+                "other"
+              ],
+              [
+                "OBSW",
+                "other"
+              ],
+              [
+                "INJ",
+                "injection"
+              ],
+              [
+                "WAG",
+                "injection"
+              ],
+              [
+                "WDSP",
+                "injection"
+              ],
+              [
+                "-GS",
+                "injection"
+              ],
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "SUSP",
+                "shut_in"
+              ],
+              [
+                "SI",
+                "shut_in"
+              ],
+              [
+                "OIL",
+                "producing"
+              ],
+              [
+                "GAS",
+                "producing"
+              ],
+              [
+                "ADMA",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Development wells: surface hole locations from AOGCC's well database (API, permit, well name, class and status)",
+          "format": "ArcGIS MapServer (AOGCC)",
+          "update_frequency": "daily (AOGCC database)",
+          "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/5",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/5",
+            "layer": "development",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "status": "WellStatus",
+              "well_type": "WellClass"
+            },
+            "fallback_id_field": "Permit",
+            "status_labels": {
+              "P&A": "Plugged and abandoned",
+              "1-OIL": "Producing oil (single completion)",
+              "1-GAS": "Producing gas (single completion)",
+              "2-OIL": "Producing oil (dual completion)",
+              "2-GAS": "Producing gas (dual completion)",
+              "SUSP": "Suspended",
+              "ADMA": "Administratively abandoned",
+              "SI": "Shut in",
+              "WAGIN": "Water-alternating-gas injector",
+              "WINJ": "Water injector",
+              "GINJ": "Gas injector"
+            },
+            "status_category_rules": [
+              [
+                "GSTOR",
+                "injection"
+              ],
+              [
+                "WTRSP",
+                "other"
+              ],
+              [
+                "OBSW",
+                "other"
+              ],
+              [
+                "INJ",
+                "injection"
+              ],
+              [
+                "WAG",
+                "injection"
+              ],
+              [
+                "WDSP",
+                "injection"
+              ],
+              [
+                "-GS",
+                "injection"
+              ],
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "SUSP",
+                "shut_in"
+              ],
+              [
+                "SI",
+                "shut_in"
+              ],
+              [
+                "OIL",
+                "producing"
+              ],
+              [
+                "GAS",
+                "producing"
+              ],
+              [
+                "ADMA",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Service (injection) wells: surface hole locations from AOGCC's well database (API, permit, well name, class and status)",
+          "format": "ArcGIS MapServer (AOGCC)",
+          "update_frequency": "daily (AOGCC database)",
+          "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/9",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/9",
+            "layer": "service_injection",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "status": "WellStatus",
+              "well_type": "WellClass"
+            },
+            "fallback_id_field": "Permit",
+            "status_labels": {
+              "P&A": "Plugged and abandoned",
+              "1-OIL": "Producing oil (single completion)",
+              "1-GAS": "Producing gas (single completion)",
+              "2-OIL": "Producing oil (dual completion)",
+              "2-GAS": "Producing gas (dual completion)",
+              "SUSP": "Suspended",
+              "ADMA": "Administratively abandoned",
+              "SI": "Shut in",
+              "WAGIN": "Water-alternating-gas injector",
+              "WINJ": "Water injector",
+              "GINJ": "Gas injector"
+            },
+            "status_category_rules": [
+              [
+                "GSTOR",
+                "injection"
+              ],
+              [
+                "WTRSP",
+                "other"
+              ],
+              [
+                "OBSW",
+                "other"
+              ],
+              [
+                "INJ",
+                "injection"
+              ],
+              [
+                "WAG",
+                "injection"
+              ],
+              [
+                "WDSP",
+                "injection"
+              ],
+              [
+                "-GS",
+                "injection"
+              ],
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "SUSP",
+                "shut_in"
+              ],
+              [
+                "SI",
+                "shut_in"
+              ],
+              [
+                "OIL",
+                "producing"
+              ],
+              [
+                "GAS",
+                "producing"
+              ],
+              [
+                "ADMA",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Service (disposal) wells: surface hole locations from AOGCC's well database (API, permit, well name, class and status)",
+          "format": "ArcGIS MapServer (AOGCC)",
+          "update_frequency": "daily (AOGCC database)",
+          "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/13",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/13",
+            "layer": "service_disposal",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "status": "WellStatus",
+              "well_type": "WellClass"
+            },
+            "fallback_id_field": "Permit",
+            "status_labels": {
+              "P&A": "Plugged and abandoned",
+              "1-OIL": "Producing oil (single completion)",
+              "1-GAS": "Producing gas (single completion)",
+              "2-OIL": "Producing oil (dual completion)",
+              "2-GAS": "Producing gas (dual completion)",
+              "SUSP": "Suspended",
+              "ADMA": "Administratively abandoned",
+              "SI": "Shut in",
+              "WAGIN": "Water-alternating-gas injector",
+              "WINJ": "Water injector",
+              "GINJ": "Gas injector"
+            },
+            "status_category_rules": [
+              [
+                "GSTOR",
+                "injection"
+              ],
+              [
+                "WTRSP",
+                "other"
+              ],
+              [
+                "OBSW",
+                "other"
+              ],
+              [
+                "INJ",
+                "injection"
+              ],
+              [
+                "WAG",
+                "injection"
+              ],
+              [
+                "WDSP",
+                "injection"
+              ],
+              [
+                "-GS",
+                "injection"
+              ],
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "SUSP",
+                "shut_in"
+              ],
+              [
+                "SI",
+                "shut_in"
+              ],
+              [
+                "OIL",
+                "producing"
+              ],
+              [
+                "GAS",
+                "producing"
+              ],
+              [
+                "ADMA",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Gas storage wells: surface hole locations from AOGCC's well database (API, permit, well name, class and status)",
+          "format": "ArcGIS MapServer (AOGCC)",
+          "update_frequency": "daily (AOGCC database)",
+          "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/17",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/17",
+            "layer": "gas_storage",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "status": "WellStatus",
+              "well_type": "WellClass"
+            },
+            "fallback_id_field": "Permit",
+            "status_labels": {
+              "P&A": "Plugged and abandoned",
+              "1-OIL": "Producing oil (single completion)",
+              "1-GAS": "Producing gas (single completion)",
+              "2-OIL": "Producing oil (dual completion)",
+              "2-GAS": "Producing gas (dual completion)",
+              "SUSP": "Suspended",
+              "ADMA": "Administratively abandoned",
+              "SI": "Shut in",
+              "WAGIN": "Water-alternating-gas injector",
+              "WINJ": "Water injector",
+              "GINJ": "Gas injector"
+            },
+            "status_category_rules": [
+              [
+                "GSTOR",
+                "injection"
+              ],
+              [
+                "WTRSP",
+                "other"
+              ],
+              [
+                "OBSW",
+                "other"
+              ],
+              [
+                "INJ",
+                "injection"
+              ],
+              [
+                "WAG",
+                "injection"
+              ],
+              [
+                "WDSP",
+                "injection"
+              ],
+              [
+                "-GS",
+                "injection"
+              ],
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "SUSP",
+                "shut_in"
+              ],
+              [
+                "SI",
+                "shut_in"
+              ],
+              [
+                "OIL",
+                "producing"
+              ],
+              [
+                "GAS",
+                "producing"
+              ],
+              [
+                "ADMA",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Geothermal wells: surface hole locations from AOGCC's well database (API, permit, well name, class and status)",
+          "format": "ArcGIS MapServer (AOGCC)",
+          "update_frequency": "daily (AOGCC database)",
+          "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/21",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://maps.commerce.alaska.gov/server/rest/services/AOGCC/AOGCC_SQL_Test/MapServer/21",
+            "layer": "geothermal",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "WellName",
+              "status": "WellStatus",
+              "well_type": "WellClass"
+            },
+            "fallback_id_field": "Permit",
+            "status_labels": {
+              "P&A": "Plugged and abandoned",
+              "1-OIL": "Producing oil (single completion)",
+              "1-GAS": "Producing gas (single completion)",
+              "2-OIL": "Producing oil (dual completion)",
+              "2-GAS": "Producing gas (dual completion)",
+              "SUSP": "Suspended",
+              "ADMA": "Administratively abandoned",
+              "SI": "Shut in",
+              "WAGIN": "Water-alternating-gas injector",
+              "WINJ": "Water injector",
+              "GINJ": "Gas injector"
+            },
+            "status_category_rules": [
+              [
+                "GSTOR",
+                "injection"
+              ],
+              [
+                "WTRSP",
+                "other"
+              ],
+              [
+                "OBSW",
+                "other"
+              ],
+              [
+                "INJ",
+                "injection"
+              ],
+              [
+                "WAG",
+                "injection"
+              ],
+              [
+                "WDSP",
+                "injection"
+              ],
+              [
+                "-GS",
+                "injection"
+              ],
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "SUSP",
+                "shut_in"
+              ],
+              [
+                "SI",
+                "shut_in"
+              ],
+              [
+                "OIL",
+                "producing"
+              ],
+              [
+                "GAS",
+                "producing"
+              ],
+              [
+                "ADMA",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production and injection per well (Data Miner and bulk extracts)",
+          "format": "Web app and zipped tables",
+          "url": "https://www.commerce.alaska.gov/web/aogcc/Data"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "AOGCC's bulk production extracts (wellproductionpost2000.zip and others) refuse automated downloads from cloud servers, so WellAtlas can't load them.",
+          "how_to_get": "Download the Data Miner tables from AOGCC's Data page in a browser, or use Data Miner online.",
+          "price": "Free",
+          "where": "https://www.commerce.alaska.gov/web/aogcc/Data"
+        },
+        {
+          "kind": "headers",
+          "reason": "AOGCC's public map layer has only API, permit, name, class and status; operator, dates and depths are in Data Miner.",
+          "how_to_get": "Look the API or permit number up in AOGCC Data Miner.",
+          "price": "Free",
+          "where": "https://www.commerce.alaska.gov/web/aogcc/Data"
+        },
+        {
+          "kind": "logs",
+          "reason": "Well logs and history files are released by request.",
+          "how_to_get": "Email AOGCC Customer Service with the Data Request Form; there's no charge.",
+          "price": "Free",
+          "where": "https://commerce.alaska.gov/web/aogcc/help"
+        }
+      ]
     }
   ],
   "default_missing": {
