@@ -141,15 +141,17 @@ export function addOverlays(map: MLMap, m: Manifest, cov: GeoJSON.FeatureCollect
 }
 
 /** Google Earth-style relief: open elevation tiles (AWS Terrain Tiles, free, keyless) + hillshade. */
+// Terrain mesh: capped at z12, the wells tiles' max zoom. With finer terrain tiles, MapLibre stops
+// drawing the (overzoomed) well circles at close zoom. z12 elevation still gives ~38 m relief detail.
 const DEM = { type: "raster-dem", tiles: ["https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png"],
-  encoding: "terrarium", tileSize: 256, maxzoom: 15,
+  encoding: "terrarium", tileSize: 256, maxzoom: 12,
   attribution: "Elevation: <a href=\"https://registry.opendata.aws/terrain-tiles/\">AWS Terrain Tiles</a> (Mapzen, USGS, SRTM and others)" } as const;
 
 export function setTerrain(map: MLMap, on: boolean) {
   try {
     if (on) {
       if (!map.getSource("dem")) map.addSource("dem", DEM as any);
-      if (!map.getSource("dem-shade")) map.addSource("dem-shade", DEM as any);
+      if (!map.getSource("dem-shade")) map.addSource("dem-shade", { ...DEM, maxzoom: 15 } as any); // shading can be finer
       if (!map.getLayer("hillshade")) {
         const before = map.getLayer("land") ? undefined : map.getStyle().layers.find((l) => l.type === "symbol")?.id;
         map.addLayer({ id: "hillshade", type: "hillshade", source: "dem-shade",
