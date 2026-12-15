@@ -732,7 +732,7 @@
       "missing": [
         {
           "kind": "production",
-          "reason": "WellAtlas shows New Mexico production by year (GO-TECH). OCD's monthly production per completion is free on its FTP server, but as one ~1 GB zip holding roughly 20 GB of UTF-16 XML on a slow link, more than WellAtlas's free nightly build can download and parse in its time limit (checked 2026-12-15).",
+          "reason": "WellAtlas shows New Mexico production by year (GO-TECH), from 2024 on; monthly volumes and earlier years aren't loaded. OCD's monthly production per completion is free on its FTP server, but as one ~1 GB zip holding roughly 20 GB of UTF-16 XML on a slow link, more than WellAtlas's free nightly build can download and parse in its time limit (checked 2026-12-15).",
           "how_to_get": "Download wcproduction.zip from OCD's FTP server (anonymous login) at ftp://164.64.106.6/Public/OCD/OCD Interface v1.1/volumes/wcproduction/, or look a single well up in OCD's Well Search.",
           "price": "Free",
           "where": "https://www.emnrd.nm.gov/ocd/ocd-data/ftp-server/"
