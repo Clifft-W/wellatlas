@@ -3321,6 +3321,615 @@
           "where": "https://www.gsa.state.al.us/ogb/production"
         }
       ]
+    },
+    {
+      "id": "US-OCS",
+      "name": "US federal offshore (Gulf of America, Pacific, Alaska OCS)",
+      "level": "offshore",
+      "iso": "US",
+      "agency": "Bureau of Safety and Environmental Enforcement (BSEE) / BOEM Data Center",
+      "homepage": "https://www.data.boem.gov/Main/Well.aspx",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://www.data.boem.gov/Main/Well.aspx",
+        "https://www.data.boem.gov/Main/HtmlPage.aspx?page=borehole",
+        "https://www.data.boem.gov/Well/Files/5010delimit.zip"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every releasable borehole on the federal Gulf of America shelf and deepwater (about 55,600, each sidetrack separately): API, well name, operator, area/block, lease, field, spud and TD dates, status, type, measured and vertical depth, water depth, surface and bottom-hole coordinates, platform complex",
+          "format": "Delimited text (BSEE)",
+          "update_frequency": "weekly",
+          "url": "https://www.data.boem.gov/Well/Files/5010delimit.zip",
+          "adapter": {
+            "type": "csv",
+            "url": "https://www.data.boem.gov/Well/Files/5010delimit.zip",
+            "zip": true,
+            "encoding": "latin-1",
+            "columns": [
+              "API_WELL_NUMBER",
+              "WELL_NAME",
+              "WELL_NAME_SUFFIX",
+              "OPERATOR_NUM",
+              "BOTTOM_FIELD",
+              "SPUD_DATE",
+              "BOTTOM_LEASE",
+              "RKB_ELEVATION_FT",
+              "BH_TOTAL_MD_FT",
+              "TVD_FT",
+              "SURF_FROM_BLOCK_LINES",
+              "SURF_AREA_BLOCK",
+              "BOTTOM_FROM_BLOCK_LINES",
+              "BOTTOM_AREA_BLOCK",
+              "TD_DATE",
+              "STATUS_DATE",
+              "TYPE_CODE",
+              "DISTRICT",
+              "STATUS_CODE",
+              "WATER_DEPTH_FT",
+              "SURF_LONGITUDE",
+              "SURF_LATITUDE",
+              "BOTTOM_LONGITUDE",
+              "BOTTOM_LATITUDE",
+              "SURF_LEASE",
+              "COMPLEX_ID",
+              "STRUCTURE_NUM",
+              "UPDATE_DATE",
+              "HOLE_CLASS"
+            ],
+            "labels": {
+              "API_WELL_NUMBER": "API well number (with sidetrack)",
+              "WELL_NAME": "Well name",
+              "WELL_NAME_SUFFIX": "Sidetrack/bypass suffix",
+              "OPERATOR_NUM": "BOEM operator number",
+              "BOTTOM_FIELD": "Field (bottom hole)",
+              "SPUD_DATE": "Spud date",
+              "BOTTOM_LEASE": "Lease (bottom hole)",
+              "RKB_ELEVATION_FT": "RKB elevation above sea level (ft)",
+              "BH_TOTAL_MD_FT": "Total measured depth (ft)",
+              "TVD_FT": "True vertical depth (ft)",
+              "SURF_FROM_BLOCK_LINES": "Surface location from block lines (ft)",
+              "SURF_AREA_BLOCK": "Surface area and block",
+              "BOTTOM_FROM_BLOCK_LINES": "Bottom hole from block lines (ft)",
+              "BOTTOM_AREA_BLOCK": "Bottom area and block",
+              "TD_DATE": "Total depth reached",
+              "STATUS_DATE": "Status date",
+              "TYPE_CODE": "Type (D development, E exploratory, R relief, C/O other)",
+              "DISTRICT": "BSEE district",
+              "STATUS_CODE": "Status code",
+              "WATER_DEPTH_FT": "Water depth (ft)",
+              "SURF_LONGITUDE": "Surface longitude",
+              "SURF_LATITUDE": "Surface latitude",
+              "BOTTOM_LONGITUDE": "Bottom-hole longitude",
+              "BOTTOM_LATITUDE": "Bottom-hole latitude",
+              "SURF_LEASE": "Lease (surface)",
+              "COMPLEX_ID": "Platform complex ID",
+              "STRUCTURE_NUM": "Structure number",
+              "UPDATE_DATE": "Last updated",
+              "HOLE_CLASS": "Hole shape (STR straight, DIR directional, HOR horizontal)"
+            },
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "name_fields": [
+              "SURF_AREA_BLOCK",
+              "WELL_NAME",
+              "WELL_NAME_SUFFIX"
+            ],
+            "fields": {
+              "native_id": "API_WELL_NUMBER",
+              "lat": "SURF_LATITUDE",
+              "lon": "SURF_LONGITUDE",
+              "status": "STATUS_CODE",
+              "well_type": "TYPE_CODE",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "BH_TOTAL_MD_FT",
+              "field_name": "BOTTOM_FIELD"
+            },
+            "status_labels": {
+              "PA": "Permanently abandoned",
+              "ST": "Sidetracked (replaced by a sidetrack)",
+              "COM": "Completed",
+              "TA": "Temporarily abandoned",
+              "CNL": "Cancelled",
+              "DSI": "Drilling suspended",
+              "DRL": "Drilling",
+              "APD": "Permit application",
+              "AST": "Approved sidetrack",
+              "VCW": "Volume chamber well"
+            },
+            "status_categories": {
+              "PA": "plugged",
+              "ST": "other",
+              "COM": "producing",
+              "TA": "shut_in",
+              "CNL": "other",
+              "DSI": "shut_in",
+              "DRL": "drilling",
+              "APD": "permitted",
+              "AST": "permitted",
+              "VCW": "other"
+            },
+            "type_labels": {
+              "D": "Development",
+              "E": "Exploratory",
+              "R": "Relief",
+              "C": "Other (C)",
+              "O": "Other"
+            },
+            "operator_lookup": {
+              "url": "https://www.data.boem.gov/Company/Files/compalldelimit.zip",
+              "field": "OPERATOR_NUM",
+              "key_col": 0,
+              "value_col": 2
+            },
+            "layer": "gulf"
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every releasable borehole on the Pacific OCS (California offshore federal waters, about 1,700)",
+          "format": "Delimited text (BSEE)",
+          "update_frequency": "weekly",
+          "url": "https://www.data.boem.gov/Well/Files/5010pacdelimit.zip",
+          "adapter": {
+            "type": "csv",
+            "url": "https://www.data.boem.gov/Well/Files/5010pacdelimit.zip",
+            "zip": true,
+            "encoding": "latin-1",
+            "columns": [
+              "API_WELL_NUMBER",
+              "WELL_NAME",
+              "WELL_NAME_SUFFIX",
+              "OPERATOR_NUM",
+              "BOTTOM_FIELD",
+              "SPUD_DATE",
+              "BOTTOM_LEASE",
+              "RKB_ELEVATION_FT",
+              "BH_TOTAL_MD_FT",
+              "TVD_FT",
+              "SURF_FROM_BLOCK_LINES",
+              "SURF_AREA_BLOCK",
+              "BOTTOM_FROM_BLOCK_LINES",
+              "BOTTOM_AREA_BLOCK",
+              "TD_DATE",
+              "STATUS_DATE",
+              "TYPE_CODE",
+              "DISTRICT",
+              "STATUS_CODE",
+              "WATER_DEPTH_FT",
+              "SURF_LONGITUDE",
+              "SURF_LATITUDE",
+              "BOTTOM_LONGITUDE",
+              "BOTTOM_LATITUDE",
+              "SURF_LEASE",
+              "COMPLEX_ID",
+              "STRUCTURE_NUM",
+              "UPDATE_DATE",
+              "HOLE_CLASS"
+            ],
+            "labels": {
+              "API_WELL_NUMBER": "API well number (with sidetrack)",
+              "WELL_NAME": "Well name",
+              "WELL_NAME_SUFFIX": "Sidetrack/bypass suffix",
+              "OPERATOR_NUM": "BOEM operator number",
+              "BOTTOM_FIELD": "Field (bottom hole)",
+              "SPUD_DATE": "Spud date",
+              "BOTTOM_LEASE": "Lease (bottom hole)",
+              "RKB_ELEVATION_FT": "RKB elevation above sea level (ft)",
+              "BH_TOTAL_MD_FT": "Total measured depth (ft)",
+              "TVD_FT": "True vertical depth (ft)",
+              "SURF_FROM_BLOCK_LINES": "Surface location from block lines (ft)",
+              "SURF_AREA_BLOCK": "Surface area and block",
+              "BOTTOM_FROM_BLOCK_LINES": "Bottom hole from block lines (ft)",
+              "BOTTOM_AREA_BLOCK": "Bottom area and block",
+              "TD_DATE": "Total depth reached",
+              "STATUS_DATE": "Status date",
+              "TYPE_CODE": "Type (D development, E exploratory, R relief, C/O other)",
+              "DISTRICT": "BSEE district",
+              "STATUS_CODE": "Status code",
+              "WATER_DEPTH_FT": "Water depth (ft)",
+              "SURF_LONGITUDE": "Surface longitude",
+              "SURF_LATITUDE": "Surface latitude",
+              "BOTTOM_LONGITUDE": "Bottom-hole longitude",
+              "BOTTOM_LATITUDE": "Bottom-hole latitude",
+              "SURF_LEASE": "Lease (surface)",
+              "COMPLEX_ID": "Platform complex ID",
+              "STRUCTURE_NUM": "Structure number",
+              "UPDATE_DATE": "Last updated",
+              "HOLE_CLASS": "Hole shape (STR straight, DIR directional, HOR horizontal)"
+            },
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "name_fields": [
+              "SURF_AREA_BLOCK",
+              "WELL_NAME",
+              "WELL_NAME_SUFFIX"
+            ],
+            "fields": {
+              "native_id": "API_WELL_NUMBER",
+              "lat": "SURF_LATITUDE",
+              "lon": "SURF_LONGITUDE",
+              "status": "STATUS_CODE",
+              "well_type": "TYPE_CODE",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "BH_TOTAL_MD_FT",
+              "field_name": "BOTTOM_FIELD"
+            },
+            "status_labels": {
+              "PA": "Permanently abandoned",
+              "ST": "Sidetracked (replaced by a sidetrack)",
+              "COM": "Completed",
+              "TA": "Temporarily abandoned",
+              "CNL": "Cancelled",
+              "DSI": "Drilling suspended",
+              "DRL": "Drilling",
+              "APD": "Permit application",
+              "AST": "Approved sidetrack",
+              "VCW": "Volume chamber well"
+            },
+            "status_categories": {
+              "PA": "plugged",
+              "ST": "other",
+              "COM": "producing",
+              "TA": "shut_in",
+              "CNL": "other",
+              "DSI": "shut_in",
+              "DRL": "drilling",
+              "APD": "permitted",
+              "AST": "permitted",
+              "VCW": "other"
+            },
+            "type_labels": {
+              "D": "Development",
+              "E": "Exploratory",
+              "R": "Relief",
+              "C": "Other (C)",
+              "O": "Other"
+            },
+            "operator_lookup": {
+              "url": "https://www.data.boem.gov/Company/Files/compalldelimit.zip",
+              "field": "OPERATOR_NUM",
+              "key_col": 0,
+              "value_col": 2
+            },
+            "layer": "pacific"
+          }
+        },
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every releasable borehole on the Alaska OCS (about 170)",
+          "format": "Delimited text (BSEE)",
+          "update_frequency": "weekly",
+          "url": "https://www.data.boem.gov/Well/Files/5010akdelimit.zip",
+          "adapter": {
+            "type": "csv",
+            "url": "https://www.data.boem.gov/Well/Files/5010akdelimit.zip",
+            "zip": true,
+            "encoding": "latin-1",
+            "columns": [
+              "API_WELL_NUMBER",
+              "WELL_NAME",
+              "WELL_NAME_SUFFIX",
+              "OPERATOR_NUM",
+              "BOTTOM_FIELD",
+              "SPUD_DATE",
+              "BOTTOM_LEASE",
+              "RKB_ELEVATION_FT",
+              "BH_TOTAL_MD_FT",
+              "TVD_FT",
+              "SURF_FROM_BLOCK_LINES",
+              "SURF_AREA_BLOCK",
+              "BOTTOM_FROM_BLOCK_LINES",
+              "BOTTOM_AREA_BLOCK",
+              "TD_DATE",
+              "STATUS_DATE",
+              "TYPE_CODE",
+              "DISTRICT",
+              "STATUS_CODE",
+              "WATER_DEPTH_FT",
+              "SURF_LONGITUDE",
+              "SURF_LATITUDE",
+              "BOTTOM_LONGITUDE",
+              "BOTTOM_LATITUDE",
+              "SURF_LEASE",
+              "COMPLEX_ID",
+              "STRUCTURE_NUM",
+              "UPDATE_DATE",
+              "HOLE_CLASS"
+            ],
+            "labels": {
+              "API_WELL_NUMBER": "API well number (with sidetrack)",
+              "WELL_NAME": "Well name",
+              "WELL_NAME_SUFFIX": "Sidetrack/bypass suffix",
+              "OPERATOR_NUM": "BOEM operator number",
+              "BOTTOM_FIELD": "Field (bottom hole)",
+              "SPUD_DATE": "Spud date",
+              "BOTTOM_LEASE": "Lease (bottom hole)",
+              "RKB_ELEVATION_FT": "RKB elevation above sea level (ft)",
+              "BH_TOTAL_MD_FT": "Total measured depth (ft)",
+              "TVD_FT": "True vertical depth (ft)",
+              "SURF_FROM_BLOCK_LINES": "Surface location from block lines (ft)",
+              "SURF_AREA_BLOCK": "Surface area and block",
+              "BOTTOM_FROM_BLOCK_LINES": "Bottom hole from block lines (ft)",
+              "BOTTOM_AREA_BLOCK": "Bottom area and block",
+              "TD_DATE": "Total depth reached",
+              "STATUS_DATE": "Status date",
+              "TYPE_CODE": "Type (D development, E exploratory, R relief, C/O other)",
+              "DISTRICT": "BSEE district",
+              "STATUS_CODE": "Status code",
+              "WATER_DEPTH_FT": "Water depth (ft)",
+              "SURF_LONGITUDE": "Surface longitude",
+              "SURF_LATITUDE": "Surface latitude",
+              "BOTTOM_LONGITUDE": "Bottom-hole longitude",
+              "BOTTOM_LATITUDE": "Bottom-hole latitude",
+              "SURF_LEASE": "Lease (surface)",
+              "COMPLEX_ID": "Platform complex ID",
+              "STRUCTURE_NUM": "Structure number",
+              "UPDATE_DATE": "Last updated",
+              "HOLE_CLASS": "Hole shape (STR straight, DIR directional, HOR horizontal)"
+            },
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "name_fields": [
+              "SURF_AREA_BLOCK",
+              "WELL_NAME",
+              "WELL_NAME_SUFFIX"
+            ],
+            "fields": {
+              "native_id": "API_WELL_NUMBER",
+              "lat": "SURF_LATITUDE",
+              "lon": "SURF_LONGITUDE",
+              "status": "STATUS_CODE",
+              "well_type": "TYPE_CODE",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "BH_TOTAL_MD_FT",
+              "field_name": "BOTTOM_FIELD"
+            },
+            "status_labels": {
+              "PA": "Permanently abandoned",
+              "ST": "Sidetracked (replaced by a sidetrack)",
+              "COM": "Completed",
+              "TA": "Temporarily abandoned",
+              "CNL": "Cancelled",
+              "DSI": "Drilling suspended",
+              "DRL": "Drilling",
+              "APD": "Permit application",
+              "AST": "Approved sidetrack",
+              "VCW": "Volume chamber well"
+            },
+            "status_categories": {
+              "PA": "plugged",
+              "ST": "other",
+              "COM": "producing",
+              "TA": "shut_in",
+              "CNL": "other",
+              "DSI": "shut_in",
+              "DRL": "drilling",
+              "APD": "permitted",
+              "AST": "permitted",
+              "VCW": "other"
+            },
+            "type_labels": {
+              "D": "Development",
+              "E": "Exploratory",
+              "R": "Relief",
+              "C": "Other (C)",
+              "O": "Other"
+            },
+            "operator_lookup": {
+              "url": "https://www.data.boem.gov/Company/Files/compalldelimit.zip",
+              "field": "OPERATOR_NUM",
+              "key_col": 0,
+              "value_col": 2
+            },
+            "layer": "alaska"
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per lease and completion (OGOR-A) from 1996, by lease from 1947",
+          "format": "Delimited text (BSEE)",
+          "url": "https://www.data.boem.gov/Main/Production.aspx"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Gulf of America coordinates are published in NAD27, so positions can be off by up to a few tens of meters; boreholes that are still confidential aren't released.",
+          "how_to_get": "BSEE releases well data after the confidentiality period; check the Borehole online query later.",
+          "price": "Free",
+          "where": "https://www.data.boem.gov/Well/Borehole/Default.aspx"
+        },
+        {
+          "kind": "production",
+          "reason": "WellAtlas doesn't load BSEE's OGOR production yet; it is reported by lease and completion, monthly.",
+          "how_to_get": "Download OGOR-A from the BOEM Data Center production page and filter by API number.",
+          "price": "Free",
+          "where": "https://www.data.boem.gov/Main/Production.aspx"
+        },
+        {
+          "kind": "logs",
+          "reason": "Well logs, directional surveys and paleo reports are released through BSEE's file request system, not as bulk files.",
+          "how_to_get": "Request files per well through the Well Data Query / File Request System.",
+          "price": "Free",
+          "where": "https://www.data.boem.gov/Other/FileRequestSystem/WellData.aspx"
+        }
+      ]
+    },
+    {
+      "id": "US-AR",
+      "name": "Arkansas, USA",
+      "level": "subdivision",
+      "iso": "US-AR",
+      "agency": "Arkansas Oil and Gas Commission (AOGC), published by the Arkansas GIS Office",
+      "homepage": "https://www.aogc.state.ar.us/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://gis.arkansas.gov/?p=123441",
+        "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Utilities/FeatureServer/5"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Mapped Arkansas oil and gas wells (about 38,000): permit, operator, well name and number, type, status and status date, field and pool, county, legal location, total depth",
+          "format": "ArcGIS FeatureServer (Arkansas GIS Office)",
+          "update_frequency": "occasionally (copied from AOGC's database by the Arkansas GIS Office)",
+          "url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Utilities/FeatureServer/5",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.arkansas.gov/arcgis/rest/services/FEATURESERVICES/Utilities/FeatureServer/5",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "name_fields": [
+              "wellname",
+              "wellnumber"
+            ],
+            "fields": {
+              "native_id": "permitnumberstring",
+              "operator": "operatorname",
+              "status": "wellstatusdescription",
+              "well_type": "welltypedescription",
+              "total_depth": "depthbottom",
+              "county": "countyname",
+              "field_name": "fieldname"
+            },
+            "status_categories": {
+              "Active": "producing",
+              "Expired Permit": "other",
+              "Abandoned/Orphaned Well": "plugged",
+              "Inactive - Not TA": "shut_in",
+              "Domestic Well - Gas": "producing",
+              "Released - Water Well": "other",
+              "Injection Permit Issued": "permitted",
+              "Completed": "producing",
+              "Spudded": "drilling"
+            },
+            "skip_duplicates": true
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well and lease through AOGC's online data and reports",
+          "format": "Web app",
+          "url": "https://www.aogc.state.ar.us/data/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "This is the Arkansas GIS Office's copy of AOGC's database, refreshed only occasionally, and wells AOGC hasn't mapped aren't in it. AOGC's own full database download refuses automated requests from cloud servers.",
+          "how_to_get": "Download AOGC's full well database (Access file) from AOGC's well data page in a browser, or look wells up in AOGC's online search.",
+          "price": "Free",
+          "where": "https://www.aogc.state.ar.us/data/"
+        },
+        {
+          "kind": "production",
+          "reason": "AOGC publishes production through its online search and reports, not as a bulk file WellAtlas can load.",
+          "how_to_get": "Use AOGC's online production search by permit or API number.",
+          "price": "Free",
+          "where": "https://www.aogc.state.ar.us/data/"
+        }
+      ]
+    },
+    {
+      "id": "US-FL",
+      "name": "Florida, USA",
+      "level": "subdivision",
+      "iso": "US-FL",
+      "agency": "Florida Department of Environmental Protection (DEP), Oil and Gas Program",
+      "homepage": "https://floridadep.gov/water/oil-gas",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://publicfiles.dep.state.fl.us/dwrm/oil_gas/data/O_G_WELLS_WEBSITE.xlsx"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every Florida oil and gas well permit (about 1,500): permit and API number, operator, field, current and historical status, oil shows, ground and derrick elevation, permit/spud/completion/plug dates, TVD and MD, casing strings, cores, samples, drill-stem and production tests, perforations, plugs, bottom-hole temperature, and which logs exist",
+          "format": "Excel (DEP)",
+          "update_frequency": "as DEP updates it",
+          "url": "https://publicfiles.dep.state.fl.us/dwrm/oil_gas/data/O_G_WELLS_WEBSITE.xlsx",
+          "adapter": {
+            "type": "xlsx",
+            "url": "https://publicfiles.dep.state.fl.us/dwrm/oil_gas/data/O_G_WELLS_WEBSITE.xlsx",
+            "sheet": "WELLS",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API_NO",
+              "lat": "LATITUDE",
+              "lon": "LONGITUDE",
+              "name": "WELL_NAME",
+              "operator": "COMPANY",
+              "status": "CURRENT_STATUS",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "MD",
+              "county": "COUNTY",
+              "field_name": "OILFIELD"
+            },
+            "fallback_id_field": "PERMITNO",
+            "status_categories": {
+              "PROD": "producing",
+              "INJ": "injection",
+              "SWD": "injection",
+              "TA": "shut_in",
+              "N/D": "other",
+              "PENDING": "permitted",
+              "DRILLING": "drilling",
+              "DENIED": "other",
+              "PERMIT SURRENDERED": "other",
+              "JUNKED": "plugged"
+            },
+            "status_category_rules": [
+              [
+                "P&A",
+                "plugged"
+              ],
+              [
+                "/TA",
+                "shut_in"
+              ]
+            ],
+            "status_labels": {
+              "N/D": "Not drilled",
+              "PROD": "Producing",
+              "INJ": "Injection",
+              "SWD": "Salt water disposal",
+              "TA": "Temporarily abandoned",
+              "P&A": "Plugged and abandoned",
+              "DRY HOLE/P&A": "Dry hole, plugged and abandoned",
+              "PROD/P&A": "Former producer, plugged and abandoned",
+              "PROD/TA": "Producer, temporarily abandoned",
+              "JUNKED": "Junked"
+            }
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Florida's monthly production is published by DEP as separate reports, which WellAtlas doesn't load yet.",
+          "how_to_get": "See DEP's Oil and Gas Program production reports.",
+          "price": "Free",
+          "where": "https://floridadep.gov/water/oil-gas"
+        }
+      ]
     }
   ],
   "default_missing": {
