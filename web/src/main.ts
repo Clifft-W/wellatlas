@@ -21,6 +21,7 @@ async function boot() {
   const cov = coverageGeoJSON(reg, m);
   const o: Overlay = { show: { wells: true, rigs: true, coverage: false } };
   const map = createMap("map");
+  (window as any).wellatlasMap = map; // handy for debugging from the console
   let terrainOn = false;
   map.on("style.load", () => { addOverlays(map, m, cov, o); select(currentId); if (terrainOn) setTerrain(map, true); });
   pulseRigs(map);
