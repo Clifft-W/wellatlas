@@ -5,6 +5,8 @@ Pages with count/startIndex; asks the server to reproject to WGS84 (srsName=EPSG
 """
 from __future__ import annotations
 
+import html
+import re
 from typing import Any, Iterator
 
 import requests
@@ -15,10 +17,37 @@ from .arcgis import UA
 PAGE = 2000
 
 
+_MEMBER = re.compile(r"<gml:featureMember>(.*?)</gml:featureMember>", re.S)
+_COORDS = re.compile(r"<gml:Point[^>]*>\s*<gml:coordinates>\s*([-0-9.eE]+),([-0-9.eE]+)")
+_PROP = re.compile(r"<ms:([A-Za-z0-9_]+)>([^<]*)</ms:\1>")
+
+
+def read_gml2(region: str, source: str, cfg: dict[str, Any], text: str) -> Iterator[Well]:
+    """MapServer WFS 1.0 GML2 (e.g. GEUS, which offers no JSON). Parsed with regular expressions rather
+    than an XML parser, so entity tricks in a hostile response can't expand."""
+    for m in _MEMBER.finditer(text):
+        body = m.group(1)
+        c = _COORDS.search(body)
+        if not c:
+            continue
+        props = {k: html.unescape(v).strip() for k, v in _PROP.findall(body) if k != "msGeometry"}
+        w = build_well(region, source, props, cfg["fields"], {}, float(c.group(2)), float(c.group(1)),
+                       source_url=props.get(cfg.get("url_field", "")) or cfg.get("page_url"))
+        if w:
+            apply_codes(w, cfg)
+            yield w
+
+
 def read_layer(region: str, source: str, cfg: dict[str, Any],
                session: requests.Session | None = None) -> Iterator[Well]:
     s = session or requests.Session()
     s.headers["User-Agent"] = UA
+    if cfg.get("format") == "gml2":  # one request; these layers are small
+        r = s.get(cfg["url"], timeout=300, params={"SERVICE": "WFS", "VERSION": "1.0.0", "REQUEST": "GetFeature",
+                                                   "TYPENAME": cfg["type_name"]})
+        r.raise_for_status()
+        yield from read_gml2(region, source, cfg, r.text)
+        return
     start = 0
     seen: set[str] = set()
     while True:

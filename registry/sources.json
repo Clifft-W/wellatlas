@@ -5082,6 +5082,153 @@
           "where": "https://commerce.alaska.gov/web/aogcc/help"
         }
       ]
+    },
+    {
+      "id": "CO",
+      "name": "Colombia",
+      "level": "country",
+      "iso": "CO",
+      "agency": "Agencia Nacional de Hidrocarburos (ANH), with the Servicio Geológico Colombiano's EPIS/BIP data bank",
+      "homepage": "https://www.anh.gov.co/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://geovisor.anh.gov.co/server/rest/services/GEOVISOR_v32/ANH_InsGDB/MapServer",
+        "https://geovisor.anh.gov.co/server/rest/services/GEOVISOR_v32/ANH_InsGDB/MapServer/1"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Colombian E&P wells in ANH's geovisor (about 27,700): UWI, well name, basin (geologic province), surface and bottom-hole coordinates, datum",
+          "format": "ArcGIS MapServer (ANH)",
+          "update_frequency": "as ANH updates its geovisor",
+          "url": "https://geovisor.anh.gov.co/server/rest/services/GEOVISOR_v32/ANH_InsGDB/MapServer/1",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://geovisor.anh.gov.co/server/rest/services/GEOVISOR_v32/ANH_InsGDB/MapServer/1",
+            "layer": "wells",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "UWI",
+              "name": "WELL_NAME",
+              "field_name": "GEOLOGIC_P"
+            },
+            "fallback_id_field": "OBJECTID"
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production by field and operator (ANH/MinEnergía)",
+          "format": "Spreadsheets",
+          "url": "https://www.anh.gov.co/es/operaciones-y-regalias/sistemas-integrados-operaciones/estadisticas-de-produccion/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "ANH's public well layer has only name, UWI and basin; operator, status, dates and depths are in the EPIS/BIP data bank.",
+          "how_to_get": "Search the well in the Servicio Geológico Colombiano's EPIS/BIP viewer; data orders go through EPIS.",
+          "price": "Free to browse; some technical data packages require an EPIS request",
+          "where": "http://srvags.sgc.gov.co/JSViewer/GEOVISOR_BIP/"
+        },
+        {
+          "kind": "production",
+          "reason": "Colombia publishes production by field and operator, not by well.",
+          "how_to_get": "Download ANH's monthly production statistics.",
+          "price": "Free",
+          "where": "https://www.anh.gov.co/es/operaciones-y-regalias/sistemas-integrados-operaciones/estadisticas-de-produccion/"
+        }
+      ]
+    },
+    {
+      "id": "DK",
+      "name": "Denmark",
+      "level": "country",
+      "iso": "DK",
+      "agency": "Geological Survey of Denmark and Greenland (GEUS), Samba database",
+      "homepage": "https://eng.geus.dk/products-services-facilities/data-and-maps/subsurface-data-denmark",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://data.geus.dk/geusmap/ows/4326.jsp?SERVICE=WFS&VERSION=1.0.0&REQUEST=GetCapabilities",
+        "https://eng.geus.dk/about/news/news-archive/2023/october/data-are-now-freely-accessible-on-new-subsurface-portal"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Released Danish deep exploration and appraisal wellbores (about 300, mostly North Sea): name, sidetrack segments, result (e.g. oil/gas show, dry) and a link to GEUS's well page with free downloads",
+          "format": "OGC WFS 1.0, GML (GEUS)",
+          "update_frequency": "daily (GEUS cache)",
+          "url": "https://data.geus.dk/geusmap/ows/4326.jsp",
+          "adapter": {
+            "type": "wfs",
+            "format": "gml2",
+            "url": "https://data.geus.dk/geusmap/ows/4326.jsp",
+            "type_name": "samba_wellbores",
+            "layer": "wellbores",
+            "refresh_days": 7,
+            "url_field": "info_and_download",
+            "fields": {
+              "native_id": "well_name",
+              "name": "well_name",
+              "status": "status"
+            },
+            "status_category_rules": [
+              [
+                "Dry",
+                "plugged"
+              ],
+              [
+                "Show",
+                "other"
+              ],
+              [
+                "Oil",
+                "other"
+              ],
+              [
+                "Gas",
+                "other"
+              ]
+            ]
+          }
+        },
+        {
+          "kind": "documents",
+          "access": "free",
+          "description": "Completion reports, logs and other data for all released exploration and appraisal wells",
+          "format": "Downloads (GEUS portal)",
+          "url": "https://eng.geus.dk/products-services-facilities/data-and-maps/subsurface-data-denmark"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well for Danish fields (Danish Energy Agency)",
+          "format": "Spreadsheets",
+          "url": "https://ens.dk/en/energy-sources/oil-and-gas-related-data/monthly-and-yearly-production"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "GEUS's public layer has released exploration and appraisal wellbores only; Danish production wells (several hundred on platforms) aren't in it.",
+          "how_to_get": "The Danish Energy Agency's oil and gas shapefiles include production wells.",
+          "price": "Free",
+          "where": "https://ens.dk/en/energy-sources/oil-and-gas-related-data/shape-files-oil-and-gas-maps"
+        },
+        {
+          "kind": "production",
+          "reason": "The Danish Energy Agency's per-well production spreadsheets use platform well names that don't match the exploration wellbores shown here.",
+          "how_to_get": "Download the Agency's monthly production files.",
+          "price": "Free",
+          "where": "https://ens.dk/en/energy-sources/oil-and-gas-related-data/monthly-and-yearly-production"
+        }
+      ]
     }
   ],
   "default_missing": {
