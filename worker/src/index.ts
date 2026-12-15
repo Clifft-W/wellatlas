@@ -4,7 +4,8 @@
  *   /            the built web app (Workers Static Assets: free, unlimited)
  *   /data/*      tiles, manifest, registry, detail + search shards from R2
  *   /api/ask     AI answers about one well, grounded in its record, the
- *                region's source catalog, and indexed document chunks
+ *                region's source catalog, indexed document chunks, and (when the
+ *                record can't answer) free web lookups: see websearch.ts
  *
  * Staying free: R2 is the only billable service. Every R2 read goes through
  * the edge cache first (free), and a request makes at most 3 R2 reads, so the
@@ -18,7 +19,11 @@ export interface Env {
   AI: Ai;
   LLM_MODEL: string;
   EMBED_MODEL: string;
+  PLANNER_MODEL?: string;
+  TAVILY_API_KEY?: string; // optional secret: general web search (free plan, no card)
 }
+
+import { gather, plan, type WebHit } from "./websearch";
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...extra } });
@@ -106,7 +111,7 @@ async function bucketOf(id: string, n: number) {
 
 async function ask(req: Request, env: Env, ctx: ExecutionContext) {
   const body = (await req.json().catch(() => null)) as { wellId?: string; src?: string; question?: string;
-    history?: { role: string; content: string }[]; production?: unknown } | null;
+    history?: { role: string; content: string }[]; production?: unknown; web?: boolean } | null;
   const question = (body?.question || "").trim().slice(0, 600);
   if (!body?.wellId || !body.src || !question) return json({ error: "wellId, src and question are required" }, 400);
 
@@ -129,10 +134,22 @@ async function ask(req: Request, env: Env, ctx: ExecutionContext) {
     } catch (e) { console.warn("vector search skipped", e); }
   }
 
+  // Web lookups, only when a small model judges the record can't answer (saves free AI and search quota)
+  let web: WebHit[] = [];
+  let searched: string[] = [];
+  if (body.web !== false) {
+    const r = well.raw || {};
+    const brief = [well.name, well.operator && `operator ${well.operator}`, well.field_name && `field ${well.field_name}`,
+      well.county, region?.name, well.status, well.well_type].filter(Boolean).join("; ").slice(0, 400);
+    const p = await plan(env.AI, env.PLANNER_MODEL || "@cf/meta/llama-3.1-8b-instruct-fast", question, brief || Object.keys(r).slice(0, 10).join(", "));
+    if (p.web) ({ hits: web, searched } = await gather(p.queries, env.TAVILY_API_KEY, well.source_url, ctx));
+  }
+
   const system = `You are WellAtlas's assistant for petroleum engineers and students.
-Answer ONLY from the CONTEXT below: the well's published record, its region's source catalog, and document passages.
-Production volumes are in production_summary (oil and water in bbl, gas in mcf), computed from the agency's monthly reports.
-If the context doesn't contain the answer, say so plainly, then explain where that data could be obtained using the region catalog (including cost).
+Use the CONTEXT: first the well's published record, its region's source catalog and document passages (authoritative), then WEB_RESULTS (background from Wikipedia, OpenAlex papers, the agency's page${env.TAVILY_API_KEY ? " and a web search" : ""}).
+Production volumes are in production_summary (oil and water in bbl, gas in mcf), computed from the agency's reports; check its "basis" field before calling them this well's own volumes.
+Cite web facts inline as [W1], [W2] matching WEB_RESULTS numbers. If the record and the web disagree, trust the record and say they disagree.
+If neither contains the answer, say plainly that you couldn't confirm it, then explain where the data could be obtained using the region catalog (including cost). Don't guess.
 Never invent production numbers, dates, depths or operators. Quote field names when you use them. Keep answers short and concrete; use units the source uses.`;
   // Related tables: full history text, up to 25 rows of everything else (keeps tokens, and free AI quota, small)
   const related: Record<string, unknown> = {};
@@ -147,19 +164,21 @@ Never invent production numbers, dates, depths or operators. Quote field names w
     production_summary: body.production ? JSON.stringify(body.production).slice(0, 6000) : "No production feed for this source",
     region_catalog: region ?? reg?.default_missing,
     document_passages: passages.map((p, i) => ({ n: i + 1, title: p.title, text: p.text })),
-  }).slice(0, 30000);
+  }).slice(0, 26000);
+  const webBlock = web.length ? `WEB_RESULTS:\n${web.map((h, i) => `[W${i + 1}] ${h.title} (${h.source}) ${h.url}\n${h.text.slice(0, 1400)}`).join("\n\n")}`.slice(0, 9000) : "WEB_RESULTS: none";
   const history = (body.history || []).slice(-6).map((h) => ({ role: h.role === "assistant" ? "assistant" : "user", content: String(h.content).slice(0, 1500) }));
 
   const out = (await env.AI.run(env.LLM_MODEL as any, {
-    messages: [{ role: "system", content: system }, { role: "system", content: `CONTEXT:\n${context}` }, ...history, { role: "user", content: question }],
+    messages: [{ role: "system", content: system }, { role: "system", content: `CONTEXT:\n${context}\n\n${webBlock}` }, ...history, { role: "user", content: question }],
     max_tokens: 700,
   })) as { response?: string };
 
   const citations = [
     well.source_url && { title: region?.agency || "Source record", url: well.source_url },
     ...passages.map((p) => ({ title: p.title, url: p.url })),
+    ...web.map((h, i) => ({ title: `W${i + 1}: ${h.title}`, url: h.url })),
     ...(region?.verified_from || []).slice(0, 2).map((u) => ({ title: new URL(u).hostname, url: u })),
   ].filter(Boolean).filter((c: any, i, a: any[]) => a.findIndex((x) => x.url === c.url) === i);
 
-  return json({ answer: out.response?.trim() || "No answer was generated.", citations });
+  return json({ answer: out.response?.trim() || "No answer was generated.", citations, searched });
 }

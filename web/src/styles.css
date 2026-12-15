@@ -175,3 +175,6 @@ details.rec .longtext p { margin: 6px 0; white-space: pre-wrap; }
   .maplibregl-ctrl-scale { display: none; }
   .sample-banner { top: 124px; left: 8px; right: 8px; width: auto; font-size: 12px; padding: 6px 10px; }
 }
+
+.web-toggle { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px; color: var(--muted, #6b6b6b); cursor: pointer; }
+.web-toggle input { accent-color: var(--accent, #c2410c); }

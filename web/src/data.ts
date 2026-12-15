@@ -133,12 +133,12 @@ export async function search(q: string): Promise<Hit[] | null> {
     ({ id, name, operator, native_id: native_id || "", region, lat, lon, src }));
 }
 
-export interface Answer { answer: string; citations: { title: string; url: string }[] }
+export interface Answer { answer: string; citations: { title: string; url: string }[]; searched?: string[] }
 export async function ask(wellId: string, srcPath: string, question: string, history: { role: string; content: string }[],
-  production?: unknown): Promise<Answer> {
+  production?: unknown, web = true): Promise<Answer> {
   const r = await fetch(`${API_BASE}/ask`, {
     method: "POST", headers: { "content-type": "application/json" },
-    body: JSON.stringify({ wellId, src: srcPath, question, history, production }),
+    body: JSON.stringify({ wellId, src: srcPath, question, history, production, web }),
   });
   if (!r.ok || !(r.headers.get("content-type") || "").includes("json")) throw new Error("AI service not reachable");
   return r.json();

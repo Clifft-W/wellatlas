@@ -163,34 +163,38 @@ function gapList(w: Well, region: Region | undefined, reg: Registry): Gap[] {
 }
 
 // ---------------------------------------------------------------- AI tab
-const chats = new Map<string, { role: "user" | "assistant"; content: string; cites?: { title: string; url: string }[] }[]>();
+const chats = new Map<string, { role: "user" | "assistant"; content: string; cites?: { title: string; url: string }[]; searched?: string[] }[]>();
+let webOn = true;
 function askView(w: Well) {
   const log = chats.get(w.id) || [];
-  return `<div class="chat" id="chat">${log.length ? "" : `<p class="note">Ask anything about this well. The assistant answers from this well's published record, its region's source catalog, and any indexed documents, and cites where each answer came from.</p>
+  return `<div class="chat" id="chat">${log.length ? "" : `<p class="note">Ask anything about this well. The assistant answers from this well's published record, its region's source catalog and any indexed documents. When those don't cover a question (a field's history, a formation, an operator, a technique), it looks things up on Wikipedia, in research papers (OpenAlex) and on the regulator's page, and cites each source. It says so when it can't confirm something, but check anything important against the cited source.</p>
     <div class="suggest">${["Summarize this well", "What data is missing and how do I get it?", "Who operates it and what's its status?", "Explain every field in plain English"]
       .map((s) => `<button data-q="${esc(s)}">${esc(s)}</button>`).join("")}</div>`}
     ${log.map(msgHtml).join("")}</div>
-    <form class="ask-form" id="askf"><input id="askq" placeholder="Ask about ${esc(w.name || "this well")}" autocomplete="off" /><button class="btn">Ask</button></form>`;
+    <form class="ask-form" id="askf"><input id="askq" placeholder="Ask about ${esc(w.name || "this well")}" autocomplete="off" /><button class="btn">Ask</button></form>
+    <label class="web-toggle"><input type="checkbox" id="askweb" ${webOn ? "checked" : ""}/> Search the web when the record doesn't have the answer</label>`;
 }
-const msgHtml = (x: { role: string; content: string; cites?: { title: string; url: string }[] }) =>
-  `<div class="msg ${x.role === "user" ? "user" : "bot"}">${esc(x.content)}${x.cites?.length ? `<div class="cites">Sources: ${x.cites.map((c) => link(c.url, c.title)).join(" · ")}</div>` : ""}</div>`;
+const msgHtml = (x: { role: string; content: string; cites?: { title: string; url: string }[]; searched?: string[] }) =>
+  `<div class="msg ${x.role === "user" ? "user" : "bot"}">${esc(x.content)}${x.searched?.length ? `<div class="cites">Looked up: ${esc(x.searched.join(", "))}</div>` : ""}${x.cites?.length ? `<div class="cites">Sources: ${x.cites.map((c) => link(c.url, c.title)).join(" · ")}</div>` : ""}</div>`;
 
 function wireAsk(w: Well, srcPath: string, prod?: () => Promise<ProdSummary | null>) {
   const form = panel.querySelector<HTMLFormElement>("#askf")!;
   const input = panel.querySelector<HTMLInputElement>("#askq")!;
   const chat = panel.querySelector<HTMLElement>("#chat")!;
+  const webBox = panel.querySelector<HTMLInputElement>("#askweb");
+  if (webBox) webBox.onchange = () => { webOn = webBox.checked; };
   const send = async (q: string) => {
     if (!q.trim()) return;
     const log = chats.get(w.id) || [];
     log.push({ role: "user", content: q });
     chats.set(w.id, log);
     chat.querySelector(".suggest")?.remove(); chat.querySelector(".note")?.remove();
-    chat.insertAdjacentHTML("beforeend", msgHtml(log[log.length - 1]) + `<div class="msg bot" id="pending">Reading the record…</div>`);
+    chat.insertAdjacentHTML("beforeend", msgHtml(log[log.length - 1]) + `<div class="msg bot" id="pending">${webOn ? "Reading the record, and searching if it needs to…" : "Reading the record…"}</div>`);
     input.value = ""; form.querySelector("button")!.disabled = true;
     try {
       const production = prod ? await prod().catch(() => null) : undefined;
-      const a = await ask(w.id, srcPath, q, log.slice(0, -1).map(({ role, content }) => ({ role, content })), production);
-      log.push({ role: "assistant", content: a.answer, cites: a.citations });
+      const a = await ask(w.id, srcPath, q, log.slice(0, -1).map(({ role, content }) => ({ role, content })), production, webOn);
+      log.push({ role: "assistant", content: a.answer, cites: a.citations, searched: a.searched });
     } catch {
       log.push({ role: "assistant", content: "The AI service isn't connected in this deployment. When the Cloudflare Worker is deployed with Workers AI (free tier), answers appear here." });
     }
