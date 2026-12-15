@@ -4229,6 +4229,98 @@
           "where": "http://www.nogcc.ne.gov/NOGCCPublications.aspx"
         }
       ]
+    },
+    {
+      "id": "US-IN",
+      "name": "Indiana, USA",
+      "level": "subdivision",
+      "iso": "US-IN",
+      "agency": "Indiana Geological and Water Survey (IGWS) and Indiana DNR Division of Oil and Gas, published by IndianaMap",
+      "homepage": "https://legacy.igws.indiana.edu/PDMS",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://gisdata.in.gov/server/rest/services/Hosted/OilAndGasWells/FeatureServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Indiana petroleum wells (about 78,000): IGWS ID, permit, operator, lease and well number, status, county, legal location, Class II injection and hydraulic-fracturing flags, and scanned-record availability",
+          "format": "ArcGIS FeatureServer (IndianaMap)",
+          "update_frequency": "periodically (last edited June 2025)",
+          "url": "https://gisdata.in.gov/server/rest/services/Hosted/OilAndGasWells/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gisdata.in.gov/server/rest/services/Hosted/OilAndGasWells/FeatureServer/0",
+            "layer": "wells",
+            "refresh_days": 7,
+            "name_fields": [
+              "lease_name",
+              "well_number"
+            ],
+            "fields": {
+              "native_id": "igs_id",
+              "operator": "operator_name",
+              "status": "status",
+              "county": "county"
+            },
+            "fallback_id_field": "objectid",
+            "status_labels": {
+              "Prsmd Plggd(I)": "Presumed plugged (I)",
+              "Prsmd Plggd (I)": "Presumed plugged (I)",
+              "Prsmd Plggd": "Presumed plugged",
+              "Plugd & Abandnd": "Plugged and abandoned",
+              "TA": "Temporarily abandoned",
+              "Inadqtly Plggd": "Inadequately plugged",
+              "RevInj NPaS&FV": "Injection permit revoked"
+            },
+            "status_categories": {
+              "Prsmd Plggd(I)": "plugged",
+              "Prsmd Plggd (I)": "plugged",
+              "Prsmd Plggd": "plugged",
+              "Plugd & Abandnd": "plugged",
+              "Plugged": "plugged",
+              "Active": "producing",
+              "Expired": "other",
+              "Orphaned": "shut_in",
+              "Revoked": "other",
+              "Inactive": "shut_in",
+              "TA": "shut_in",
+              "Not Drilled": "other",
+              "RevInj NPaS&FV": "other",
+              "Cancelled": "other",
+              "Other Inactive": "shut_in",
+              "Inadqtly Plggd": "plugged",
+              "Drilling": "drilling"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Current-year production and well records through the DNR Division of Oil and Gas and IGWS's PDMS",
+          "format": "Web app",
+          "url": "https://www.in.gov/dnr/oil-and-gas/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "The public layer has no API numbers, dates or depths; those are in IGWS's Petroleum Database Management System and DNR's well records search.",
+          "how_to_get": "Look the IGWS ID or permit number up in PDMS or DNR's well search.",
+          "price": "Free",
+          "where": "https://legacy.igws.indiana.edu/PDMS"
+        },
+        {
+          "kind": "production",
+          "reason": "Indiana publishes production per lease through DNR reports and PDMS, not as a per-well bulk file.",
+          "how_to_get": "Use DNR's production reports or PDMS.",
+          "price": "Free",
+          "where": "https://www.in.gov/dnr/oil-and-gas/"
+        }
+      ]
     }
   ],
   "default_missing": {

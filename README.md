@@ -102,6 +102,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Missouri (**live**) | ~10,000 non-confidential MoDNR wells with operator, lease, type, status, dates, depth, formation, field and record links | Production is published as yearly totals only |
 | Mississippi (**live**) | ~25,000 MSOGB wells (July 2025 snapshot via MARIS) with API, name, type, status | Operator, dates, depths and production only in MSOGB's online search |
 | Nebraska (**live**) | Every NOGCC well (~22,600, file updated daily) with operator, type, status, county, field, legal location, elevations | Production is by lease only, so it isn't attached to wells |
+| Indiana (**live**) | ~76,000 IGWS/DNR petroleum wells with operator, lease, status, county, injection and frac flags | No API, dates or depths in the public layer; production via DNR/PDMS |
 | Ohio (**live**) | Every locatable well in ODNR's RBDMS (~239,000) with owner, status, formations, Utica/Marcellus flags | Yearly oil/gas/brine per well 2021–present from ODNR's yearly workbooks; ODNR's 2010–2020 file links are currently broken |
 | West Virginia (not yet) | WVDEP's free well layer (~115,000 wells) | Its server refuses cloud servers, so the scheduled sync can't load it |
 | Michigan (**live**) | Every oil, gas and mineral well surface location (~93,000, nightly) with operator, type, status, depths, field, PRU | Production database is on EGLE's FTP site |
