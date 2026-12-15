@@ -16,10 +16,21 @@ const SATELLITE: StyleSpecification = {
   sources: {
     sat: { type: "raster", tileSize: 256, maxzoom: 14, attribution: SAT_ATTR,
       tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg"] },
+    // Sharper public imagery where governments publish it openly, faded in as you zoom close
+    usgs: { type: "raster", tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [-125, 24, -66.9, 49.5],
+      attribution: "US imagery: <a href=\"https://www.usgs.gov/programs/national-geospatial-program/national-map\">USGS The National Map</a> (public domain)",
+      tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"] },
+    pdok: { type: "raster", tileSize: 256, minzoom: 10, maxzoom: 19, bounds: [3.2, 50.7, 7.3, 53.6],
+      attribution: "NL imagery: <a href=\"https://www.pdok.nl/\">PDOK Luchtfoto</a> (CC BY 4.0)",
+      tiles: ["https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg"] },
   },
   layers: [
     { id: "space", type: "background", paint: { "background-color": "#0b1620" } },
     { id: "sat", type: "raster", source: "sat", paint: { "raster-saturation": -0.15, "raster-contrast": 0.05 } },
+    { id: "sat-us", type: "raster", source: "usgs", minzoom: 10,
+      paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 1] } as any },
+    { id: "sat-nl", type: "raster", source: "pdok", minzoom: 10,
+      paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 1] } as any },
   ],
 };
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
