@@ -5229,6 +5229,84 @@
           "where": "https://ens.dk/en/energy-sources/oil-and-gas-related-data/monthly-and-yearly-production"
         }
       ]
+    },
+    {
+      "id": "CA-ON",
+      "name": "Ontario, Canada",
+      "level": "subdivision",
+      "iso": "CA-ON",
+      "agency": "Ontario Ministry of Natural Resources, Petroleum Operations Section (Ontario Petroleum Data System), via Land Information Ontario",
+      "homepage": "https://www.ogsrlibrary.com/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://open.canada.ca/data/dataset/235fcd04-6632-4cce-a403-556089cc4276",
+        "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open08/MapServer/22"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every Ontario petroleum, salt and storage well in OPDS (about 27,000, including Lake Erie): licence, name, operator, type and mode, surface and bottom-hole location, accuracy, ground elevation, total and true vertical depth, county/township/lot/concession, offshore block, hole-shape flags, spud, TD-reached and plugging dates",
+          "format": "ArcGIS MapServer (Land Information Ontario)",
+          "update_frequency": "ongoing",
+          "url": "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open08/MapServer/22",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://ws.lioservices.lrc.gov.on.ca/arcgis2/rest/services/LIO_OPEN_DATA/LIO_Open08/MapServer/22",
+            "layer": "wells",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "LICENCE_NUMBER",
+              "name": "WELL_NAME",
+              "operator": "OPERATOR",
+              "status": "WELL_MODE",
+              "well_type": "WELL_TYPE",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "TOTAL_DEPTH",
+              "county": "COUNTY",
+              "field_name": "TOWNSHIP"
+            },
+            "fallback_id_field": "OGF_ID",
+            "status_categories": {
+              "Abandoned Well": "plugged",
+              "Abandoned and Junked (Lost)": "plugged",
+              "Suspended Well": "shut_in",
+              "Not Drilled": "other",
+              "No Well Found": "other",
+              "Unknown": "other",
+              "Plugged back and whipstocked": "other",
+              "Capped Well": "shut_in",
+              "Potential": "permitted"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Production by pool and operator (Oil, Gas and Salt Resources Library)",
+          "format": "Reports",
+          "url": "https://www.ogsrlibrary.com/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Ontario publishes production by pool and operator through the OGSR Library, not per well in bulk.",
+          "how_to_get": "Request production data from the Oil, Gas and Salt Resources Library (some products are paid).",
+          "price": "Free to some paid products",
+          "where": "https://www.ogsrlibrary.com/"
+        },
+        {
+          "kind": "logs",
+          "reason": "Well cards, logs and core are held by the OGSR Library.",
+          "how_to_get": "Order from the OGSR Library.",
+          "price": "Varies by product",
+          "where": "https://www.ogsrlibrary.com/"
+        }
+      ]
     }
   ],
   "default_missing": {
