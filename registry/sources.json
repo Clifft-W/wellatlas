@@ -826,6 +826,170 @@
       ]
     },
     {
+      "id": "US-NY",
+      "name": "New York, USA",
+      "level": "subdivision",
+      "iso": "US-NY",
+      "agency": "New York State Department of Environmental Conservation (DEC), Division of Mineral Resources",
+      "homepage": "https://dec.ny.gov/environmental-protection/oil-gas/wells-data-geographical-information",
+      "status": "integrated",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://data.ny.gov/d/szye-wmt3",
+        "https://data.ny.gov/d/mxea-iw3u",
+        "https://data.ny.gov/d/qcf2-zajk",
+        "https://gisservices.dec.ny.gov/gis/maw/help/OilandGasMetadata.html"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every oil, gas and other regulated well since 1860 (about 47,500), updated daily: API, name, company, type, status, permit/spud/completion/plug dates, town, field, objective and producing formations, slant, surface and bottom-hole coordinates, depths, elevation, spacing, link to DEC's well page",
+          "format": "Socrata (Open Data NY)",
+          "update_frequency": "daily",
+          "url": "https://data.ny.gov/d/szye-wmt3",
+          "adapter": {
+            "type": "socrata",
+            "url": "https://data.ny.gov/resource/szye-wmt3.json",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "lat_field": "surface_latitude",
+            "lon_field": "surface_longitude",
+            "url_field": "dec_database_link",
+            "fields": {
+              "native_id": "api_well_number",
+              "name": "well_name",
+              "operator": "company_name",
+              "status": "well_status",
+              "well_type": "well_type",
+              "spud_date": "date_spudded",
+              "total_depth": "measured_depth_ft",
+              "county": "county",
+              "field_name": "producing_field"
+            },
+            "status_labels": {
+              "AC": "Active",
+              "AR": "Application received",
+              "CA": "Cancelled",
+              "CO": "Converted",
+              "DC": "Drilling completed",
+              "DD": "Drilled deeper",
+              "DG": "Drilling in progress",
+              "EX": "Permit expired",
+              "IN": "Inactive",
+              "NR": "Not reported",
+              "PA": "Plugged and abandoned",
+              "PB": "Plugged back",
+              "PI": "Permit issued",
+              "PM": "Plugged back multilateral",
+              "RE": "Fee refunded",
+              "RW": "Released as water well",
+              "SI": "Shut in",
+              "TA": "Temporarily abandoned",
+              "TR": "Permit transferred",
+              "UN": "Unknown",
+              "UL": "Unknown, located",
+              "UM": "Unknown, not found",
+              "VP": "Permit voided"
+            },
+            "status_categories": {
+              "AC": "producing",
+              "AR": "permitted",
+              "CA": "other",
+              "CO": "other",
+              "DC": "shut_in",
+              "DD": "drilling",
+              "DG": "drilling",
+              "EX": "other",
+              "IN": "shut_in",
+              "NR": "other",
+              "PA": "plugged",
+              "PB": "other",
+              "PI": "permitted",
+              "PM": "other",
+              "RE": "other",
+              "RW": "plugged",
+              "SI": "shut_in",
+              "TA": "shut_in",
+              "TR": "permitted",
+              "UN": "other",
+              "UL": "shut_in",
+              "UM": "other",
+              "VP": "other"
+            },
+            "type_labels": {
+              "BR": "Brine",
+              "DH": "Dry hole",
+              "DS": "Disposal",
+              "DW": "Dry wildcat",
+              "GD": "Gas development",
+              "GE": "Gas extension",
+              "GW": "Gas wildcat",
+              "IG": "Gas injection",
+              "IW": "Enhanced oil recovery injection",
+              "LP": "LPG storage",
+              "MB": "Monitoring brine",
+              "MM": "Monitoring (misc.)",
+              "MS": "Monitoring storage",
+              "NL": "Not listed",
+              "OD": "Oil development",
+              "OE": "Oil extension",
+              "OW": "Oil wildcat",
+              "SG": "Stratigraphic",
+              "ST": "Storage",
+              "TH": "Geothermal",
+              "UN": "Unknown"
+            }
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Annual oil, gas and water production and months producing per well, 1985 to 2000 and 2001 onward",
+          "format": "Socrata (Open Data NY)",
+          "update_frequency": "yearly",
+          "url": "https://data.ny.gov/d/mxea-iw3u",
+          "adapter": {
+            "type": "ny_production",
+            "for_source": "US-NY:wells",
+            "refresh_days": 7,
+            "datasets": [
+              {
+                "url": "https://data.ny.gov/resource/qcf2-zajk.json",
+                "map": {
+                  "api": "api_well_number",
+                  "year": "reporting_year",
+                  "gas": "gas_mcf",
+                  "months": "months_in_production",
+                  "form": "producing_formation",
+                  "status": "well_status",
+                  "op": "company_name",
+                  "sidetrack": "sidetrack"
+                }
+              },
+              {
+                "url": "https://data.ny.gov/resource/mxea-iw3u.json",
+                "map": {
+                  "api": "api_wellno",
+                  "year": "year",
+                  "oil": "oilprod",
+                  "gas": "gas",
+                  "water": "water",
+                  "months": "production",
+                  "form": "prod_form",
+                  "status": "wl_status",
+                  "op": "coname",
+                  "sidetrack": "sidetrck"
+                }
+              }
+            ]
+          }
+        }
+      ],
+      "missing": []
+    },
+    {
       "id": "US-MT",
       "name": "Montana, USA",
       "level": "subdivision",
@@ -2515,7 +2679,7 @@
       "iso": "US-OH",
       "agency": "Ohio Department of Natural Resources, Division of Oil and Gas Resources Management (RBDMS)",
       "homepage": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/oil-gas/oil-gas-resources",
-      "status": "partial",
+      "status": "integrated",
       "verification": "verified",
       "last_verified": "2026-12-14",
       "verified_from": [
@@ -2567,18 +2731,41 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Annual (and, for horizontal shale wells, quarterly) production per well from ODNR's production reports",
-          "format": "Web app / Excel",
-          "url": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/oil-gas/oil-gas-resources/featured-content-3"
+          "description": "Yearly oil, gas and brine production and days producing for every reporting well (horizontal wells report quarterly; summed to years here), from ODNR's yearly 'Horizontal and Vertical Production' workbooks",
+          "format": "Excel per year (ODNR)",
+          "update_frequency": "yearly (plus quarterly for horizontal wells)",
+          "url": "https://ohiodnr.gov/oilandgasproduction",
+          "adapter": {
+            "type": "oh_production",
+            "for_source": "US-OH:wells",
+            "year_urls": {
+              "2010": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202010.xlsx",
+              "2011": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202011.xlsx",
+              "2012": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202012.xlsx",
+              "2013": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202013.xlsx",
+              "2014": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202014.xlsx",
+              "2015": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202015.xlsx",
+              "2016": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202016.xlsx",
+              "2017": "https://ohiodnr.gov/static/documents/oil-gas/production/Combined%20Production%202017.xlsx",
+              "2018": "https://ohiodnr.gov/static/documents/oil-gas/production/2018_Horizontal_and_Vertical_Production_08292022.xlsx",
+              "2019": "https://ohiodnr.gov/static/documents/oil-gas/production/2019_Horizontal_and_Vertical_Production_11172022.xlsx",
+              "2020": "https://ohiodnr.gov/static/documents/oil-gas/production/2020_Horizontal_and_Vertical_Production_11172022.xlsx",
+              "2021": "https://dam.assets.ohio.gov/raw/upload/ohiodnr.gov/documents/oil-gas/production/2021_Horizontal_and_Vertical_Production_03202024.xlsx",
+              "2022": "https://dam.assets.ohio.gov/raw/upload/ohiodnr.gov/documents/oil-gas/production/2022_Horizontal_and_Vertical_Production_1228223.xlsx",
+              "2023": "https://dam.assets.ohio.gov/raw/upload/ohiodnr.gov/documents/oil-gas/production/2023_Horizontal_and_Vertical_Production_07022025.xlsx",
+              "2024": "https://dam.assets.ohio.gov/raw/upload/ohiodnr.gov/documents/oil-gas/production/2024_Horizontal_and_Vertical_Production_07022025.xlsx",
+              "2025": "https://dam.assets.ohio.gov/raw/upload/ohiodnr.gov/documents/oil-gas/production/2025_Horizontal_and_Vertical_Production_20260831.xlsx"
+            }
+          }
         }
       ],
       "missing": [
         {
           "kind": "production",
-          "reason": "Ohio publishes production per well in yearly and quarterly spreadsheets and an interactive app; WellAtlas doesn't load them yet.",
-          "how_to_get": "Download ODNR's annual or quarterly production spreadsheets, or look the API number up in ODNR's well search.",
+          "reason": "ODNR's links to its 2010-2020 yearly workbooks are currently broken on its own site, so those years may be missing; production before 2010 isn't published as files.",
+          "how_to_get": "Ask ODNR's production section (Production@dnr.ohio.gov) for older yearly data, or look the well up in ODNR's well search.",
           "price": "Free",
-          "where": "https://ohiodnr.gov/discover-and-learn/safety-conservation/about-ODNR/oil-gas/oil-gas-resources/featured-content-3"
+          "where": "https://ohiodnr.gov/oilandgasproduction"
         }
       ]
     },

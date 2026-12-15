@@ -92,7 +92,8 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Wyoming (**live**) | Every well in WOGCC's well header download (WSGS copy, periodic) | Current statuses and production per well are in WOGCC's Data Explorer |
 | Kansas (**live**) | Every well KGS tracks (~520,000, nightly) with lease, operator, field, formations, dates, depth, initial production | Oil production is by lease, via KGS's interactive tools |
 | Louisiana (**live**) | Every well in SONRIS (~247,000, daily) with field, parish, status, depths, perforations, sands, unit, and links to the well profile and scanned documents | Production is by lease/unit in SONRIS reports |
-| Ohio (**live**) | Every locatable well in ODNR's RBDMS (~239,000) with owner, status, formations, Utica/Marcellus flags | Production per well is in ODNR's yearly/quarterly spreadsheets |
+| New York (**live**) | All ~46,000 wells in DEC's well database with operator, status, type and depths | Yearly oil/gas/water per well 1985–present from DEC (data.ny.gov) |
+| Ohio (**live**) | Every locatable well in ODNR's RBDMS (~239,000) with owner, status, formations, Utica/Marcellus flags | Yearly oil/gas/brine per well 2021–present from ODNR's yearly workbooks; ODNR's 2010–2020 file links are currently broken |
 | West Virginia (not yet) | WVDEP's free well layer (~115,000 wells) | Its server refuses cloud servers, so the scheduled sync can't load it |
 | Michigan (**live**) | Every oil, gas and mineral well surface location (~93,000, nightly) with operator, type, status, depths, field, PRU | Production database is on EGLE's FTP site |
 | Manitoba (**live**) | Every well licence (~12,000) with status and a link to its scanned technical file | Full well database is an Oracle export on request |

@@ -3,7 +3,7 @@
 Every reader yields `Well` objects. To add a new source type, write a module
 with `read_layer(region, source, cfg)` and register it here.
 """
-from . import ab_st37, arcgis, csv_points, shapefile, tx_rrc, wfs
+from . import ab_st37, arcgis, csv_points, shapefile, socrata, tx_rrc, wfs
 
 READERS = {
     "arcgis": arcgis.read_layer,
@@ -12,4 +12,5 @@ READERS = {
     "ab_st37": ab_st37.read_layer,
     "tx_rrc": tx_rrc.read_layer,
     "wfs": wfs.read_layer,
+    "socrata": socrata.read_layer,
 }

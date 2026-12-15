@@ -83,9 +83,19 @@ NL_COLUMNS = [
     ("operator", "Operator", ""), ("days", "Days", "days"), ("oil", "Oil produced", "Sm³"), ("cond", "Condensate produced", "Sm³"),
     ("gas", "Gas produced", "10³ Sm³"), ("water", "Water produced", "Sm³"),
 ]
-COLUMNS = {"nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+NY_COLUMNS = [
+    ("ym", "Year", ""), ("sidetrack", "Sidetrack", ""), ("formation", "Producing formation", ""), ("status", "Status that year", ""),
+    ("operator", "Operator", ""), ("months", "Months producing", "months"), ("oil", "Oil produced", "bbl"),
+    ("gas", "Gas produced", "mcf"), ("water", "Water produced", "bbl"),
+]
+OH_COLUMNS = [
+    ("ym", "Year", ""), ("sidetrack", "Sidetrack", ""), ("formation", "Well name and number", ""), ("status", "Quarters reported", ""),
+    ("operator", "Owner", ""), ("days", "Days in production", "days"), ("oil", "Oil produced", "bbl"),
+    ("gas", "Gas produced", "mcf"), ("water", "Brine produced", "bbl"),
+]
+COLUMNS = {"oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
-PERIOD = {"nm_production": "year"}  # default: month
+PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
 
 
 def _num(v: str | None) -> int | float | None:
@@ -496,7 +506,88 @@ def _sync_nl(key: str, cfg: dict[str, Any], cache: Path, s: requests.Session) ->
     return {"changed_years": ["all"], "rows_processed": len(acc), "years": ["all"], "missing_years": []}
 
 
-SPLITTERS = {"bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+def _sync_ny(key: str, cfg: dict[str, Any], cache: Path, s: requests.Session) -> dict[str, Any]:
+    """New York DEC annual production per well (Socrata datasets: 1985-2000 and 2001 onward). Weekly."""
+    import datetime as _dt
+    from .adapters.socrata import rows as socrata_rows
+    stamp_p, out = cache / "fetched.json", cache / "all"
+    if stamp_p.exists() and out.exists():
+        age = (_dt.date.today() - _dt.date.fromisoformat(json.loads(stamp_p.read_text())["date"])).days
+        if age < cfg.get("refresh_days", 7):
+            return {"changed_years": [], "rows_processed": 0, "years": ["all"], "missing_years": []}
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    for ds in cfg["datasets"]:  # [{"url":..., "map": {api, year, oil, gas, water, months, form, status, op, sidetrack}}]
+        m = ds["map"]
+        for x in socrata_rows(ds["url"], s):
+            api, yr = str(x.get(m["api"]) or "").strip(), str(x.get(m["year"]) or "").strip()
+            if len(api) < 10 or not yr.isdigit():
+                continue
+            wid = f"US-NY:{api}"
+            w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+            op = str(x.get(m["op"]) or "").strip()
+            if op not in w["ops"]:
+                w["ops"].append(op)
+            w["rows"].append([int(yr) * 100, str(x.get(m.get("sidetrack", "")) or "").strip(), str(x.get(m["form"]) or "").strip(),
+                              str(x.get(m["status"]) or "").strip(), w["ops"].index(op), _num(x.get(m["months"])),
+                              _num(x.get(m["oil"])) if m.get("oil") else None, _num(x.get(m["gas"])), _num(x.get(m["water"])) if m.get("water") else None])
+            n += 1
+        time.sleep(1)
+    out.mkdir(parents=True, exist_ok=True)
+    for old in out.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out / f"{b}.json.gz").write_bytes(_gz(wells))
+    stamp_p.write_text(json.dumps({"date": _dt.date.today().isoformat()}))
+    return {"changed_years": ["all"], "rows_processed": n, "years": ["all"], "missing_years": []}
+
+
+def split_oh_year(data: bytes, out_dir: Path) -> int:
+    """ODNR yearly 'Horizontal and Vertical Production' workbook: one row per well (vertical) or per
+    quarter (horizontal); summed to one row per well and year."""
+    import openpyxl
+    wb = openpyxl.load_workbook(io.BytesIO(data), read_only=True)
+    it = wb[wb.sheetnames[0]].iter_rows(values_only=True)
+    head = [str(h or "").strip().lower() for h in next(it)]
+    ix = lambda *names: next(i for i, h in enumerate(head) if any(h.startswith(n) for n in names))  # noqa: E731
+    c_api, c_yr, c_q, c_own = ix("api"), ix("production year", "year"), ix("quarter"), ix("owner")
+    c_nm, c_oil, c_gas, c_wat, c_days = ix("well name"), ix("oil"), ix("gas"), ix("brine", "water"), ix("days")
+    acc: dict[tuple[str, int], list[Any]] = {}
+    ops: dict[str, list[str]] = {}
+    for r in it:
+        if not r or r[c_api] in (None, ""):
+            continue
+        api = re.sub(r"\D", "", str(r[c_api]).split(".")[0])
+        if len(api) < 10 or not str(r[c_yr] or "").strip().isdigit():
+            continue
+        api = api.ljust(14, "0")
+        wid, yr = f"US-OH:{api}", int(r[c_yr])
+        op = str(r[c_own] or "").strip()
+        ol = ops.setdefault(wid, [])
+        if op not in ol:
+            ol.append(op)
+        row = acc.get((wid, yr))
+        if row is None:
+            row = acc[(wid, yr)] = [yr * 100, "", str(r[c_nm] or "").strip(), "", ol.index(op), 0, 0, 0, 0]
+        q = str(r[c_q] or "").strip()
+        if q not in ("", "n/a"):
+            row[3] = ",".join(sorted(set(filter(None, row[3].split(","))) | {f"Q{q}"}))
+        for col, c in ((5, c_days), (6, c_oil), (7, c_gas), (8, c_wat)):
+            v = _num(None if r[c] is None else str(r[c]))
+            if v is not None:
+                row[col] = round(row[col] + v, 3)
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    for (wid, _), row in acc.items():
+        buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": ops[wid], "rows": []})["rows"].append(row)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return len(acc)
+
+
+SPLITTERS = {"oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,
@@ -507,6 +598,9 @@ def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path
     cache = cache_root / key.replace(":", "__")
     if cfg["type"] == "ab_production":
         return _sync_ab(key, cfg, cache, s)
+    if cfg["type"] == "ny_production":
+        cache.mkdir(parents=True, exist_ok=True)
+        return _sync_ny(key, cfg, cache, s)
     if cfg["type"] == "nl_production":
         cache.mkdir(parents=True, exist_ok=True)
         return _sync_nl(key, cfg, cache, s)
