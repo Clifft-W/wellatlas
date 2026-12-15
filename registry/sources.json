@@ -3813,9 +3813,48 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Monthly production per lease and completion (OGOR-A) from 1996, by lease from 1947",
-          "format": "Delimited text (BSEE)",
-          "url": "https://www.data.boem.gov/Main/Production.aspx"
+          "description": "Monthly oil, gas, water and injection per completion (OGOR-A) from 1996, keyed by API number",
+          "format": "Delimited text per year (BSEE)",
+          "url": "https://www.data.boem.gov/Main/OGOR-A.aspx",
+          "update_frequency": "monthly",
+          "adapter": {
+            "type": "ocs_production",
+            "for_source": "US-OCS:gulf",
+            "year_urls": {
+              "1996": "https://www.data.boem.gov/Production/Files/ogora1996delimit.zip",
+              "1997": "https://www.data.boem.gov/Production/Files/ogora1997delimit.zip",
+              "1998": "https://www.data.boem.gov/Production/Files/ogora1998delimit.zip",
+              "1999": "https://www.data.boem.gov/Production/Files/ogora1999delimit.zip",
+              "2000": "https://www.data.boem.gov/Production/Files/ogora2000delimit.zip",
+              "2001": "https://www.data.boem.gov/Production/Files/ogora2001delimit.zip",
+              "2002": "https://www.data.boem.gov/Production/Files/ogora2002delimit.zip",
+              "2003": "https://www.data.boem.gov/Production/Files/ogora2003delimit.zip",
+              "2004": "https://www.data.boem.gov/Production/Files/ogora2004delimit.zip",
+              "2005": "https://www.data.boem.gov/Production/Files/ogora2005delimit.zip",
+              "2006": "https://www.data.boem.gov/Production/Files/ogora2006delimit.zip",
+              "2007": "https://www.data.boem.gov/Production/Files/ogora2007delimit.zip",
+              "2008": "https://www.data.boem.gov/Production/Files/ogora2008delimit.zip",
+              "2009": "https://www.data.boem.gov/Production/Files/ogora2009delimit.zip",
+              "2010": "https://www.data.boem.gov/Production/Files/ogora2010delimit.zip",
+              "2011": "https://www.data.boem.gov/Production/Files/ogora2011delimit.zip",
+              "2012": "https://www.data.boem.gov/Production/Files/ogora2012delimit.zip",
+              "2013": "https://www.data.boem.gov/Production/Files/ogora2013delimit.zip",
+              "2014": "https://www.data.boem.gov/Production/Files/ogora2014delimit.zip",
+              "2015": "https://www.data.boem.gov/Production/Files/ogora2015delimit.zip",
+              "2016": "https://www.data.boem.gov/Production/Files/ogora2016delimit.zip",
+              "2017": "https://www.data.boem.gov/Production/Files/ogora2017delimit.zip",
+              "2018": "https://www.data.boem.gov/Production/Files/ogora2018delimit.zip",
+              "2019": "https://www.data.boem.gov/Production/Files/ogora2019delimit.zip",
+              "2020": "https://www.data.boem.gov/Production/Files/ogora2020delimit.zip",
+              "2021": "https://www.data.boem.gov/Production/Files/ogora2021delimit.zip",
+              "2022": "https://www.data.boem.gov/Production/Files/ogora2022delimit.zip",
+              "2023": "https://www.data.boem.gov/Production/Files/ogora2023delimit.zip",
+              "2024": "https://www.data.boem.gov/Production/Files/ogora2024delimit.zip",
+              "2025": "https://www.data.boem.gov/Production/Files/ogora2025delimit.zip",
+              "2026": "https://www.data.boem.gov/Production/Files/ogora2026delimit.zip"
+            },
+            "refresh_days": 7
+          }
         }
       ],
       "missing": [
@@ -3827,18 +3866,18 @@
           "where": "https://www.data.boem.gov/Well/Borehole/Default.aspx"
         },
         {
-          "kind": "production",
-          "reason": "WellAtlas doesn't load BSEE's OGOR production yet; it is reported by lease and completion, monthly.",
-          "how_to_get": "Download OGOR-A from the BOEM Data Center production page and filter by API number.",
-          "price": "Free",
-          "where": "https://www.data.boem.gov/Main/Production.aspx"
-        },
-        {
           "kind": "logs",
           "reason": "Well logs, directional surveys and paleo reports are released through BSEE's file request system, not as bulk files.",
           "how_to_get": "Request files per well through the Well Data Query / File Request System.",
           "price": "Free",
           "where": "https://www.data.boem.gov/Other/FileRequestSystem/WellData.aspx"
+        },
+        {
+          "kind": "production",
+          "reason": "Production per completion before 1996 is only reported by lease (OGOR-A files for 1947-1995 are lease-level), so older well histories are incomplete.",
+          "how_to_get": "Use the 1947-1995 OGOR-A lease files on the BOEM Data Center and the lease number shown on the well.",
+          "price": "Free",
+          "where": "https://www.data.boem.gov/Main/OGOR-A.aspx"
         }
       ]
     },

@@ -93,7 +93,12 @@ OH_COLUMNS = [
     ("operator", "Owner", ""), ("days", "Days in production", "days"), ("oil", "Oil produced", "bbl"),
     ("gas", "Gas produced", "mcf"), ("water", "Brine produced", "bbl"),
 ]
-COLUMNS = {"oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+OCS_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Completion", ""), ("formation", "Field", ""), ("status", "Well status code", ""),
+    ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "bbl"),
+    ("gas", "Gas produced", "mcf"), ("water", "Water produced", "bbl"), ("water_inj", "Injected", "bbl"),
+]
+COLUMNS = {"ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
 
@@ -587,7 +592,37 @@ def split_oh_year(data: bytes, out_dir: Path) -> int:
     return len(acc)
 
 
-SPLITTERS = {"oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+def split_ocs_ogora(data: bytes, out_dir: Path) -> int:
+    """BSEE OGOR-A (one zipped, quoted delimited text per year): monthly oil, gas, water and injection per
+    completion, keyed by the 12-digit API (with sidetrack) that the borehole file uses too."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    name = next(n for n in z.namelist() if n.lower().endswith(".txt"))
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    with z.open(name) as fh:
+        for x in csv.reader(io.TextIOWrapper(fh, encoding="latin-1")):
+            if len(x) < 16:
+                continue
+            api, ym = x[8].strip(), x[2].strip()
+            if len(api) < 10 or len(ym) != 6 or not ym.isdigit():
+                continue
+            wid = f"US-OCS:{api}"
+            w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+            op = x[12].strip()
+            if op not in w["ops"]:
+                w["ops"].append(op)
+            w["rows"].append([int(ym), x[1].strip(), x[13].strip(), x[9].strip(), w["ops"].index(op),
+                              _num(x[3]), _num(x[5]), _num(x[6]), _num(x[7]), _num(x[14])])
+            n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,
@@ -611,6 +646,11 @@ def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path
     for name, url in sorted(files.items()):
         data = fetch_if_changed(url, cache, s)
         if data is None:
+            continue
+        if url.lower().endswith(".zip") and data[:2] != b"PK":
+            # e.g. BSEE answers 200 with an HTML page for a year it hasn't published yet
+            forget(url, cache)
+            log.info("%s %s: not published yet (got a web page, not a zip)", key, name)
             continue
         try:
             n = split(data, cache / str(name))
