@@ -1,3 +1,4 @@
+import re
 import json
 from pathlib import Path
 
@@ -38,6 +39,10 @@ class FakeArcGIS:
             if "objectIds" in params:
                 ids = {int(x) for x in params["objectIds"].split(",")}
                 return FakeResp({"features": [f for f in self.feats if f["attributes"]["OBJECTID"] in ids]})
+            m = re.search(r"OBJECTID >= (\d+) AND OBJECTID <= (\d+)", params.get("where", ""))
+            if m:  # ID-range page
+                lo, hi = int(m.group(1)), int(m.group(2))
+                return FakeResp({"features": [f for f in self.feats if lo <= f["attributes"]["OBJECTID"] <= hi]})
             off, n = params["resultOffset"], params["resultRecordCount"]
             return FakeResp({"features": self.feats[off:off + n]})
         return FakeResp({"maxRecordCount": 2, "advancedQueryCapabilities": {"supportsPagination": self.paginate},

@@ -2358,14 +2358,49 @@
       "iso": "AU",
       "agency": "NOPTA, Geoscience Australia and WA DEMIRS, through NOPIMS",
       "homepage": "https://www.ga.gov.au/nopims",
-      "status": "planned",
+      "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-15",
       "verified_from": [
         "https://nopta.gov.au/maps-and-public-data/nopims-info.html",
-        "https://ga.gov.au/about/projects/resources/the-repository"
+        "https://ga.gov.au/about/projects/resources/the-repository",
+        "https://data.gov.au/data/dataset/0abb6828-2af5-457c-9445-820a366ffb55",
+        "https://services.ga.gov.au/gis/boreholes/ows?service=WFS&request=GetCapabilities"
       ],
       "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Petroleum wells from Geoscience Australia's national borehole database (compiled from state, NT and Commonwealth regulators): name, operator, purpose (exploration, appraisal, development), status, drilling dates, rig, length, elevation, basin, custodian, which observations and analyses exist, and a link to GA's borehole report (offshore)",
+          "format": "OGC WFS (Geoscience Australia)",
+          "update_frequency": "as GA updates its borehole database",
+          "url": "https://services.ga.gov.au/gis/boreholes/ows",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://services.ga.gov.au/gis/boreholes/ows",
+            "type_name": "bh:Boreholes",
+            "cql_filter": "PURPOSE LIKE 'petroleum%' AND STARTPOINT = 'offshore'",
+            "sort_by": "ENO",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "url_field": "BOREHOLE_REPORT_URI",
+            "layer": "wells_offshore",
+            "fields": {
+              "native_id": "ENO",
+              "name": "NAME",
+              "operator": "OPERATOR",
+              "status": "STATUS",
+              "well_type": "PURPOSE",
+              "spud_date": "DRILLSTARTDATE",
+              "total_depth": "BOREHOLELENGTH_M",
+              "county": "STATE",
+              "field_name": "GEOLOGICAL_PROVINCES"
+            },
+            "status_categories": {
+              "unknown": "other"
+            }
+          }
+        },
         {
           "kind": "locations",
           "access": "free",
@@ -2396,20 +2431,64 @@
       "name": "Australia: onshore states",
       "level": "country",
       "iso": "AU",
-      "agency": "State geological surveys (WA, SA, QLD, NSW, VIC, NT)",
-      "homepage": null,
-      "status": "unknown",
-      "verification": "unverified",
-      "last_verified": null,
-      "verified_from": [],
-      "datasets": [],
+      "agency": "Geoscience Australia (compiled from state and NT regulators)",
+      "homepage": "https://portal.ga.gov.au/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://data.gov.au/data/dataset/0abb6828-2af5-457c-9445-820a366ffb55",
+        "https://services.ga.gov.au/gis/boreholes/ows?service=WFS&request=GetCapabilities"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Petroleum wells from Geoscience Australia's national borehole database (compiled from state, NT and Commonwealth regulators): name, operator, purpose (exploration, appraisal, development), status, drilling dates, rig, length, elevation, basin, custodian, which observations and analyses exist, and a link to GA's borehole report (onshore)",
+          "format": "OGC WFS (Geoscience Australia)",
+          "update_frequency": "as GA updates its borehole database",
+          "url": "https://services.ga.gov.au/gis/boreholes/ows",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://services.ga.gov.au/gis/boreholes/ows",
+            "type_name": "bh:Boreholes",
+            "cql_filter": "PURPOSE LIKE 'petroleum%' AND STARTPOINT = 'onshore'",
+            "sort_by": "ENO",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "url_field": "BOREHOLE_REPORT_URI",
+            "layer": "wells_onshore",
+            "fields": {
+              "native_id": "ENO",
+              "name": "NAME",
+              "operator": "OPERATOR",
+              "status": "STATUS",
+              "well_type": "PURPOSE",
+              "spud_date": "DRILLSTARTDATE",
+              "total_depth": "BOREHOLELENGTH_M",
+              "county": "STATE",
+              "field_name": "GEOLOGICAL_PROVINCES"
+            },
+            "status_categories": {
+              "unknown": "other"
+            }
+          }
+        }
+      ],
       "missing": [
         {
           "kind": "locations",
-          "reason": "Onshore petroleum data is held by each state, and these sources have not been researched yet.",
-          "how_to_get": "Check each state's geological survey portal.",
-          "price": "Not yet researched",
-          "where": null
+          "reason": "GA's compilation can lag the state registers, and some state-held details (current status, production) aren't in it.",
+          "how_to_get": "Check the state register for the latest: WA (WAPIMS), SA (SARIG), QLD (GSQ Open Data Portal), NSW (DIGS), VIC (GSV), NT (GEMIS).",
+          "price": "Free",
+          "where": "https://portal.ga.gov.au/"
+        },
+        {
+          "kind": "production",
+          "reason": "Australia doesn't publish per-well production nationally; states publish field or lease totals.",
+          "how_to_get": "See each state's production statistics (e.g. QLD petroleum production, SA SARIG).",
+          "price": "Free",
+          "where": "https://www.energy.gov.au/data"
         }
       ]
     },
@@ -3928,6 +4007,129 @@
           "how_to_get": "See DEP's Oil and Gas Program production reports.",
           "price": "Free",
           "where": "https://floridadep.gov/water/oil-gas"
+        }
+      ]
+    },
+    {
+      "id": "US-MS",
+      "name": "Mississippi, USA",
+      "level": "subdivision",
+      "iso": "US-MS",
+      "agency": "Mississippi State Oil and Gas Board (MSOGB), published by MARIS (University of Mississippi)",
+      "homepage": "https://www.ogb.state.ms.us/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://gis.mississippi.edu/server/rest/services/UtilityTelecom/MS_Oil_n_Gas_Board_Wells_July_2025/MapServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Mississippi oil and gas wells (about 25,000) as of July 2025: API, well name, type and status",
+          "format": "ArcGIS MapServer (MARIS)",
+          "update_frequency": "yearly snapshot",
+          "url": "https://gis.mississippi.edu/server/rest/services/UtilityTelecom/MS_Oil_n_Gas_Board_Wells_July_2025/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.mississippi.edu/server/rest/services/UtilityTelecom/MS_Oil_n_Gas_Board_Wells_July_2025/MapServer/0",
+            "layer": "wells",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "API",
+              "name": "DispName",
+              "status": "statdesc",
+              "well_type": "typedesc"
+            },
+            "fallback_id_field": "PKey"
+          }
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly production per well through MSOGB's online well data",
+          "format": "Web app",
+          "url": "https://www.ogb.state.ms.us/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "headers",
+          "reason": "The public map layer is a yearly snapshot (July 2025) with only API, name, type and status; operator, dates and depths are in MSOGB's own database.",
+          "how_to_get": "Look the API number up in MSOGB's online well search.",
+          "price": "Free",
+          "where": "https://www.ogb.state.ms.us/"
+        },
+        {
+          "kind": "production",
+          "reason": "MSOGB publishes production only through its online search, not as a bulk file.",
+          "how_to_get": "Use MSOGB's online production lookup by API number.",
+          "price": "Free",
+          "where": "https://www.ogb.state.ms.us/"
+        }
+      ]
+    },
+    {
+      "id": "US-MO",
+      "name": "Missouri, USA",
+      "level": "subdivision",
+      "iso": "US-MO",
+      "agency": "Missouri Department of Natural Resources, Oil and Gas Council",
+      "homepage": "https://dnr.mo.gov/land-geology/businesses-landowners-permittees/permits/oil-gas",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
+      "verified_from": [
+        "https://gis.dnr.mo.gov/host/rest/services/geology/oil_gas_wells/MapServer",
+        "https://gis.dnr.mo.gov/host/rest/services/geology/oil_gas_wells/MapServer/0"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Permitted Missouri oil and gas wells not under confidentiality (about 10,000): API, operator, lease and well name, type, status and dates, permit and spud dates, legal location, elevation, total depth, formation, field/pool, and links to permit, downhole and stratigraphy records",
+          "format": "ArcGIS MapServer (MoDNR)",
+          "update_frequency": "regularly",
+          "url": "https://gis.dnr.mo.gov/host/rest/services/geology/oil_gas_wells/MapServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.dnr.mo.gov/host/rest/services/geology/oil_gas_wells/MapServer/0",
+            "layer": "wells",
+            "depth_unit": "ft",
+            "refresh_days": 7,
+            "name_fields": [
+              "LEASE",
+              "WELL_NAME"
+            ],
+            "fields": {
+              "native_id": "API_NUMBER",
+              "operator": "OPERATOR",
+              "status": "STATUS",
+              "well_type": "WELL_TYPE",
+              "spud_date": "SPUD_DATE",
+              "total_depth": "TOTAL_DPTH",
+              "county": "COUNTY",
+              "field_name": "FIELD_POOL"
+            },
+            "fallback_id_field": "OBJECTID"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "production",
+          "reason": "Missouri publishes production as yearly totals in reports, not per well in bulk.",
+          "how_to_get": "See MoDNR's oil and gas production reports.",
+          "price": "Free",
+          "where": "https://dnr.mo.gov/land-geology/businesses-landowners-permittees/permits/oil-gas"
+        },
+        {
+          "kind": "locations",
+          "reason": "Wells still under confidentiality rules aren't published.",
+          "how_to_get": "They appear once the confidentiality period ends.",
+          "price": "Free",
+          "where": "https://dnr.mo.gov/"
         }
       ]
     }

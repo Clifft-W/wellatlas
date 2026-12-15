@@ -23,6 +23,8 @@ def read_layer(region: str, source: str, cfg: dict[str, Any],
     while True:
         params = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": cfg["type_name"],
                   "outputFormat": "application/json", "srsName": "EPSG:4326", "count": PAGE, "startIndex": start}
+        if cfg.get("cql_filter"):  # GeoServer filter, e.g. "PURPOSE LIKE 'petroleum%'"
+            params["cql_filter"] = cfg["cql_filter"]
         if cfg.get("sort_by"):  # stable paging on servers that need it
             params["sortBy"] = cfg["sort_by"]
         r = s.get(cfg["url"], timeout=300, params=params)

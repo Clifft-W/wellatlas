@@ -78,10 +78,13 @@ class ArcGISLayer:
         else:
             ids = self._get("/query", where=where, returnIdsOnly="true").get("objectIds") or []
             ids.sort()
+            oid = self._oid_field()
             for i in range(0, len(ids), size):
                 chunk = ids[i:i + size]
-                d = self._get("/query", objectIds=",".join(map(str, chunk)), outFields="*",
-                              outSR=4326, returnGeometry="true")
+                # An ID range instead of a list of IDs: same rows (ids holds every match), but a
+                # short URL; some servers answer 404 to a 2,000-ID query string.
+                d = self._get("/query", where=f"({where}) AND {oid} >= {chunk[0]} AND {oid} <= {chunk[-1]}",
+                              outFields="*", outSR=4326, returnGeometry="true")
                 yield from d.get("features", [])
                 time.sleep(self.delay)
 
