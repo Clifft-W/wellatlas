@@ -8,6 +8,10 @@ on:
         description: "ftp:// directory to list (Michigan EGLE or New Mexico OCD)"
         required: true
         default: "ftp://ftp.egle.state.mi.us/geowebface"
+      command:
+        description: "ls (list a directory) or cat (print a small text file)"
+        required: false
+        default: "ls"
       depth:
         description: "How many levels down"
         required: false
@@ -23,10 +27,11 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: List
-        env: { URL: "${{ inputs.url }}", DEPTH: "${{ inputs.depth }}" }
+        env: { URL: "${{ inputs.url }}", DEPTH: "${{ inputs.depth }}", CMD: "${{ inputs.command }}" }
         run: |
           case "$URL" in
             ftp://ftp.egle.state.mi.us/*|ftp://164.64.106.6/*) ;;
             *) echo "::error::Only the Michigan EGLE and New Mexico OCD FTP servers are allowed"; exit 1;;
           esac
-          cd etl && python -m wellatlas_etl.ftp ls "$URL" "$DEPTH"
+          case "$CMD" in ls|cat) ;; *) echo "::error::command must be ls or cat"; exit 1;; esac
+          cd etl && python -m wellatlas_etl.ftp "$CMD" "$URL" "$DEPTH"

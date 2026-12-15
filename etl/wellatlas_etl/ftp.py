@@ -29,9 +29,23 @@ def listing(url: str, depth: int = 2) -> list[tuple[str, str, str]]:
     def walk(path: str, d: int) -> None:
         try:
             entries = list(f.mlsd(path, facts=["type", "size", "modify"]))
-        except ftplib.error_perm:  # server without MLSD: names only
-            for name in f.nlst(path):
-                out.append((name, "?", ""))
+        except ftplib.error_perm:  # server without MLSD (e.g. IIS): parse a plain LIST
+            lines: list[str] = []
+            f.cwd(path)
+            f.retrlines("LIST", lines.append)
+            for ln in lines:
+                parts = ln.split(None, 3)  # IIS/DOS style: date time <DIR>|size name
+                if len(parts) == 4 and (parts[2] == "<DIR>" or parts[2].isdigit()):
+                    name, is_dir, size, mod = parts[3], parts[2] == "<DIR>", parts[2], f"{parts[0]} {parts[1]}"
+                else:  # unix style
+                    bits = ln.split(None, 8)
+                    if len(bits) < 9:
+                        continue
+                    name, is_dir, size, mod = bits[8], ln.startswith("d"), bits[4], " ".join(bits[5:8])
+                p = f"{path.rstrip('/')}/{name}"
+                out.append((p, "<dir>" if is_dir else size, mod))
+                if is_dir and d > 0:
+                    walk(p, d - 1)
             return
         for name, facts in entries:
             if name in (".", ".."):
@@ -78,5 +92,7 @@ if __name__ == "__main__":
     if len(sys.argv) >= 3 and sys.argv[1] == "ls":
         for p, size, mod in listing(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 2):
             print(f"{mod:14} {size:>12}  {p}")
+    elif len(sys.argv) >= 3 and sys.argv[1] == "cat":  # small text files only (READMEs, notices)
+        print(fetch(sys.argv[2], max_bytes=200_000).decode("utf-8", "replace"))
     else:
         print("usage: python -m wellatlas_etl.ftp ls ftp://host/dir [depth]")
