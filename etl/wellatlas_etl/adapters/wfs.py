@@ -20,6 +20,7 @@ def read_layer(region: str, source: str, cfg: dict[str, Any],
     s = session or requests.Session()
     s.headers["User-Agent"] = UA
     start = 0
+    seen: set[str] = set()
     while True:
         params = {"service": "WFS", "version": "2.0.0", "request": "GetFeature", "typeNames": cfg["type_name"],
                   "outputFormat": "application/json", "srsName": "EPSG:4326", "count": PAGE, "startIndex": start}
@@ -40,6 +41,10 @@ def read_layer(region: str, source: str, cfg: dict[str, Any],
             w = build_well(region, source, f.get("properties") or {}, cfg["fields"], {}, lat, lon,
                            source_url=(f.get("properties") or {}).get(cfg.get("url_field", "")) or cfg.get("page_url"))
             if w:
+                if cfg.get("skip_duplicates"):  # a few publishers list the same well twice: keep the first
+                    if w.id in seen:
+                        continue
+                    seen.add(w.id)
                 apply_codes(w, cfg)
                 yield w
         if len(feats) < PAGE:

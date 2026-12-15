@@ -2499,14 +2499,41 @@
       "iso": "NZ",
       "agency": "New Zealand Petroleum & Minerals (NZP&M)",
       "homepage": "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue",
-      "status": "planned",
+      "status": "partial",
       "verification": "verified",
-      "last_verified": "2026-12-10",
+      "last_verified": "2026-12-15",
       "verified_from": [
         "https://www.nzpam.govt.nz/maps-geoscience/geodata-catalogue",
-        "https://nzpam.govt.nz/our-industry/nz-petroleum/petroleum-data/"
+        "https://nzpam.govt.nz/our-industry/nz-petroleum/petroleum-data/",
+        "https://gis.nzpam.govt.nz/server/rest/services/Public/GeodataCatalogue_Layers/FeatureServer/4"
       ],
       "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every New Zealand petroleum well in NZP&M's Geodata Catalogue (about 1,300): name, UWI, permit, operator, purpose, public status and result, start/end dates, total depth, elevation and reference, sidetrack, prospect/field, and whether it's open-file",
+          "format": "ArcGIS FeatureServer (NZP&M)",
+          "update_frequency": "monthly",
+          "url": "https://gis.nzpam.govt.nz/server/rest/services/Public/GeodataCatalogue_Layers/FeatureServer/4",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://gis.nzpam.govt.nz/server/rest/services/Public/GeodataCatalogue_Layers/FeatureServer/4",
+            "layer": "wells",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "UWI",
+              "name": "Title",
+              "operator": "Operator",
+              "status": "Status_Public",
+              "well_type": "Purpose",
+              "spud_date": "Start_Date",
+              "total_depth": "Total_Depth_Public",
+              "field_name": "Prospect_Field"
+            },
+            "fallback_id_field": "OBJECTID"
+          }
+        },
         {
           "kind": "headers",
           "access": "free",
@@ -2529,6 +2556,13 @@
           "how_to_get": "Wait for release. Some items are offline only and must be requested by email.",
           "price": "Free",
           "where": "https://nzpam.govt.nz/our-industry/nz-petroleum/petroleum-data/"
+        },
+        {
+          "kind": "production",
+          "reason": "New Zealand publishes production by field, not by well.",
+          "how_to_get": "See MBIE's petroleum production statistics by field.",
+          "price": "Free",
+          "where": "https://www.mbie.govt.nz/building-and-energy/energy-and-natural-resources/energy-statistics-and-modelling/energy-statistics/oil-statistics"
         }
       ]
     },
@@ -2584,14 +2618,110 @@
       "iso": "BR",
       "agency": "Agência Nacional do Petróleo (ANP)",
       "homepage": "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos",
-      "status": "planned",
-      "verification": "partial",
-      "last_verified": "2026-12-10",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-15",
       "verified_from": [
         "https://www.gov.br/anp/pt-br/centrais-de-conteudo/publicacoes/boletins-anp/boletins/bdt/2023/boletimdadostecnicos36setout2023.pdf",
-        "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/gcep/metadados-indicios-hidrocarbonetos-constatados.pdf/@@download/file"
+        "https://www.gov.br/anp/pt-br/centrais-de-conteudo/dados-abertos/arquivos/gcep/metadados-indicios-hidrocarbonetos-constatados.pdf/@@download/file",
+        "https://gishub.anp.gov.br/geoserver/BD_ANP/ows?service=WFS&request=GetCapabilities"
       ],
       "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Every E&P well in ANP's collection (about 31,000, public and still-confidential): well name, register number, operator, state, basin, block, field, onshore/offshore, type and category, result, situation, spud/end/completion dates, direction, depths, water depth, rig, formation at TD, and which data exists (logs, tests, cores, geochemistry, pre-salt)",
+          "format": "OGC WFS (ANP GISHub)",
+          "update_frequency": "monthly",
+          "url": "https://gishub.anp.gov.br/geoserver/BD_ANP/ows",
+          "adapter": {
+            "type": "wfs",
+            "url": "https://gishub.anp.gov.br/geoserver/BD_ANP/ows",
+            "type_name": "BD_ANP:POCOS_SIRGAS",
+            "layer": "wells",
+            "sort_by": "OGR_FID",
+            "depth_unit": "m",
+            "refresh_days": 7,
+            "fields": {
+              "native_id": "CADASTRO",
+              "name": "POCO",
+              "operator": "OPERADOR",
+              "status": "SITUACAO",
+              "well_type": "CATEGORIA",
+              "spud_date": "INICIO",
+              "total_depth": "PROF_MEDID",
+              "county": "ESTADO",
+              "field_name": "CAMPO"
+            },
+            "status_category_rules": [
+              [
+                "ABANDONADO TEMPORARIAMENTE",
+                "shut_in"
+              ],
+              [
+                "ABANDONADO/PARADO",
+                "shut_in"
+              ],
+              [
+                "ABANDONADO AGUARDANDO",
+                "shut_in"
+              ],
+              [
+                "ABANDONADO POR LOG",
+                "plugged"
+              ],
+              [
+                "PRODUZINDO",
+                "producing"
+              ],
+              [
+                "INJETANDO",
+                "injection"
+              ],
+              [
+                "DESCARTE",
+                "injection"
+              ],
+              [
+                "ABANDONADO",
+                "plugged"
+              ],
+              [
+                "ARRASADO",
+                "plugged"
+              ],
+              [
+                "FECHADO",
+                "shut_in"
+              ],
+              [
+                "EM PERFURA",
+                "drilling"
+              ],
+              [
+                "EM COMPLETA",
+                "drilling"
+              ],
+              [
+                "EM INTERVEN",
+                "shut_in"
+              ],
+              [
+                "EQUIPADO",
+                "shut_in"
+              ],
+              [
+                "DEVOLVIDO",
+                "other"
+              ],
+              [
+                "CAPTA",
+                "other"
+              ]
+            ],
+            "skip_duplicates": true
+          }
+        },
         {
           "kind": "headers",
           "access": "free",
@@ -2623,6 +2753,13 @@
           "how_to_get": "See ANP's 'Acesso aos dados técnicos' page.",
           "price": "Not yet researched",
           "where": "https://www.gov.br/anp/pt-br/assuntos/exploracao-e-producao-de-oleo-e-gas/dados-tecnicos/acesso-aos-dados-tecnicos"
+        },
+        {
+          "kind": "production",
+          "reason": "ANP publishes monthly production per well only through its interactive CDP query, not as a bulk file WellAtlas can load.",
+          "how_to_get": "Use ANP's CDP 'Consulta produção por poço' and export the well you need.",
+          "price": "Free",
+          "where": "https://cdp.anp.gov.br/ords/r/cdp_apex/consulta-dados-publicos-cdp/consulta-produção-por-poço"
         }
       ]
     },

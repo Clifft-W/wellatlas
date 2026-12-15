@@ -104,6 +104,8 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | Nebraska (**live**) | Every NOGCC well (~22,600, file updated daily) with operator, type, status, county, field, legal location, elevations | Production is by lease only, so it isn't attached to wells |
 | Indiana (**live**) | ~76,000 IGWS/DNR petroleum wells with operator, lease, status, county, injection and frac flags | No API, dates or depths in the public layer; production via DNR/PDMS |
 | Alaska (**live**) | ~11,300 AOGCC wells (exploration, development, injection, disposal, gas storage, geothermal) with API, permit, class and status | AOGCC's bulk production extracts refuse cloud downloads |
+| New Zealand (**live**) | Every NZP&M petroleum well (~1,300) with UWI, permit, operator, purpose, status, result, dates, depth | Production is published by field only |
+| Brazil (**live**) | Every E&P well in ANP's collection (~31,300, onshore and offshore incl. pre-salt) with operator, basin, block, field, type, result, situation, dates, depths, rig and data inventory | Per-well production only via ANP's interactive CDP query |
 | Ohio (**live**) | Every locatable well in ODNR's RBDMS (~239,000) with owner, status, formations, Utica/Marcellus flags | Yearly oil/gas/brine per well 2021–present from ODNR's yearly workbooks; ODNR's 2010–2020 file links are currently broken |
 | West Virginia (not yet) | WVDEP's free well layer (~115,000 wells) | Its server refuses cloud servers, so the scheduled sync can't load it |
 | Michigan (**live**) | Every oil, gas and mineral well surface location (~93,000, nightly) with operator, type, status, depths, field, PRU | Production database is on EGLE's FTP site |
