@@ -181,7 +181,8 @@ Never invent production numbers, dates, depths or operators. Quote field names w
   const citations = [
     well.source_url && { title: region?.agency || "Source record", url: well.source_url },
     ...passages.map((p) => ({ title: p.title, url: p.url })),
-    ...web.map((h, i) => ({ title: `W${i + 1}: ${h.title}`, url: h.url })),
+    // only the web sources the answer actually cites
+    ...web.map((h, i) => ({ title: `W${i + 1}: ${h.title}`, url: h.url })).filter((_, i) => (out.response || "").includes(`[W${i + 1}]`)),
     ...(region?.verified_from || []).slice(0, 2).map((u) => ({ title: new URL(u).hostname, url: u })),
   ].filter(Boolean).filter((c: any, i, a: any[]) => a.findIndex((x) => x.url === c.url) === i);
 

@@ -32,10 +32,17 @@ async function getJSON(url: string, init: RequestInit = {}, ms = 6000): Promise<
   return r.json();
 }
 
+const DOMAIN = /\b(oil|gas|petroleum|well|drill|formation|basin|field|shale|reservoir|frack|fracturing|pipeline|energy|geolog|play)/i;
+
 export async function wikipedia(q: string): Promise<WebHit[]> {
-  return cached(`wiki:${q}`, DAY, async () => {
-    const s = await getJSON(`https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=3&format=json&origin=*&srsearch=${encodeURIComponent(q)}`);
-    const ids: number[] = (s?.query?.search || []).map((x: any) => x.pageid);
+  return cached(`wiki2:${q}`, DAY, async () => {
+    const search = async (term: string) => (await getJSON(`https://en.wikipedia.org/w/api.php?action=query&list=search&srlimit=4&srprop=snippet&format=json&origin=*&srsearch=${encodeURIComponent(term)}`))?.query?.search || [];
+    // steer toward the oil and gas sense of a name (e.g. a field named after a person), else plain search
+    let found: any[] = DOMAIN.test(q) ? [] : await search(`${q} oil`);
+    if (!found.length) found = await search(q);
+    // keep pages whose title or snippet is about oil, gas or geology, unless that leaves nothing
+    const onTopic = found.filter((x: any) => DOMAIN.test(`${x.title} ${x.snippet}`));
+    const ids: number[] = (onTopic.length ? onTopic : found).slice(0, 3).map((x: any) => x.pageid);
     if (!ids.length) return [];
     const e = await getJSON(`https://en.wikipedia.org/w/api.php?action=query&prop=extracts|info&inprop=url&exintro=1&explaintext=1&exchars=1500&format=json&origin=*&pageids=${ids.join("|")}`);
     return ids.map((id) => e?.query?.pages?.[id]).filter((p: any) => p?.extract)
