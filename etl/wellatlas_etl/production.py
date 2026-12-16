@@ -168,7 +168,15 @@ def fetch_if_changed(url: str, cache: Path, session: requests.Session) -> bytes 
             h["If-None-Match"] = meta[url]["etag"]
         if meta[url].get("last_modified"):
             h["If-Modified-Since"] = meta[url]["last_modified"]
-    r = session.get(url, headers=h, timeout=600)
+    for attempt in range(3):  # a dropped connection mid-download (IncompleteRead) usually works on a retry
+        try:
+            r = session.get(url, headers=h, timeout=600)
+            break
+        except (requests.ConnectionError, requests.exceptions.ChunkedEncodingError):
+            if attempt == 2:
+                raise
+            log.warning("download interrupted, retrying: %s", url)
+            time.sleep(10 * (attempt + 1))
     if r.status_code == 304:
         return None
     if r.status_code == 404:
