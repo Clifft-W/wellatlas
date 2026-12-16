@@ -159,8 +159,11 @@ def _read_main(region: str, source: str, cfg: dict[str, Any],
     log.info("%s field map: %s", source, fmap)
     kind = "rig" if cfg.get("layer") == "rigs" else "well"
     seen: set[str] = set()
+    exclude = set(cfg.get("exclude_fields", []))  # columns known to be wrong in a republished copy
     for feat in layer.features(where=cfg.get("where", "1=1")):
         lat, lon = _point(feat.get("geometry"))
+        if exclude:
+            feat["attributes"] = {k: v for k, v in (feat.get("attributes") or {}).items() if k not in exclude}
         w = build_well(region, source, feat.get("attributes", {}), fmap, labels,
                        lat, lon, kind=kind, source_url=cfg["url"])
         if w:

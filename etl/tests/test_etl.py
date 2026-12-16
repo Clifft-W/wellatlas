@@ -369,3 +369,50 @@ def test_split_br_rates_to_monthly_volumes(tmp_path, monkeypatch):
     (w,) = [w for f in out.glob("*.json.gz") for w in json.loads(gzip.decompress(f.read_bytes())).values()]
     assert w["ops"] == ["Petrobras"]
     assert w["rows"][0] == [202312, "FPSO GUANABARA", "MERO", "Pre-salt", 0, 30.0, round(1000.5 * 31, 1), round(10 * 31 * 35.3147, 1), 77.5]
+
+
+def test_overpass_reader_maps_osm_tags(monkeypatch):
+    from wellatlas_etl.adapters import overpass
+    monkeypatch.setattr(overpass, "PAUSE", 0)
+    monkeypatch.setattr(overpass, "_run", {"queries": 0, "seconds": 0.0, "down": False})
+    class R:
+        status_code = 200
+        def raise_for_status(self): pass
+        def json(self): return {"elements": [
+            {"type": "node", "id": 5, "lat": 25.1, "lon": 49.2, "tags": {"man_made": "petroleum_well", "name": "Ghawar 1", "operator": "Saudi Aramco", "source": "bing"}},
+            {"type": "way", "id": 7, "center": {"lat": 10.2, "lon": -61.5}, "tags": {"disused:man_made": "petroleum_well", "ref": "FO-12"}},
+            {"type": "node", "id": 9, "tags": {"man_made": "petroleum_well"}}]}  # no position: skipped
+    class S:
+        headers = {}
+        def __init__(self): self.q = None
+        def post(self, url, data, timeout): self.q = data["data"]; return R()
+    s = S()
+    wells = list(overpass.read_layer("SA", "SA:osm", {"iso": "SA"}, session=s))
+    assert 'area["ISO3166-1"="SA"]' in s.q and "out center tags" in s.q
+    assert [w.native_id for w in wells] == ["node/5", "way/7"]
+    assert wells[0].name == "Ghawar 1" and wells[0].operator == "Saudi Aramco" and "source" not in wells[0].raw
+    assert wells[0].source_url == "https://www.openstreetmap.org/node/5"
+    assert wells[1].name == "FO-12" and wells[1].status.startswith("Disused")
+
+
+def test_overpass_defers_instead_of_failing(monkeypatch):
+    import pytest as _p
+    import requests as _rq
+    from wellatlas_etl.adapters import overpass
+    monkeypatch.setattr(overpass, "PAUSE", 0)
+    monkeypatch.setattr(overpass, "_run", {"queries": 0, "seconds": 0.0, "down": False})
+    class S:
+        headers = {}
+        calls = 0
+        def post(self, *a, **k):
+            S.calls += 1
+            raise _rq.ConnectionError("down")
+    with _p.raises(overpass.Deferred):
+        list(overpass.read_layer("RU", "RU:osm", {"iso": "RU"}, session=S()))
+    assert S.calls == 2 and overpass._run["down"]
+    with _p.raises(overpass.Deferred):  # the rest of the run doesn't even try
+        list(overpass.read_layer("SA", "SA:osm", {"iso": "SA"}, session=S()))
+    assert S.calls == 2
+    monkeypatch.setattr(overpass, "_run", {"queries": overpass.MAX_PER_RUN, "seconds": 0.0, "down": False})
+    with _p.raises(overpass.Deferred):
+        list(overpass.read_layer("SA", "SA:osm", {"iso": "SA"}, session=S()))

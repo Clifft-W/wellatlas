@@ -20,6 +20,7 @@ from pathlib import Path
 
 from . import production, registry
 from .adapters import READERS
+from .adapters.overpass import Deferred
 from .build import build_all
 
 DATA = Path(__file__).resolve().parents[2] / "data"
@@ -59,6 +60,9 @@ def cmd_sync(args: argparse.Namespace) -> int:
             tmp.replace(tmp.with_suffix(""))  # atomic swap: old data survives a failed run
             status[src.key] = {"ok": True, "count": n, "synced_at": started, "error": None}
             logging.info("%s: %d records", src.key, n)
+        except Deferred as e:  # waits for a later run; not a failure, old data (if any) kept
+            tmp.unlink(missing_ok=True)
+            logging.info("%s: deferred: %s", src.key, e)
         except Exception as e:  # noqa: BLE001 - keep going, record the failure
             failures += 1
             tmp.unlink(missing_ok=True)
