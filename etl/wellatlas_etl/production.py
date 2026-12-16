@@ -119,7 +119,12 @@ UT_COLUMNS = [
     ("operator", "Reporting operator", ""), ("days", "Days produced", "days"), ("oil", "Oil produced", "bbl"),
     ("gas", "Gas produced", "mcf"), ("water", "Water produced", "bbl"),
 ]
-COLUMNS = {"ut_production": UT_COLUMNS, "sd_production": SD_COLUMNS, "mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+FL_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Permit", ""), ("formation", "Field", ""), ("status", "Reported status", ""),
+    ("operator", "County", ""), ("days", "Days on", "days"), ("oil", "Oil produced", "bbl"),
+    ("gas", "Gas produced (units as reported by DEP)", ""), ("water", "Water produced", "bbl"),
+]
+COLUMNS = {"fl_production": FL_COLUMNS, "ut_production": UT_COLUMNS, "sd_production": SD_COLUMNS, "mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
 BASIS = {"ks_production": "lease", "mi_production": "lease"}  # default: well. "lease": every well on a lease shows the lease's totals
@@ -845,7 +850,45 @@ def split_ut(data: bytes, out_dir: Path) -> int:
     return len(latest)
 
 
-SPLITTERS = {"ut_production": split_ut, "sd_production": split_sd, "ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+def split_fl(data: bytes, out_dir: Path) -> int:
+    """Florida DEP historical individual well production: monthly oil, gas, water and days on per well since 1967.
+    The file names no operator, so the operator column carries the county."""
+    z = zipfile.ZipFile(io.BytesIO(data))
+    name = next(n for n in z.namelist() if n.lower().endswith((".txt", ".csv")))
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    with z.open(name) as fh:
+        rd = csv.reader(io.TextIOWrapper(fh, encoding="latin-1", newline=""))
+        ix = {h.strip(): i for i, h in enumerate(next(rd))}
+        need = max(ix.values())
+        for x in rd:
+            if len(x) <= need:
+                continue
+            api = x[ix["API_NO"]].strip()
+            m, _, rest = x[ix["REPORT_DATE"]].strip().partition("/")
+            yr = rest.rpartition("/")[2][:4]
+            if not api or not (m.isdigit() and yr.isdigit()) or not 1 <= int(m) <= 12:
+                continue
+            ym = int(yr) * 100 + int(m)
+            if ym > NOW_YM:
+                continue
+            wid = f"US-FL:{api}"
+            w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+            cty = x[ix["COUNTY"]].strip()
+            if cty not in w["ops"]:
+                w["ops"].append(cty)
+            w["rows"].append([ym, x[ix["PERMITNO"]].strip(), x[ix["OILFIELD"]].strip(), x[ix["STATUS"]].strip(), w["ops"].index(cty),
+                              _num(x[ix["DAYSON"]]), _num(x[ix["OIL"]]), _num(x[ix["GAS"]]), _num(x[ix["WATER"]])])
+            n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"fl_production": split_fl, "ut_production": split_ut, "sd_production": split_sd, "ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,

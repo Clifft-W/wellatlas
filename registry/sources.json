@@ -4359,7 +4359,8 @@
       "verification": "verified",
       "last_verified": "2026-12-15",
       "verified_from": [
-        "https://publicfiles.dep.state.fl.us/dwrm/oil_gas/data/O_G_WELLS_WEBSITE.xlsx"
+        "https://publicfiles.dep.state.fl.us/dwrm/oil_gas/data/O_G_WELLS_WEBSITE.xlsx",
+        "https://floridadep.gov/water/oil-gas/documents/historical-well-production-data-well"
       ],
       "datasets": [
         {
@@ -4424,17 +4425,25 @@
               "JUNKED": "Junked"
             }
           }
-        }
-      ],
-      "missing": [
+        },
         {
           "kind": "production",
-          "reason": "Florida's monthly production is published by DEP as separate reports, which WellAtlas doesn't load yet.",
-          "how_to_get": "See DEP's Oil and Gas Program production reports.",
-          "price": "Free",
-          "where": "https://floridadep.gov/water/oil-gas"
+          "access": "free",
+          "description": "Monthly oil, gas and water and days on per well since 1967, with field, permit and reported status",
+          "format": "Zipped CSV (DEP Oil and Gas Program)",
+          "update_frequency": "monthly",
+          "url": "https://floridadep.gov/water/oil-gas/documents/historical-well-production-data-well",
+          "adapter": {
+            "type": "fl_production",
+            "file_urls": {
+              "all": "https://floridadep.gov/sites/default/files/FLORIDA_OG_INDIVIDUAL_WELL_PRODUCTION_DATA_HISTORICAL_10.zip"
+            },
+            "for_source": "US-FL:wells",
+            "refresh_days": 7
+          }
         }
-      ]
+      ],
+      "missing": []
     },
     {
       "id": "US-MS",
