@@ -124,7 +124,12 @@ FL_COLUMNS = [
     ("operator", "County", ""), ("days", "Days on", "days"), ("oil", "Oil produced", "bbl"),
     ("gas", "Gas produced (units as reported by DEP)", ""), ("water", "Water produced", "bbl"),
 ]
-COLUMNS = {"fl_production": FL_COLUMNS, "ut_production": UT_COLUMNS, "sd_production": SD_COLUMNS, "mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+WV_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Reporting operator", ""), ("formation", "Well type", ""), ("status", "County", ""),
+    ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil", "bbl"),
+    ("gas", "Gas", "mcf"), ("water", "Water", "bbl"),
+]
+COLUMNS = {"wv_production": WV_COLUMNS, "fl_production": FL_COLUMNS, "ut_production": UT_COLUMNS, "sd_production": SD_COLUMNS, "mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
 BASIS = {"ks_production": "lease", "mi_production": "lease"}  # default: well. "lease": every well on a lease shows the lease's totals
@@ -888,7 +893,85 @@ def split_fl(data: bytes, out_dir: Path) -> int:
     return n
 
 
-SPLITTERS = {"fl_production": split_fl, "ut_production": split_ut, "sd_production": split_sd, "ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+_WV_IDS: dict[str, str] = {}
+_MON = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"]
+
+
+def _wv_ids(data_root: Path) -> dict[str, str]:
+    """10-digit API -> WellAtlas id for West Virginia (NETL ids carry a sidetrack/event suffix: 47-039-02482-00-00)."""
+    if not _WV_IDS:
+        raw = data_root / "raw" / "US-WV__wells.ndjson"
+        if raw.exists():
+            with raw.open(encoding="utf-8") as fh:
+                for line in fh:
+                    i = line.find('"id": "')
+                    if i < 0:
+                        continue
+                    wid = line[i + 7:line.index('"', i + 7)]
+                    api = "".join(c for c in wid.partition(":")[2] if c.isdigit())[:10]
+                    if len(api) == 10 and (api not in _WV_IDS or wid < _WV_IDS[api]):
+                        _WV_IDS[api] = wid  # "-00-00" sorts first, so the original hole wins
+        _WV_IDS["__loaded__"] = ""
+    return _WV_IDS
+
+
+def split_wv(data: bytes, out_dir: Path) -> int:
+    """WVDEP yearly production workbooks (2010 on): one row per well and reporting operator, with monthly gas,
+    oil, water and NGL columns. Wells are matched to the map by their 10-digit API."""
+    import openpyxl
+    if data[:2] == b"PK" and not any(n.startswith("xl/") for n in zipfile.ZipFile(io.BytesIO(data)).namelist()):
+        z = zipfile.ZipFile(io.BytesIO(data))  # a zip holding the workbook
+        data = z.read(next(n for n in z.namelist() if n.lower().endswith(".xlsx")))
+    ids = _wv_ids(out_dir.parents[3])
+    ws = openpyxl.load_workbook(io.BytesIO(data), read_only=True, data_only=True).worksheets[0]
+    it = ws.iter_rows(values_only=True)
+    head = [str(h or "").strip().lower().replace(" ", "_") for h in next(it)]
+    ix = {h: i for i, h in enumerate(head)}
+    col = lambda *names: next((ix[n] for n in names if n in ix), None)  # noqa: E731
+    c_year, c_api, c_cty = col("year", "prod_year"), col("api"), col("county")
+    c_rp, c_op, c_type = col("reporting_rp", "reporting_operator"), col("operator"), col("well_type")
+    months = {prod: [col(f"{m}_{prod}") for m in _MON] for prod in ("gas", "oil", "water")}
+    if c_year is None or c_api is None or months["gas"][0] is None:
+        raise ValueError(f"unexpected WV production header: {head[:12]}")
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    v = lambda r, c: _num(str(r[c])) if c is not None and c < len(r) and r[c] is not None else None  # noqa: E731
+    for r in it:
+        if not r or r[c_api] is None or r[c_year] is None:
+            continue
+        api = "".join(ch for ch in str(r[c_api]).split(".")[0] if ch.isdigit())
+        if len(api) == 8:
+            api = "47" + api
+        wid = ids.get(api) if len(ids) > 1 else f"US-WV:{api}"
+        if not wid:
+            continue
+        yr = int(float(r[c_year]))
+        w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+        op = str(r[c_op] or "").strip() if c_op is not None else ""
+        if op not in w["ops"]:
+            w["ops"].append(op)
+        rp = str(r[c_rp] or "").strip() if c_rp is not None else ""
+        for k in range(12):
+            gas, oil, wat = (v(r, months[p][k]) for p in ("gas", "oil", "water"))
+            if not (gas or oil or wat):
+                continue
+            ym = yr * 100 + k + 1
+            if ym > NOW_YM:
+                continue
+            w["rows"].append([ym, rp, str(r[c_type] or "").strip() if c_type is not None else "",
+                              str(r[c_cty] or "").strip() if c_cty is not None else "", w["ops"].index(op), None, oil, gas, wat])
+            n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        wells = {k: w for k, w in wells.items() if w["rows"]}
+        if wells:
+            (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"wv_production": split_wv, "fl_production": split_fl, "ut_production": split_ut, "sd_production": split_sd, "ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,

@@ -3290,20 +3290,51 @@
           "description": "Annual production per well reported to the Office of Oil and Gas, through WVDEP's oil and gas data search and WVGES's pipeline",
           "format": "Web app",
           "url": "https://tagis.dep.wv.gov/oog"
+        },
+        {
+          "kind": "production",
+          "access": "free",
+          "description": "Monthly gas, oil and water per well and reporting operator from WVDEP's yearly production workbooks, 2010 on (operators report once a year, due March 31)",
+          "format": "Excel workbooks (WVDEP Office of Oil and Gas)",
+          "update_frequency": "yearly",
+          "url": "https://dep.wv.gov/oil-and-gas/databaseinfo/Pages/default.aspx",
+          "adapter": {
+            "type": "wv_production",
+            "file_urls": {
+              "2010": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2010Production.zip",
+              "2011": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2011Production.zip",
+              "2012": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2012Production.zip",
+              "2013": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2013Production.zip",
+              "2014": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2014Production.zip",
+              "2015": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2015Production.zip",
+              "2016": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2016Production.zip",
+              "2017": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2017Production.zip",
+              "2018": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2018Production.zip",
+              "2019": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2010-2019/2019Production.xlsx",
+              "2020": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2020-2029/2020Production.zip",
+              "2021": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2020-2029/2021Production.zip",
+              "2022": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2020-2029/2022Production.xlsx",
+              "2023": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2020-2029/2023Production.xlsx",
+              "2024": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2020-2029/2024Production.xlsx",
+              "2025": "https://apps.dep.wv.gov/Documents/OOG/ProductionReports/2020-2029/2025Production.xlsx"
+            },
+            "for_source": "US-WV:wells",
+            "refresh_days": 30
+          }
         }
       ],
       "missing": [
         {
-          "kind": "production",
-          "reason": "West Virginia production per well is available through WVDEP's and WVGES's interactive searches, not a bulk file WellAtlas loads.",
-          "how_to_get": "Search the API number on WVDEP's Oil and Gas data page, or follow the well's WVGES pipeline link in All fields.",
-          "price": "Free",
-          "where": "https://tagis.dep.wv.gov/oog"
-        },
-        {
           "kind": "locations",
           "reason": "NETL's West Virginia records come from WVDEP's 2016 statewide extract, the WV Geological Survey's Wellfinder and federal datasets, so wells permitted since 2016 may be missing or out of date. WVDEP's own map service refuses connections from cloud servers, so WellAtlas can't load the current file directly.",
           "how_to_get": "Search current wells in WVDEP's Oil and Gas Search or the TAGIS map viewer.",
+          "price": "Free",
+          "where": "https://dep.wv.gov/oil-and-gas/databaseinfo/Pages/default.aspx"
+        },
+        {
+          "kind": "production",
+          "reason": "WVDEP's yearly production files for 1985–2009 are old Excel 97 workbooks that WellAtlas's reader can't open reliably, so production starts in 2010.",
+          "how_to_get": "Download the yearly workbooks from WVDEP's Database Information page.",
           "price": "Free",
           "where": "https://dep.wv.gov/oil-and-gas/databaseinfo/Pages/default.aspx"
         }

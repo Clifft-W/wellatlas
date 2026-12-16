@@ -337,3 +337,19 @@ def test_split_ut_keeps_amended_report_and_sums_nothing(tmp_path):
     rows.sort()
     assert rows[0] == [202501, "", "GREEN RIVER", "P / OW", 0, 31, 120, 55, 12]
     assert rows[1][:4] == [202502, "1", "WASATCH", "S / GW"] and rows[1][8] is None
+
+
+def test_split_wv_monthly_columns(tmp_path, monkeypatch):
+    import io, gzip, json, openpyxl
+    from wellatlas_etl import production as P
+    monkeypatch.setattr(P, "_WV_IDS", {"__loaded__": "", "4700100060": "US-WV:47-001-00060-00-00"})
+    wb = openpyxl.Workbook(); ws = wb.active
+    mon = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
+    ws.append(["Year", "API", "County", "Reporting_RP", "Operator", "Well Type"] + [f"{m}_{p}" for p in ("Gas", "Oil", "Water") for m in mon])
+    ws.append([2024, 4700100060, "Barbour", "RP LLC", "OP LLC", "VERT"] + [10] + [0] * 11 + [0] * 12 + [0, 5] + [0] * 10)
+    ws.append([2024, 4799999999, "Nowhere", "X", "X", "VERT"] + [1] * 36)  # not on the map: skipped
+    buf = io.BytesIO(); wb.save(buf)
+    out = tmp_path / "prod" / "US-WV__wells" / "2024"
+    assert P.split_wv(buf.getvalue(), out) == 2
+    rows = [r for f in out.glob("*.json.gz") for w in json.loads(gzip.decompress(f.read_bytes())).values() for r in w["rows"]]
+    assert sorted(rows) == [[202401, "RP LLC", "VERT", "Barbour", 0, None, 0, 10, 0], [202402, "RP LLC", "VERT", "Barbour", 0, None, 0, 0, 5]]
