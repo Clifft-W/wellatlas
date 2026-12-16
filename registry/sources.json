@@ -3105,14 +3105,9 @@
         {
           "kind": "locations",
           "access": "free",
-          "description": "Points tagged man_made=petroleum_well. Coverage is patchy and unofficial.",
+          "description": "Points tagged man_made=petroleum_well. WellAtlas loads them country by country (see each country with no public well data), not as one worldwide layer.",
           "format": "Overpass API / planet extracts",
-          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well",
-          "adapter": {
-            "type": "overpass",
-            "query": "node[\"man_made\"=\"petroleum_well\"]",
-            "url": "https://overpass-api.de/api/interpreter"
-          }
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well"
         }
       ],
       "missing": []

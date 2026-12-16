@@ -82,7 +82,7 @@ def read_layer(region: str, source: str, cfg: dict[str, Any], session: requests.
     if _run["down"] or _run["queries"] >= MAX_PER_RUN or _run["seconds"] >= MAX_SECONDS:
         raise Deferred("per-run Overpass limit reached; this country refreshes on a later run")
     s = session or requests.Session()
-    s.headers.setdefault("User-Agent", UA)
+    s.headers["User-Agent"] = UA  # overpass-api.de answers 406 to the generic python-requests agent
     _run["queries"] += 1
     t0 = time.monotonic()
     try:
