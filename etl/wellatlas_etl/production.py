@@ -129,7 +129,12 @@ WV_COLUMNS = [
     ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil", "bbl"),
     ("gas", "Gas", "mcf"), ("water", "Water", "bbl"),
 ]
-COLUMNS = {"wv_production": WV_COLUMNS, "fl_production": FL_COLUMNS, "ut_production": UT_COLUMNS, "sd_production": SD_COLUMNS, "mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
+BR_COLUMNS = [
+    ("ym", "Month", ""), ("sidetrack", "Production facility", ""), ("formation", "Field", ""), ("status", "Environment (land, sea, pre-salt)", ""),
+    ("operator", "Operator", ""), ("days", "Days produced", "days"), ("oil", "Oil + condensate (from ANP's daily average)", "bbl"),
+    ("gas", "Gas (from ANP's daily average)", "mcf"), ("water", "Water (from ANP's daily average)", "bbl"),
+]
+COLUMNS = {"br_production": BR_COLUMNS, "wv_production": WV_COLUMNS, "fl_production": FL_COLUMNS, "ut_production": UT_COLUMNS, "sd_production": SD_COLUMNS, "mi_production": MI_COLUMNS, "ks_production": KS_COLUMNS, "ocs_production": OCS_COLUMNS, "oh_production": OH_COLUMNS, "ny_production": NY_COLUMNS, "nl_production": NL_COLUMNS, "bc_production": BC_COLUMNS, "ab_production": AB_COLUMNS, "co_production": CO_COLUMNS, "nd_production": ND_COLUMNS, "nm_production": NM_COLUMNS,
            "mt_production": MT_COLUMNS}
 PERIOD = {"nm_production": "year", "ny_production": "year", "oh_production": "year"}  # default: month
 BASIS = {"ks_production": "lease", "mi_production": "lease"}  # default: well. "lease": every well on a lease shows the lease's totals
@@ -971,7 +976,85 @@ def split_wv(data: bytes, out_dir: Path) -> int:
     return n
 
 
-SPLITTERS = {"wv_production": split_wv, "fl_production": split_fl, "ut_production": split_ut, "sd_production": split_sd, "ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
+_BR_IDS: dict[str, str] = {}
+
+
+def _br_ids(data_root: Path) -> dict[str, str]:
+    """ANP well name ("7-MRO-10B-RJS") -> WellAtlas id, from the wells file synced just before."""
+    if not _BR_IDS:
+        raw = data_root / "raw" / "BR__wells.ndjson"
+        if raw.exists():
+            with raw.open(encoding="utf-8") as fh:
+                for line in fh:
+                    r = json.loads(line)
+                    if r.get("name"):
+                        _BR_IDS.setdefault(_br_key(r["name"]), r["id"])
+        _BR_IDS["__loaded__"] = ""
+    return _BR_IDS
+
+
+def _br_key(name: str) -> str:
+    return "".join(c for c in name.upper() if c.isalnum())
+
+
+def _br_num(v: str) -> float | None:
+    v = (v or "").strip()
+    if not v:
+        return None
+    try:
+        return float(v.replace(".", "").replace(",", ".")) if "," in v else float(v)
+    except ValueError:
+        return None
+
+
+def split_br(data: bytes, out_dir: Path) -> int:
+    """ANP monthly production per well (open-data zips, 2005-2023): one CSV per environment and month with
+    average daily oil, condensate, gas and water rates. Rates are turned into monthly volumes (x days in the
+    month; gas Mm3 -> mcf) so the totals and charts work like other sources."""
+    import calendar
+    ids = _br_ids(out_dir.parents[3])
+    z = zipfile.ZipFile(io.BytesIO(data))
+    buckets: dict[int, dict[str, dict[str, Any]]] = defaultdict(dict)
+    n = 0
+    for member in z.namelist():
+        if not member.lower().endswith(".csv"):
+            continue
+        env = "Pre-salt" if "presal" in member.lower() else "Sea" if "_mar" in member.lower() else "Land"
+        raw_b = z.read(member)
+        try:
+            text = raw_b.decode("utf-8-sig")
+        except UnicodeDecodeError:
+            text = raw_b.decode("latin-1")
+        for x in csv.reader(io.StringIO(text), delimiter=";"):
+            if len(x) < 19 or len(x[7]) != 7 or x[7][4] != "/" or not x[7][:4].isdigit():
+                continue
+            ym = int(x[7][:4]) * 100 + int(x[7][5:7])
+            if ym > NOW_YM:
+                continue
+            key = _br_key(x[2])
+            wid = ids.get(key) if len(ids) > 1 else f"BR:{key}"
+            if not wid:
+                continue
+            days = calendar.monthrange(ym // 100, ym % 100)[1]
+            oil, gas, wat = _br_num(x[10]), _br_num(x[13]), _br_num(x[15])
+            hours = _br_num(x[18])
+            w = buckets[shard_of(wid, PROD_BUCKETS)].setdefault(wid, {"ops": [], "rows": []})
+            op = x[5].strip()
+            if op not in w["ops"]:
+                w["ops"].append(op)
+            vol = lambda r, f=1.0: None if r is None else round(r * days * f, 1)  # noqa: E731
+            w["rows"].append([ym, x[16].strip(), x[4].strip(), env, w["ops"].index(op),
+                              None if hours is None else round(hours / 24, 1), vol(oil), vol(gas, 35.3147), vol(wat)])
+            n += 1
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old in out_dir.glob("*.json.gz"):
+        old.unlink()
+    for b, wells in buckets.items():
+        (out_dir / f"{b}.json.gz").write_bytes(_gz(wells))
+    return n
+
+
+SPLITTERS = {"br_production": split_br, "wv_production": split_wv, "fl_production": split_fl, "ut_production": split_ut, "sd_production": split_sd, "ks_production": split_ks_leases, "ocs_production": split_ocs_ogora, "oh_production": split_oh_year, "bc_production": split_bc, "ab_production": split_ab_month, "mt_production": split_mt, "co_production": split_co_year, "nd_production": split_nd_month, "nm_production": split_nm_gotech}
 
 
 def sync_production(region: str, key: str, cfg: dict[str, Any], cache_root: Path,

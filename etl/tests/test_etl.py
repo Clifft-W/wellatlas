@@ -353,3 +353,19 @@ def test_split_wv_monthly_columns(tmp_path, monkeypatch):
     assert P.split_wv(buf.getvalue(), out) == 2
     rows = [r for f in out.glob("*.json.gz") for w in json.loads(gzip.decompress(f.read_bytes())).values() for r in w["rows"]]
     assert sorted(rows) == [[202401, "RP LLC", "VERT", "Barbour", 0, None, 0, 10, 0], [202402, "RP LLC", "VERT", "Barbour", 0, None, 0, 0, 5]]
+
+
+def test_split_br_rates_to_monthly_volumes(tmp_path, monkeypatch):
+    import io, zipfile, gzip, json
+    from wellatlas_etl import production as P
+    monkeypatch.setattr(P, "_BR_IDS", {"__loaded__": "", "7MRO10BRJS": "BR:1"})
+    head = "Estado;Bacia;Nome Poço ANP;Nome Poço Operador;Campo;Operador;Contrato;Período;Óleo;Cond;Petróleo;GA;GN;GT;Roy;Água;Instalação;Tipo;Tempo\n"
+    row = "Rio de Janeiro;Santos;7-MRO-10B-RJS;x;MERO;Petrobras;1;2023/12;1000;0;1.000,5;10;0;10;0;2,5;FPSO GUANABARA;UEP;720\n"
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("2023_12_producao_PreSal.csv", ("﻿" + head + row).encode("utf-8"))
+    out = tmp_path / "prod" / "BR__wells" / "2023-12"
+    assert P.split_br(buf.getvalue(), out) == 1
+    (w,) = [w for f in out.glob("*.json.gz") for w in json.loads(gzip.decompress(f.read_bytes())).values()]
+    assert w["ops"] == ["Petrobras"]
+    assert w["rows"][0] == [202312, "FPSO GUANABARA", "MERO", "Pre-salt", 0, 30.0, round(1000.5 * 31, 1), round(10 * 31 * 35.3147, 1), 77.5]
