@@ -3110,7 +3110,8 @@
           "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made=petroleum_well",
           "adapter": {
             "type": "overpass",
-            "query": "node[\"man_made\"=\"petroleum_well\"]"
+            "query": "node[\"man_made\"=\"petroleum_well\"]",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -7292,7 +7293,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -7377,7 +7379,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -7462,7 +7465,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -7547,7 +7551,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -7632,7 +7637,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8184,7 +8190,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8236,7 +8243,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8279,7 +8287,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8329,7 +8338,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8379,7 +8389,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8429,7 +8440,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8479,7 +8491,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8529,7 +8542,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8579,7 +8593,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8629,7 +8644,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8679,7 +8695,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8729,7 +8746,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8779,7 +8797,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8829,7 +8848,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8879,7 +8899,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8929,7 +8950,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -8979,7 +9001,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9029,7 +9052,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9079,7 +9103,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9129,7 +9154,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9179,7 +9205,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9229,7 +9256,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9279,7 +9307,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9329,7 +9358,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9379,7 +9409,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9429,7 +9460,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9479,7 +9511,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9529,7 +9562,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9579,7 +9613,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9629,7 +9664,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9679,7 +9715,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9729,7 +9766,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9779,7 +9817,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9829,7 +9868,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9879,7 +9919,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -9955,7 +9996,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10012,7 +10054,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10062,7 +10105,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10112,7 +10156,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10162,7 +10207,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10212,7 +10258,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10262,7 +10309,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10312,7 +10360,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10362,7 +10411,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10412,7 +10462,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10462,7 +10513,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10512,7 +10564,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10602,7 +10655,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10659,7 +10713,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10736,7 +10791,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10793,7 +10849,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10843,7 +10900,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10893,7 +10951,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10943,7 +11002,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -10993,7 +11053,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11043,7 +11104,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11093,7 +11155,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11143,7 +11206,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11193,7 +11257,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11243,7 +11308,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11293,7 +11359,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11343,7 +11410,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11393,7 +11461,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11443,7 +11512,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11493,7 +11563,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11543,7 +11614,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11593,7 +11665,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11643,7 +11716,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11693,7 +11767,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11743,7 +11818,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11793,7 +11869,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11843,7 +11920,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11893,7 +11971,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11943,7 +12022,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -11993,7 +12073,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12043,7 +12124,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12093,7 +12175,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12143,7 +12226,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12193,7 +12277,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12243,7 +12328,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12293,7 +12379,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12343,7 +12430,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
@@ -12393,7 +12481,8 @@
             "layer": "osm",
             "refresh_days": 30,
             "license": "ODbL-1.0",
-            "attribution": "© OpenStreetMap contributors"
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
           }
         }
       ],
