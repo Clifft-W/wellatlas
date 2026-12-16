@@ -320,3 +320,20 @@ def test_oracle_style_dates_in_english_and_spanish():
     assert to_iso_date("16-NOV-2017") == "2017-11-16"
     assert to_iso_date("04-DIC-2017") == "2017-12-04"
     assert to_iso_date("1-ENE-1990") == "1990-01-01"
+
+
+def test_split_ut_keeps_amended_report_and_sums_nothing(tmp_path):
+    import io, zipfile, gzip, json
+    from wellatlas_etl.production import split_ut
+    csv_text = ("ReportPeriod,Received,IsAmended,Operator,Oper_No,Old_Oper_No,API,WellBore,FormationName,Entity,WellStatus,WellType,DaysProd,Oil,Gas,Water\n"
+                "01/01/2025,03/25/2025,0,Acme,1,NULL,4303716221,0,GREEN RIVER   ,1,P,OW,30,100.0,50.0,10.0\n"
+                "01/01/2025,05/02/2025,1,Acme,1,NULL,4303716221,0,GREEN RIVER   ,1,P,OW,31,120.0,55.0,12.0\n"
+                "02/01/2025,03/25/2025,0,Acme,1,NULL,4303716221,1,WASATCH,1,S,GW,0,0.0,0.0,NULL\n")
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, "w") as z:
+        z.writestr("Production2025To2029.csv", csv_text)
+    assert split_ut(buf.getvalue(), tmp_path) == 2
+    rows = [r for f in tmp_path.glob("*.json.gz") for w in json.loads(gzip.decompress(f.read_bytes())).values() for r in w["rows"]]
+    rows.sort()
+    assert rows[0] == [202501, "", "GREEN RIVER", "P / OW", 0, 31, 120, 55, 12]
+    assert rows[1][:4] == [202502, "1", "WASATCH", "S / GW"] and rows[1][8] is None

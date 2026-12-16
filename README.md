@@ -88,7 +88,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 |---|---|---|
 | North Dakota (**live**) | Every well, active rigs, **monthly production per well since May 2015** | Pre-2015 production is PDF-only; well files $100/yr, logs $500/yr subscriptions |
 | California (**live**) | Every well in CalGEM's WellSTAR (daily): lease, operator, field, status, type, spud date | Monthly production is in WellSTAR's bulk download (not loaded yet) |
-| Utah (**live**) | Every well (nightly) with lifetime cumulative oil, gas and water | Monthly production per well is in DOGM's interactive app |
+| Utah (**live**) | Every well (nightly) with lifetime cumulative oil, gas and water, and **monthly production per well, wellbore and formation since 1984** (~20,300 wells) | none known |
 | Wyoming (**live**) | Every well in WOGCC's well header download (WSGS copy, periodic) | Current statuses and production per well are in WOGCC's Data Explorer |
 | Kansas (**live**) | Every well KGS tracks (~520,000, nightly) with lease, operator, field, formations, dates, depth, initial production | Monthly oil and gas by lease 2000–present (~90,000 wells), shown on each well as its whole lease's totals |
 | Louisiana (**live**) | Every well in SONRIS (~247,000, daily) with field, parish, status, depths, perforations, sands, unit, and links to the well profile and scanned documents | Production is by lease/unit in SONRIS reports |

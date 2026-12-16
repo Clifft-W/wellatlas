@@ -1183,7 +1183,8 @@
       "last_verified": "2026-12-13",
       "verified_from": [
         "https://services.arcgis.com/ZzrwjTRez6FJiOq4/arcgis/rest/services/viewAGRC_WellData_Surf/FeatureServer/0",
-        "https://gis.utah.gov/products/sgid/energy/oil-gas-wells"
+        "https://gis.utah.gov/products/sgid/energy/oil-gas-wells",
+        "https://oilgas.ogm.utah.gov/oilgasweb/data-center/dc-main.xhtml"
       ],
       "datasets": [
         {
@@ -1230,20 +1231,26 @@
         {
           "kind": "production",
           "access": "free",
-          "description": "Monthly production per well through DOGM's Oil and Gas Data Mining application (per-well queries and downloads); lifetime cumulatives are included in the well layer",
-          "format": "Web app",
-          "url": "https://oilgas.ogm.utah.gov/oilgasweb/"
+          "description": "Monthly oil, gas and water per well, wellbore and producing formation since 1984, with days produced, reported status and operator (amended reports replace originals)",
+          "format": "Zipped CSV (DOGM Database Download Files)",
+          "update_frequency": "daily (WellAtlas refreshes weekly to save upload budget)",
+          "url": "https://oilgas.ogm.utah.gov/pub/Database/",
+          "adapter": {
+            "type": "ut_production",
+            "file_urls": {
+              "1984To1998": "https://oilgas.ogm.utah.gov/pub/Database/Production1984To1998.zip",
+              "1999To2008": "https://oilgas.ogm.utah.gov/pub/Database/Production1999To2008.zip",
+              "2009To2014": "https://oilgas.ogm.utah.gov/pub/Database/Production2009To2014.zip",
+              "2015To2019": "https://oilgas.ogm.utah.gov/pub/Database/Production2015To2019.zip",
+              "2020To2024": "https://oilgas.ogm.utah.gov/pub/Database/Production2020To2024.zip",
+              "2025To2029": "https://oilgas.ogm.utah.gov/pub/Database/Production2025To2029.zip"
+            },
+            "for_source": "US-UT:wells",
+            "refresh_days": 7
+          }
         }
       ],
-      "missing": [
-        {
-          "kind": "production",
-          "reason": "Utah shows monthly production per well through an interactive app; only lifetime cumulative oil, gas and water are in the bulk well layer that WellAtlas loads.",
-          "how_to_get": "Look the well up by API in DOGM's Oil and Gas data app and open its production tab (CSV export).",
-          "price": "Free",
-          "where": "https://oilgas.ogm.utah.gov/oilgasweb/"
-        }
-      ]
+      "missing": []
     },
     {
       "id": "US-WY",
