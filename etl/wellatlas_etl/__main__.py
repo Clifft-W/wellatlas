@@ -106,6 +106,8 @@ def merge_osm() -> None:
     (DATA / "raw").mkdir(parents=True, exist_ok=True)
     n = 0
     for f in (osm / "raw").glob("*.ndjson"):
+        if f.stat().st_size == 0 and (DATA / "raw" / f.name).exists():
+            continue  # never replace wells we have with an empty file
         (DATA / "raw" / f.name).write_bytes(f.read_bytes()); n += 1
     sp, op = DATA / "sync_status.json", osm / "sync_status.json"
     if op.exists():

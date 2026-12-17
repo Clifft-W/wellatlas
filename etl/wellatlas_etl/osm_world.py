@@ -159,6 +159,8 @@ def run(data: Path) -> int:
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
     pts = fetch_osm(s)
     log.info("QLever: %d OpenStreetMap wells and platforms worldwide", len(pts))
+    if len(pts) < 100_000:  # OSM has ~345,000 petroleum wells; far fewer means the query broke, so keep the old files
+        raise RuntimeError(f"only {len(pts)} OpenStreetMap features came back; keeping the previous files")
     (data / "cache").mkdir(parents=True, exist_ok=True)
     tree, geoms, isos = load_borders(data / "cache", s)
     groups = assign(pts, tree, geoms, isos, seas)
