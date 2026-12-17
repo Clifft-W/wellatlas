@@ -79,7 +79,8 @@ def _point(wkt: str) -> tuple[float, float] | None:
 
 def fetch_osm(session: requests.Session) -> list[dict[str, Any]]:
     r = session.post(QLEVER, data={"query": QUERY}, headers={"Accept": "text/tab-separated-values"}, timeout=600)
-    r.raise_for_status()
+    if not r.ok:
+        raise RuntimeError(f"QLever answered {r.status_code}: {r.text[:500]}")
     rows = list(csv.reader(io.StringIO(r.text), delimiter="\t", quoting=csv.QUOTE_NONE))
     head = [h.lstrip("?") for h in rows[0]]
     if "osm" not in head:
