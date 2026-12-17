@@ -171,6 +171,8 @@ export function addOverlays(map: MLMap, m: Manifest, cov: GeoJSON.FeatureCollect
     paint: { "circle-color": css("--rig"), "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 3, 10, 6], "circle-stroke-color": "#fff", "circle-stroke-width": 1.5 } });
   map.addLayer({ id: "selected", type: "circle", source: "wells", ...sl, filter: ["==", ["get", "id"], ""],
     paint: { "circle-color": "rgba(0,0,0,0)", "circle-radius": 13, "circle-stroke-color": "#fff", "circle-stroke-width": 3 } });
+  // place names stay readable above dense well fields
+  for (const id of ["lbl-road-name", "lbl-water", "lbl-place"]) if (map.getLayer(id)) map.moveLayer(id);
 }
 
 /** Google Earth-style relief: open elevation tiles (AWS Terrain Tiles, free, keyless) + hillshade. */
