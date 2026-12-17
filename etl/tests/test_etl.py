@@ -419,3 +419,19 @@ def test_overpass_defers_instead_of_failing(monkeypatch):
     monkeypatch.setattr(overpass, "_run", {"queries": overpass.MAX_PER_RUN, "seconds": 0.0, "down": False})
     with _p.raises(overpass.Deferred):
         list(overpass.read_layer("SA", "SA:osm", {"iso": "SA"}, session=S()))
+
+
+def test_osm_world_parses_qlever_and_assigns_regions(tmp_path):
+    from wellatlas_etl import osm_world as ow
+    from shapely.geometry import box
+    from shapely.strtree import STRtree
+    assert ow._point('"POINT(49.5 25.1)"^^<http://www.opengis.net/ont/geosparql#wktLiteral>') == (25.1, 49.5)
+    assert ow._lit('"Ghawar 1"@en') == "Ghawar 1" and ow._lit("<https://www.openstreetmap.org/node/5>").endswith("node/5")
+    geoms = [box(34, 16, 55, 32), box(-62, 10, -60.9, 11)]     # stand-ins for Saudi Arabia and Trinidad
+    tree = STRtree(geoms)
+    pts = [{"lat": 25, "lon": 49, "kind": "well"},                 # on land in SA
+           {"lat": 27, "lon": 56, "kind": "platform"},             # in the Gulf box, off the coast
+           {"lat": 10.5, "lon": -60.5, "kind": "platform"},        # just off Trinidad, no sea box: nearest country
+           {"lat": -40, "lon": 0, "kind": "platform"}]             # mid-ocean: nobody's
+    g = ow.assign(pts, tree, geoms, ["SA", "TT"], [("SEA-PERSIAN-GULF", [26.0, 50.0, 30.5, 57.0])])
+    assert len(g["SA"]) == 1 and len(g["SEA-PERSIAN-GULF"]) == 1 and len(g["TT"]) == 1 and sum(map(len, g.values())) == 3

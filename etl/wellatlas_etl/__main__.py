@@ -144,6 +144,8 @@ def main() -> int:
     s.add_argument("--skip-types", nargs="*", help="skip sources with these adapter types")
     s.set_defaults(fn=cmd_sync)
     sub.add_parser("build").set_defaults(fn=cmd_build)
+    sub.add_parser("osm", help="OpenStreetMap wells for every region without public data (QLever)").set_defaults(
+        fn=lambda _: __import__("wellatlas_etl.osm_world", fromlist=["run"]).run(DATA))
     args = p.parse_args()
     return args.fn(args)
 
