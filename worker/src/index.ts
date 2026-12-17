@@ -3,6 +3,7 @@
  *
  *   /            the built web app (Workers Static Assets: free, unlimited)
  *   /data/*      tiles, manifest, registry, detail + search shards from R2
+ *   /api/translate  English for records published in other languages (translate.ts)
  *   /api/ask     AI answers about one well, grounded in its record, the
  *                region's source catalog, indexed document chunks, and (when the
  *                record can't answer) free web lookups: see websearch.ts
@@ -26,6 +27,7 @@ export interface Env {
 }
 
 import { gather, keywords, plan, type WebHit } from "./websearch";
+import { translate } from "./translate";
 
 const json = (body: unknown, status = 200, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json", ...extra } });
@@ -36,6 +38,7 @@ export default {
     try {
       if (url.pathname.startsWith("/data/")) return await serveData(url, req, env, ctx);
       if (url.pathname === "/api/ask" && req.method === "POST") return await ask(req, env, ctx);
+      if (url.pathname === "/api/translate" && req.method === "POST") return await translate(req, env.AI, ctx);
       if (url.pathname === "/api/config") return json({ mapillary: env.MAPILLARY_TOKEN || null }, 200, { "cache-control": "max-age=300" });
       if (url.pathname.startsWith("/api/")) return json({ error: "not found" }, 404);
       return env.ASSETS.fetch(req);

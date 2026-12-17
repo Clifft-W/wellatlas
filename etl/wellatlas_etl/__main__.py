@@ -23,7 +23,10 @@ from .adapters import READERS
 from .adapters.overpass import Deferred
 from .build import build_all
 
-DATA = Path(__file__).resolve().parents[2] / "data"
+import os
+
+# WELLATLAS_DATA lets a second workflow (OpenStreetMap, see osm.yml) keep its own raw files and status
+DATA = Path(os.environ.get("WELLATLAS_DATA") or Path(__file__).resolve().parents[2] / "data").resolve()
 
 
 def cmd_list(_: argparse.Namespace) -> int:
@@ -40,6 +43,10 @@ def cmd_sync(args: argparse.Namespace) -> int:
     failures = 0
     for src in registry.runnable_sources(registry.load()):
         if args.only and src.key not in args.only:
+            continue
+        if args.types and src.cfg["type"] not in args.types:
+            continue
+        if args.skip_types and src.cfg["type"] in args.skip_types:
             continue
         started = datetime.now(timezone.utc).isoformat(timespec="seconds")
         tmp = raw / f"{src.key.replace(':', '__')}.ndjson.tmp"
@@ -71,7 +78,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
                                "failed_at": started}
             logging.error("%s failed:\n%s", src.key, traceback.format_exc())
     for src in registry.production_sources(registry.load()):
-        if args.only and f"prod:{src.key}" not in args.only:
+        if (args.only and f"prod:{src.key}" not in args.only) or args.types:
             continue
         started = datetime.now(timezone.utc).isoformat(timespec="seconds")
         try:
@@ -91,7 +98,25 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return 1 if failures and args.strict else 0
 
 
+def merge_osm() -> None:
+    """Bring in the OpenStreetMap wells fetched by the separate osm workflow (data/osm), if any."""
+    osm = DATA / "osm"
+    if not (osm / "raw").is_dir():
+        return
+    (DATA / "raw").mkdir(parents=True, exist_ok=True)
+    n = 0
+    for f in (osm / "raw").glob("*.ndjson"):
+        (DATA / "raw" / f.name).write_bytes(f.read_bytes()); n += 1
+    sp, op = DATA / "sync_status.json", osm / "sync_status.json"
+    if op.exists():
+        st = json.loads(sp.read_text()) if sp.exists() else {}
+        st.update(json.loads(op.read_text()))
+        sp.write_text(json.dumps(st, indent=2))
+    logging.info("merged %d OpenStreetMap files from %s", n, osm)
+
+
 def cmd_build(_: argparse.Namespace) -> int:
+    merge_osm()
     reg = registry.load()
     manifest = build_all(DATA, reg)
     status = json.loads((DATA / "sync_status.json").read_text()) if (DATA / "sync_status.json").exists() else {}
@@ -115,6 +140,8 @@ def main() -> int:
     s = sub.add_parser("sync")
     s.add_argument("--only", nargs="*")
     s.add_argument("--strict", action="store_true", help="exit non-zero if any source fails")
+    s.add_argument("--types", nargs="*", help="only sources with these adapter types (e.g. overpass)")
+    s.add_argument("--skip-types", nargs="*", help="skip sources with these adapter types")
     s.set_defaults(fn=cmd_sync)
     sub.add_parser("build").set_defaults(fn=cmd_build)
     args = p.parse_args()

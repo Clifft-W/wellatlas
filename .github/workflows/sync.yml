@@ -50,6 +50,13 @@ jobs:
           key: raw-${{ github.run_id }}
           restore-keys: raw-
 
+      - name: Restore OpenStreetMap wells (fetched separately by osm.yml)
+        uses: actions/cache/restore@v4
+        with:
+          path: data/osm
+          key: osm-none
+          restore-keys: osm-
+
       - name: Install tippecanoe (vector tiles)
         run: |
           sudo apt-get update && sudo apt-get install -y build-essential libsqlite3-dev zlib1g-dev
@@ -58,7 +65,7 @@ jobs:
 
       - name: Fetch sources
         working-directory: etl
-        run: python -m wellatlas_etl sync
+        run: python -m wellatlas_etl sync --skip-types overpass
 
       - name: Build tiles, shards, search index
         working-directory: etl

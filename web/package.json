@@ -10,6 +10,7 @@
     "sample": "python3 ../etl/scripts/make_sample.py"
   },
   "dependencies": {
+    "any-ascii": "^0.3.2",
     "maplibre-gl": "5.24.1",
     "pannellum": "2.5.7",
     "pmtiles": "4.5.0",

@@ -20,6 +20,10 @@ const SATELLITE: StyleSpecification = {
     usgs: { type: "raster", tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [-125, 24, -66.9, 49.5],
       attribution: "US imagery: <a href=\"https://www.usgs.gov/programs/national-geospatial-program/national-map\">USGS The National Map</a> (public domain)",
       tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"] },
+    // Place names, roads and borders over the photos (CARTO's label-only tiles), so satellite needs no second map
+    labels: { type: "raster", tileSize: 256, maxzoom: 18,
+      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
+      tiles: ["a", "b", "c"].map((h) => `https://${h}.basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}.png`) },
     pdok: { type: "raster", tileSize: 256, minzoom: 10, maxzoom: 19, bounds: [3.2, 50.7, 7.3, 53.6],
       attribution: "NL imagery: <a href=\"https://www.pdok.nl/\">PDOK Luchtfoto</a> (CC BY 4.0)",
       tiles: ["https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg"] },
@@ -31,16 +35,13 @@ const SATELLITE: StyleSpecification = {
       paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 1] } as any },
     { id: "sat-nl", type: "raster", source: "pdok", minzoom: 10,
       paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 1] } as any },
+    { id: "sat-labels", type: "raster", source: "labels", paint: { "raster-opacity": 0.9 } },
   ],
 };
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
 
-// ISO 3166 numeric ids used by world-atlas, for countries in the registry
-const ISO_NUM: Record<string, string> = {
-  US: "840", CA: "124", NO: "578", GB: "826", NL: "528", AU: "036", NZ: "554", AR: "032", BR: "076", MX: "484",
-  CO: "170", DK: "208", DE: "276", IE: "372", FR: "250", IT: "380", IN: "356", ID: "360", MY: "458", TH: "764",
-  NG: "566", EG: "818", ZA: "710", KZ: "398", RU: "643", CN: "156", PE: "604", EC: "218", VE: "862", TT: "780",
-};
+// ISO 3166 numeric ids used by world-atlas (every country)
+const ISO_NUM: Record<string, string> = { AD: "020", AE: "784", AF: "004", AG: "028", AI: "660", AL: "008", AM: "051", AO: "024", AQ: "010", AR: "032", AS: "016", AT: "040", AU: "036", AW: "533", AX: "248", AZ: "031", BA: "070", BB: "052", BD: "050", BE: "056", BF: "854", BG: "100", BH: "048", BI: "108", BJ: "204", BL: "652", BM: "060", BN: "096", BO: "068", BQ: "535", BR: "076", BS: "044", BT: "064", BV: "074", BW: "072", BY: "112", BZ: "084", CA: "124", CC: "166", CD: "180", CF: "140", CG: "178", CH: "756", CI: "384", CK: "184", CL: "152", CM: "120", CN: "156", CO: "170", CR: "188", CU: "192", CV: "132", CW: "531", CX: "162", CY: "196", CZ: "203", DE: "276", DJ: "262", DK: "208", DM: "212", DO: "214", DZ: "012", EC: "218", EE: "233", EG: "818", EH: "732", ER: "232", ES: "724", ET: "231", FI: "246", FJ: "242", FK: "238", FM: "583", FO: "234", FR: "250", GA: "266", GB: "826", GD: "308", GE: "268", GF: "254", GG: "831", GH: "288", GI: "292", GL: "304", GM: "270", GN: "324", GP: "312", GQ: "226", GR: "300", GS: "239", GT: "320", GU: "316", GW: "624", GY: "328", HK: "344", HM: "334", HN: "340", HR: "191", HT: "332", HU: "348", ID: "360", IE: "372", IL: "376", IM: "833", IN: "356", IO: "086", IQ: "368", IR: "364", IS: "352", IT: "380", JE: "832", JM: "388", JO: "400", JP: "392", KE: "404", KG: "417", KH: "116", KI: "296", KM: "174", KN: "659", KP: "408", KR: "410", KW: "414", KY: "136", KZ: "398", LA: "418", LB: "422", LC: "662", LI: "438", LK: "144", LR: "430", LS: "426", LT: "440", LU: "442", LV: "428", LY: "434", MA: "504", MC: "492", MD: "498", ME: "499", MF: "663", MG: "450", MH: "584", MK: "807", ML: "466", MM: "104", MN: "496", MO: "446", MP: "580", MQ: "474", MR: "478", MS: "500", MT: "470", MU: "480", MV: "462", MW: "454", MX: "484", MY: "458", MZ: "508", NA: "516", NC: "540", NE: "562", NF: "574", NG: "566", NI: "558", NL: "528", NO: "578", NP: "524", NR: "520", NU: "570", NZ: "554", OM: "512", PA: "591", PE: "604", PF: "258", PG: "598", PH: "608", PK: "586", PL: "616", PM: "666", PN: "612", PR: "630", PS: "275", PT: "620", PW: "585", PY: "600", QA: "634", RE: "638", RO: "642", RS: "688", RU: "643", RW: "646", SA: "682", SB: "090", SC: "690", SD: "729", SE: "752", SG: "702", SH: "654", SI: "705", SJ: "744", SK: "703", SL: "694", SM: "674", SN: "686", SO: "706", SR: "740", SS: "728", ST: "678", SV: "222", SX: "534", SY: "760", SZ: "748", TC: "796", TD: "148", TF: "260", TG: "768", TH: "764", TJ: "762", TK: "772", TL: "626", TM: "795", TN: "788", TO: "776", TR: "792", TT: "780", TV: "798", TW: "158", TZ: "834", UA: "804", UG: "800", UM: "581", US: "840", UY: "858", UZ: "860", VA: "336", VC: "670", VE: "862", VG: "092", VI: "850", VN: "704", VU: "548", WF: "876", WS: "882", YE: "887", YT: "175", ZA: "710", ZM: "894", ZW: "716" };
 // US state FIPS codes used by us-atlas
 // every state, so any state the registry covers is drawn with its status
 const FIPS: Record<string, string> = {
@@ -59,7 +60,7 @@ export interface Overlay { show: { wells: boolean; rigs: boolean; coverage: bool
 export function coverageGeoJSON(reg: Registry, m: Manifest): GeoJSON.FeatureCollection {
   // A region with a healthy real (non-sample) feed is shown as "Live in WellAtlas"
   const live = new Set(m.sample ? [] : Object.entries(m.sources).filter(([, s]) => s.ok && s.count > 0).map(([k]) => k.split(":")[0]));
-  reg = { ...reg, regions: reg.regions.map((r) => (live.has(r.id) ? { ...r, status: "integrated" } : r)) };
+  reg = { ...reg, regions: reg.regions.map((r) => (live.has(r.id) ? { ...r, status: r.status === "not_public" ? "partial" : "integrated" } : r)) };
   const byIso = new Map<string, Region[]>();
   for (const r of reg.regions) if (r.iso) byIso.set(r.iso, [...(byIso.get(r.iso) || []), r]);
   const countries = feature(world as any, (world as any).objects.countries) as unknown as GeoJSON.FeatureCollection;
@@ -87,7 +88,17 @@ export function createMap(container: string): MLMap {
   const map = new maplibregl.Map({
     container, style: SATELLITE, center: [-40, 35], zoom: 1.6, maxPitch: 75,
     attributionControl: { compact: true }, hash: "view",
+    fadeDuration: 0,              // no cross-fade while tiles swap: steadier while moving
+    clickTolerance: 4,            // a slightly shaky click still counts as a click, not a tiny drag
+    pitchWithRotate: false,       // right-drag turns the globe; tilt only with Ctrl/two fingers, so it doesn't tip by accident
+    maxTileCacheZoomLevels: 6,
   });
+  // Calmer, more predictable movement: gentler wheel zoom and a short, damped glide after a drag
+  map.scrollZoom.setWheelZoomRate(1 / 300);
+  map.scrollZoom.setZoomRate(1 / 80);
+  map.dragPan.enable({ linearity: 0.25, easing: (t) => 1 - (1 - t) ** 3, deceleration: 3000, maxSpeed: 1000 });
+  map.touchZoomRotate.disableRotation();  // pinch zooms without also spinning the globe
+  map.keyboard.enable();
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   map.setMaxPitch(80);
   map.addControl(new maplibregl.ScaleControl({ unit: "imperial" }), "bottom-right");
@@ -126,7 +137,7 @@ export function addOverlays(map: MLMap, m: Manifest, cov: GeoJSON.FeatureCollect
   if (!map.getSource("wells")) return;
   const sl = m.tiles ? { "source-layer": "wells" } : {};
   const notRig: ExpressionSpecification = ["!=", ["get", "k"], "rig"];
-  map.addLayer({ id: "wells-glow", type: "circle", source: "wells", ...sl, filter: notRig, layout: { visibility: vis(o.show.wells) },
+  map.addLayer({ id: "wells-glow", type: "circle", source: "wells", ...sl, filter: notRig, minzoom: 7, layout: { visibility: vis(o.show.wells) },
     paint: { "circle-color": colorExpr(), "circle-blur": 1, "circle-opacity": 0.45,
       "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 3, 6, 6, 12, 12] } });
   map.addLayer({ id: "wells", type: "circle", source: "wells", ...sl, filter: notRig, layout: { visibility: vis(o.show.wells) },
@@ -163,21 +174,6 @@ export function setTerrain(map: MLMap, on: boolean) {
       if (map.getLayer("hillshade")) map.removeLayer("hillshade");
     }
   } catch (e) { console.warn("terrain unavailable", e); }
-}
-
-/** Swoop down to a low, tilted view of a well's surroundings and slowly circle it. */
-export function groundView(map: MLMap, lat: number, lon: number) {
-  setTerrain(map, true);
-  map.flyTo({ center: [lon, lat], zoom: 16.2, pitch: 74, bearing: map.getBearing() - 40, duration: 3500, essential: true });
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  map.once("moveend", () => {
-    let stop = false;
-    const halt = () => { stop = true; };
-    map.once("mousedown", halt); map.once("touchstart", halt); map.once("wheel", halt);
-    const spin = () => { if (stop) return; map.rotateTo(map.getBearing() + 12, { duration: 1500, easing: (t) => t }); map.once("rotateend", spin); };
-    spin();
-    setTimeout(halt, 30000);
-  });
 }
 
 export function setVisible(map: MLMap, ids: string[], on: boolean) {

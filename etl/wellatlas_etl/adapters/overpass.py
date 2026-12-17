@@ -25,9 +25,10 @@ log = logging.getLogger(__name__)
 
 ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
              "https://overpass.kumi.systems/api/interpreter"]
-PAUSE = 5  # seconds between queries, to stay well inside Overpass's fair-use limits
-MAX_PER_RUN = 20         # countries per sync run; the rest wait for later runs (keeps runs well under their time limit)
-MAX_SECONDS = 20 * 60    # and at most this long spent on Overpass per run
+import os
+PAUSE = int(os.environ.get("OVERPASS_PAUSE", 10))             # seconds between queries (Overpass fair use)
+MAX_PER_RUN = int(os.environ.get("OVERPASS_MAX_PER_RUN", 20))  # countries per run; the rest wait for later runs
+MAX_SECONDS = int(os.environ.get("OVERPASS_MAX_SECONDS", 20 * 60))  # time spent on Overpass per run
 _run = {"queries": 0, "seconds": 0.0, "down": False, "fails": 0}
 
 
@@ -38,9 +39,15 @@ LABELS = {"name": "Name", "ref": "Reference", "operator": "Operator", "substance
           "start_date": "Start date", "depth": "Depth", "description": "Description", "osm": "OpenStreetMap object"}
 
 
-def query(iso: str, bbox: list[float] | None = None) -> str:
+PLATFORMS = 'nwr["man_made"="offshore_platform"]["generator:source"!="wind"]["power"!="generator"]'
+
+
+def query(iso: str, bbox: list[float] | None = None, features: str = "wells") -> str:
     sel = 'nwr["man_made"="petroleum_well"]'
     disused = 'nwr["disused:man_made"="petroleum_well"]'
+    if features == "platforms" and bbox:  # open sea: oil and gas platforms (their wells aren't mapped one by one)
+        b = ",".join(str(x) for x in bbox)
+        return f"[out:json][timeout:300];({PLATFORMS}({b}););out center tags;"
     if bbox:  # south, west, north, east: for regions that aren't a country (an offshore area)
         b = ",".join(str(x) for x in bbox)
         return f"[out:json][timeout:300];({sel}({b});{disused}({b}););out center tags;"
@@ -80,6 +87,8 @@ def to_attrs(el: dict[str, Any]) -> tuple[dict[str, Any], float | None, float | 
     if "disused:man_made" in tags or tags.get("disused") == "yes" or tags.get("abandoned") == "yes":
         a["status"] = "Disused or abandoned (OpenStreetMap)"
     a["name_any"] = tags.get("name") or tags.get("name:en") or tags.get("ref")
+    if tags.get("man_made") == "offshore_platform":
+        a["type_any"] = "Offshore platform (the wells beneath it aren't mapped one by one)"
     return a, lat, lon
 
 
@@ -91,12 +100,12 @@ def read_layer(region: str, source: str, cfg: dict[str, Any], session: requests.
     _run["queries"] += 1
     t0 = time.monotonic()
     try:
-        els = fetch(query(cfg.get("iso", region), cfg.get("bbox")), s)
+        els = fetch(query(cfg.get("iso", region), cfg.get("bbox"), cfg.get("features", "wells")), s)
     finally:
         _run["seconds"] += time.monotonic() - t0
     log.info("%s: %d OpenStreetMap petroleum wells", source, len(els))
     fmap = {"native_id": "osm", "name": "name_any", "operator": "operator", "status": "status",
-            "well_type": "substance", "spud_date": "start_date", "field_name": "field"}
+            "well_type": "type_any" if cfg.get("features") == "platforms" else "substance", "spud_date": "start_date", "field_name": "field"}
     for el in els:
         a, lat, lon = to_attrs(el)
         w = build_well(region, source, a, fmap, LABELS, lat, lon,

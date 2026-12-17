@@ -1,8 +1,10 @@
 import "./styles.css";
 import maplibregl from "maplibre-gl";
 import { getWell, loadManifest, loadRegistry, search, type Manifest, type Registry } from "./data";
-import { addOverlays, coverageGeoJSON, createMap, groundView, pulseRigs, setBasemap, setTerrain, setVisible, STATUS_KEYS, type Overlay } from "./map";
+import { addOverlays, coverageGeoJSON, createMap, pulseRigs, setBasemap, setTerrain, setVisible, STATUS_KEYS, type Overlay } from "./map";
 import { close, setOnClose, showRegion, showSources, showWell } from "./panel";
+import { openStreetView } from "./streetview";
+import { tvText } from "./i18n";
 import { ago, COVERAGE_LABEL, css, esc, STATUS_LABEL } from "./util";
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -63,11 +65,6 @@ async function boot() {
     setTerrain(map, terrainOn);
     map.easeTo({ pitch: terrainOn ? Math.max(map.getPitch(), 60) : 0, duration: 1200 });
   };
-  addEventListener("wellatlas:ground", (e) => {
-    const { lat, lon } = (e as CustomEvent).detail;
-    terrainOn = true; t3d.checked = true;
-    groundView(map, lat, lon);
-  });
 
   // selection
   let currentId = "";
@@ -82,26 +79,83 @@ async function boot() {
     map.flyTo({ center: target, zoom: Math.max(map.getZoom(), 11), padding: { right: innerWidth > 600 ? 460 : 0, bottom: innerWidth > 600 ? 0 : innerHeight * 0.6, top: 0, left: 0 }, essential: true });
   };
 
-  // clicks: wells first, then coverage regions
-  const hover = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 10 });
-  for (const layer of ["wells", "rigs"]) {
-    map.on("click", layer, (e) => {
-      const p = e.features?.[0]?.properties as Record<string, string> | undefined;
-      if (p) openWell(p.id, p.src, (e.features![0].geometry as GeoJSON.Point).coordinates as [number, number]);
-    });
-    map.on("mouseenter", layer, (e) => {
-      map.getCanvas().style.cursor = "pointer";
-      const p = e.features?.[0]?.properties as Record<string, string>;
-      hover.setLngLat(e.lngLat).setHTML(`<b>${esc(p.n || p.id)}</b>${p.o ? `<br>${esc(p.o)}` : ""}`).addTo(map);
-    });
-    map.on("mouseleave", layer, () => { map.getCanvas().style.cursor = ""; hover.remove(); });
-  }
+  // Hover: pick the well nearest the pointer (not whichever dot MapLibre reports first), wait for the
+  // pointer to settle before showing it, and keep the card up while the pointer stays near that well.
+  // In dense fields this stops the card flickering between neighbours.
+  const hover = new maplibregl.Popup({ closeButton: false, closeOnClick: false, offset: 12, maxWidth: "280px", className: "hover-card" });
+  const wellLayers = () => ["wells", "rigs"].filter((l) => map.getLayer(l) && map.getLayoutProperty(l, "visibility") !== "none");
+  const nearest = (pt: maplibregl.Point, r: number) => {
+    const fs = map.queryRenderedFeatures([[pt.x - r, pt.y - r], [pt.x + r, pt.y + r]], { layers: wellLayers() });
+    let best: maplibregl.MapGeoJSONFeature | null = null, bd = Infinity;
+    const ids = new Set<string>();
+    for (const f of fs) {
+      const id = String(f.properties?.id); if (ids.has(id)) continue; ids.add(id);
+      const c = map.project((f.geometry as GeoJSON.Point).coordinates as [number, number]);
+      const d = (c.x - pt.x) ** 2 + (c.y - pt.y) ** 2;
+      if (d < bd) { bd = d; best = f; }
+    }
+    return { f: best, n: ids.size, d: Math.sqrt(bd) };
+  };
+  let shownId = "", pendingId = "", showT = 0, hideT = 0, raf = 0, lastPt: maplibregl.Point | null = null;
+  const show = (f: maplibregl.MapGeoJSONFeature, n: number) => {
+    const p = f.properties as Record<string, string>;
+    const c = (f.geometry as GeoJSON.Point).coordinates as [number, number];
+    shownId = String(p.id);
+    const reg0 = String(p.id).split(":")[0];
+    hover.setLngLat(c).setHTML(`<b>${esc(p.n ? tvText(p.n, reg0) : p.id)}</b>${p.o ? `<br>${esc(tvText(p.o, reg0))}` : ""}${p.c ? `<br><span class="hc-st"><i style="background:${css(`--${p.c === "rig" ? "rig" : p.c}`)}"></i>${esc(STATUS_LABEL[p.c] || p.c)}</span>` : ""}${n > 1 ? `<br><span class="hc-more">+${n - 1} more under the pointer · zoom in or click</span>` : ""}`).addTo(map);
+  };
+  const onMove = () => {
+    raf = 0;
+    if (!lastPt || svMode) return;
+    const { f, n, d } = nearest(lastPt, 10);
+    map.getCanvas().style.cursor = f ? "pointer" : "";
+    if (!f) { // keep the card a moment so small wobbles don't close it
+      pendingId = ""; clearTimeout(showT);
+      if (shownId && !hideT) hideT = window.setTimeout(() => { hover.remove(); shownId = ""; hideT = 0; }, 350);
+      return;
+    }
+    clearTimeout(hideT); hideT = 0;
+    const id = String(f.properties?.id);
+    if (id === shownId) return;
+    if (shownId && d > 6) return; // a card is up: only switch when the pointer is right on another well
+    if (id !== pendingId) {
+      pendingId = id; clearTimeout(showT);
+      showT = window.setTimeout(() => { const again = lastPt && nearest(lastPt, 10); if (again?.f && String(again.f.properties?.id) === id) show(again.f, again.n); }, shownId ? 120 : 180);
+    }
+  };
+  map.on("mousemove", (e) => { lastPt = e.point; if (!raf) raf = requestAnimationFrame(onMove); });
+  map.getCanvas().addEventListener("mouseleave", () => { lastPt = null; clearTimeout(showT); hover.remove(); shownId = ""; });
+  map.on("movestart", () => { clearTimeout(showT); hover.remove(); shownId = ""; });
+
+  // Street View mode: like dragging Google Earth's figure onto the map, click any spot (or well) to look around
+  let svMode = false;
+  const svBtn = $<HTMLButtonElement>("sv-btn"), svHint = $("sv-hint");
+  const setSv = (on: boolean) => {
+    svMode = on; svBtn.setAttribute("aria-pressed", String(on)); svHint.hidden = !on;
+    map.getCanvas().style.cursor = on ? "crosshair" : ""; if (on) hover.remove();
+  };
+  svBtn.onclick = () => setSv(!svMode);
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && svMode) setSv(false); });
+
+  // clicks: Street View mode first, then the nearest well, then coverage regions
   map.on("click", (e) => {
+    const { f } = nearest(e.point, 8);
+    if (svMode) {
+      setSv(false);
+      const p = f?.properties as Record<string, string> | undefined;
+      const c = f ? (f.geometry as GeoJSON.Point).coordinates : [e.lngLat.lng, e.lngLat.lat];
+      openStreetView(c[1], c[0], p ? p.n || p.id : "");
+      return;
+    }
+    if (f) {
+      const p = f.properties as Record<string, string>;
+      openWell(p.id, p.src, (f.geometry as GeoJSON.Point).coordinates as [number, number]);
+      return;
+    }
     if (!o.show.coverage) return;
-    if (map.queryRenderedFeatures(e.point, { layers: ["wells", "rigs"].filter((l) => map.getLayer(l)) }).length) return;
-    const f = map.queryRenderedFeatures(e.point, { layers: ["coverage-fill"] })[0];
-    if (!f) return;
-    const p = f.properties as { name: string; region: string | null; iso: string | null };
+    const cf = map.queryRenderedFeatures(e.point, { layers: ["coverage-fill"] })[0];
+    if (!cf) return;
+    const p = cf.properties as { name: string; region: string | null; iso: string | null };
     showRegion(p.name, reg.regions.find((r) => r.id === p.region), reg, m);
   });
 
@@ -119,7 +173,7 @@ async function boot() {
       results.innerHTML = found === null
         ? `<li class="empty">Type a name, operator, or an API/UWI number (at least 6 digits).</li>`
         : hits.length
-        ? hits.map((h, i) => `<li><button data-i="${i}"><div class="r-name">${esc(h.name || h.id)}</div><div class="r-meta">${esc(h.native_id)} · ${esc(h.operator || "operator not published")} · ${esc(h.region)}</div></button></li>`).join("")
+        ? hits.map((h, i) => `<li><button data-i="${i}"><div class="r-name">${esc(h.name ? tvText(h.name, h.region) : h.id)}</div><div class="r-meta">${esc(h.native_id)} · ${esc(h.operator || "operator not published")} · ${esc(h.region)}</div></button></li>`).join("")
         : `<li class="empty">No wells match "${esc(q.value)}" in loaded regions.</li>`;
       results.onclick = (e) => {
         const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button[data-i]");

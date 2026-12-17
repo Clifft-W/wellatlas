@@ -1,7 +1,8 @@
 import type { Manifest, Missing, Region, Registry, Well, Dataset } from "./data";
-import { renderStreet, streetHtml } from "./streetview";
+import { openStreetView, renderStreet, streetHtml } from "./streetview";
 import { ask, getProduction } from "./data";
 import { renderProduction, summarize, type ProdSummary } from "./production";
+import { fillTranslations, labelEn, tv, tvText } from "./i18n";
 import { ago, COVERAGE_LABEL, css, esc, fmtValue, safeUrl, STATUS_LABEL, valueHtml } from "./util";
 
 const panel = document.getElementById("panel")!;
@@ -45,6 +46,7 @@ function tabs(names: [string, string, number?][], body: Record<string, () => str
     pb.innerHTML = body[k]();
     pb.scrollTop = 0;
     after?.(k);
+    fillTranslations(pb);
   };
   bar.onclick = (e) => { const b = (e.target as HTMLElement).closest("button"); if (b?.dataset.t) show(b.dataset.t); };
   show(names[0][0]);
@@ -63,23 +65,24 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
   open(`<div class="p-head">
     <button class="p-close" aria-label="Close panel">×</button>
     <div class="p-kicker">${esc(w.id)}</div>
-    <h2 class="p-title">${esc(w.name || "Unnamed well")}</h2>
+    <h2 class="p-title">${w.name ? tv(w.name, w.region, "name") : "Unnamed well"}</h2>
     <div class="chips">
-      <span class="chip status" style="background:${css(`--${cat}`)}">${esc(w.status || STATUS_LABEL[cat])}</span>
+      <span class="chip status" style="background:${css(`--${cat}`)}" title="${esc(w.status || "")}">${esc(w.status ? tvText(w.status, w.region) : STATUS_LABEL[cat])}</span>
       <span class="chip">${esc(region?.name || w.region)}</span>
       ${w.kind === "rig" ? `<span class="chip">Drilling rig</span>` : ""}
     </div></div>
     <div class="tabs" role="tablist"></div><div class="p-body"></div>`);
+  fillTranslations(panel.querySelector<HTMLElement>(".p-head")!);
 
-  const fact = (label: string, v: unknown, mono = false) =>
+  const fact = (label: string, v: unknown, mono = false, kind?: "value" | "name" | "operator") =>
     `<div><dt>${label}</dt><dd class="${v === null || v === undefined || v === "" ? "na" : mono ? "mono" : ""}">${
-      v === null || v === undefined || v === "" ? "Not published" : esc(v)}</dd></div>`;
+      v === null || v === undefined || v === "" ? "Not published" : kind ? tv(v, w.region, kind) : esc(v)}</dd></div>`;
 
   const overview = () => `<dl class="facts">
-      ${fact("Operator", w.operator)}${fact("Status", w.status)}
-      ${fact("Well type", w.well_type)}${fact("Spud date", w.spud_date, true)}
-      ${fact("Total depth", w.total_depth != null ? `${w.total_depth.toLocaleString(undefined, { maximumFractionDigits: 1 })}${w.depth_unit ? " " + w.depth_unit : ""}` : null, true)}${fact("County / area", w.county)}
-      ${fact("Field", w.field_name)}${fact("Source ID", w.native_id, true)}
+      ${fact("Operator", w.operator, false, "operator")}${fact("Status", w.status, false, "value")}
+      ${fact("Well type", w.well_type, false, "value")}${fact("Spud date", w.spud_date, true)}
+      ${fact("Total depth", w.total_depth != null ? `${w.total_depth.toLocaleString(undefined, { maximumFractionDigits: 1 })}${w.depth_unit ? " " + w.depth_unit : ""}` : null, true)}${fact("County / area", w.county, false, "name")}
+      ${fact("Field", w.field_name, false, "name")}${fact("Source ID", w.native_id, true)}
       ${fact("Latitude", w.lat.toFixed(6), true)}${fact("Longitude", w.lon.toFixed(6), true)}
     </dl>
     <p class="note">${rawKeys.length} fields published by the source. ${nGaps ? `${nGaps} data types are missing or not loaded yet. See <b>Data gaps</b>.` : ""}</p>
@@ -90,9 +93,11 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
   const allFields = () => `<input class="filter" id="ff" type="search" placeholder="Filter ${rawKeys.length} fields" />
     <table class="raw"><tbody>${rawKeys.map((k) => {
       const v = fmtValue(w.raw[k]);
-      const label = w.labels[k] && w.labels[k] !== k ? w.labels[k] : k;
-      return `<tr data-k="${esc((label + " " + k + " " + v).toLowerCase())}"><td>${esc(label)}${label !== k ? `<small>${esc(k)}</small>` : ""}</td>${
-        v ? `<td>${valueHtml(w.raw[k])}</td>` : `<td class="empty">blank in source</td>`}</tr>`;
+      const label = labelEn(k, w.region, w.labels[k]);
+      const raw = w.raw[k];
+      const isText = typeof raw === "string" && !/^https?:\/\//.test(raw);
+      return `<tr data-k="${esc((label + " " + k + " " + v + " " + (isText ? tvText(raw, w.region) : "")).toLowerCase())}"><td>${esc(label)}${label !== k ? `<small>${esc(k)}</small>` : ""}</td>${
+        v ? `<td>${isText ? tv(raw, w.region) : valueHtml(raw)}</td>` : `<td class="empty">blank in source</td>`}</tr>`;
     }).join("")}</tbody></table>`;
 
   const gapsView = () => `<p class="note">Every type of well data, what WellAtlas has for this well, and how to get what's missing.</p>` +
@@ -109,15 +114,15 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
       const cols = Object.keys(t.labels).filter((c) => t.rows.some((r) => r[c] !== null && r[c] !== undefined && r[c] !== ""));
       const long = cols.some((c) => t.rows.some((r) => String(r[c] ?? "").length > 160));
       return `<details class="rec" ${t.rows.length <= 25 ? "open" : ""}><summary><b>${esc(name)}</b> <span class="count">${t.rows.length}</span></summary>${
-        long ? t.rows.map((r) => `<div class="longtext">${cols.map((c) => `<p><b>${esc(t.labels[c])}:</b> ${valueHtml(r[c])}</p>`).join("")}</div>`).join("")
-        : `<div class="scroll"><table class="ds"><thead><tr>${cols.map((c) => `<th>${esc(t.labels[c])}</th>`).join("")}</tr></thead><tbody>${
+        long ? t.rows.map((r) => `<div class="longtext">${cols.map((c) => `<p><b>${esc(labelEn(c, w.region, t.labels[c]))}:</b> ${valueHtml(r[c])}</p>`).join("")}</div>`).join("")
+        : `<div class="scroll"><table class="ds"><thead><tr>${cols.map((c) => `<th>${esc(labelEn(c, w.region, t.labels[c]))}</th>`).join("")}</tr></thead><tbody>${
           t.rows.map((r) => `<tr>${cols.map((c) => `<td>${valueHtml(r[c])}</td>`).join("")}</tr>`).join("")}</tbody></table></div>`}</details>`;
     }).join("");
   const prodMeta = srcStatus?.prod;
   const production = () => `<div id="prod"><p class="note">Loading production history…</p></div>`;
   tabs([["overview", "Overview"], ...(prodMeta ? [["production", "Production"] as [string, string]] : []),
         ["fields", "All fields", rawKeys.length], ...(rel.length ? [["records", "Records", nRows] as [string, string, number]] : []),
-        ["gaps", "Data gaps", nGaps], ["street", "Street-level"], ["ask", "Ask AI"]],
+        ["gaps", "Data gaps", nGaps], ["street", "Street View"], ["ask", "Ask AI"]],
     { overview, production, fields: allFields, records, gaps: gapsView, ask: () => askView(w), street: () => streetHtml(w.lat, w.lon) },
     (t) => {
       if (t === "fields") {
@@ -128,8 +133,7 @@ export function showWell(w: Well, srcPath: string, reg: Registry, m: Manifest) {
       if (t === "street") {
         renderStreet(panel.querySelector<HTMLElement>("#street-box")!, w.lat, w.lon)
           .catch(() => { const b = panel.querySelector<HTMLElement>("#street-box"); if (b) b.innerHTML = `<p class="note">Street-level photos couldn't be loaded right now.</p>`; });
-        panel.querySelector<HTMLButtonElement>("#ground-view")!.onclick = () =>
-          dispatchEvent(new CustomEvent("wellatlas:ground", { detail: { lat: w.lat, lon: w.lon } }));
+        panel.querySelector<HTMLButtonElement>("#open-sv")!.onclick = () => openStreetView(w.lat, w.lon, w.name || w.native_id);
       }
       if (t === "ask") wireAsk(w, srcPath, prodMeta ? () => getProduction(prodMeta, w.id).then((p) => (p ? summarize(p, prodMeta) : null)) : undefined);
       if (t === "production" && prodMeta) {

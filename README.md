@@ -4,6 +4,15 @@
 
 Runs entirely on free tiers (Cloudflare Workers, R2, Vectorize and Workers AI; GitHub Actions; OpenFreeMap; EOX Sentinel-2 imagery), with hard guards that keep it there. See [How it stays at $0](#how-it-stays-at-0).
 
+
+### English everywhere
+
+Regulators publish in their own languages. WellAtlas translates field names and common status and type values (Portuguese, Spanish) with a built-in dictionary, and everything else (names, fields, free text, OpenStreetMap names in Arabic, Russian, Chinese...) with Workers AI's m2m100 model through `/api/translate`. The original is always shown beside the English, and text in another script also gets a pronounceable Latin spelling. Translations are cached at the edge for 30 days; a daily cap keeps them inside the free Workers AI allowance, and when it's used up the original text is shown.
+
+### Street View
+
+The **Street View** button (bottom right) works like dropping Google Earth's figure on the map: click it, then click any spot or well. A full-screen, walkable Google Street View opens (Google's free keyless embed), with open community photos (Panoramax, and Mapillary when a free token is set) as a second tab and a link to the same spot in Google Earth 3D. Lease roads are often not covered; then the nearest imagery is on the closest public road.
+
 ## What it does
 
 - **Globe of wells.** Satellite or street basemap, wells colored by status, pulsing markers for active rigs. Uses MapLibre GL with globe projection and PMTiles vector tiles, so millions of points stay fast.
@@ -107,7 +116,7 @@ To preview real data locally: run `python -m wellatlas_etl sync && python -m wel
 | European seas (**live**, via EMODnet) | Every offshore well national authorities report to the EU (~2,700): Italy (~2,000, Adriatic gas), Spain, Croatia, Poland, France, Portugal, Greece, Cyprus, Malta, Faroe Islands, Montenegro, Latvia | Onshore wells and production stay with each national agency; Germany's offshore wells aren't licensed for redistribution |
 | Kenya, Tanzania (**live**) | Every exploration well drilled (~85 and ~92) with operator, rig, dates, depths, reservoir, result and status, from maps shared on ArcGIS Online (not official feeds) | Production and newest wells |
 | Nigeria (Ogoniland, **live**) | Shell's 218 Ogoniland wells from UNEP's 2011 assessment | Everything else in Nigeria is OpenStreetMap only |
-| Countries with no public well data (OpenStreetMap, rolling out) | Saudi Arabia, Iraq, Iran, Kuwait, UAE, Qatar, Oman, Russia, Kazakhstan, Azerbaijan, Turkmenistan, most of Africa, Trinidad and Tobago, Venezuela, Ecuador, China, India, Indonesia, Malaysia and ~60 more: wells volunteers have traced on OpenStreetMap (© OpenStreetMap contributors, ODbL). Up to 20 countries load per run, so all of them take several hours to appear | National oil companies and regulators don't publish well lists, so there are no official IDs, depths, status or production; coverage depends on what volunteers have mapped |
+| Countries and seas with no public well data (OpenStreetMap, refreshed by its own workflow every 3 hours until all are in) | Saudi Arabia, Iraq, Iran, Kuwait, UAE, Qatar, Oman, Russia, Kazakhstan, Azerbaijan, Turkmenistan, most of Africa, Trinidad and Tobago, Venezuela, Ecuador, China, India, Indonesia, Malaysia and ~60 more: wells volunteers have traced on OpenStreetMap (© OpenStreetMap contributors, ODbL). Open seas with no public data (Persian Gulf, Caspian, Gulf of Guinea, South China Sea, Bohai, Java Sea, Mumbai High, Sakhalin, Pechora, Trinidad, Guyana and more) show OpenStreetMap's oil and gas platforms | National oil companies and regulators don't publish well lists, so there are no official IDs, depths, status or production; coverage depends on what volunteers have mapped |
 | Kentucky (**live**) | ~162,000 mapped KGS wells (of ~194,000 records) with permit, operator, result, plugging, depths, formations, pool | Yearly production is only in KGS's interactive search; ~32,000 records have no usable location |
 | Illinois (**live**) | Every hole ISGS tracks (~207,000) with operator, status, completion date, depth and formation at TD, which logs/cores/samples exist, and a link to ISGS's per-well summary | Illinois has no statewide per-well production reporting |
 | Florida (**live**) | Every DEP well permit (~1,500) with casing, cores, tests, perforations, plugs and log inventory, and **monthly production per well since 1954** | none known |

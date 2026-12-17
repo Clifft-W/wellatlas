@@ -187,3 +187,37 @@ details.rec .longtext p { margin: 6px 0; white-space: pre-wrap; }
 .thumb { padding: 0; border: 0; border-radius: 6px; overflow: hidden; position: relative; cursor: pointer; background: #0b1620; aspect-ratio: 4 / 3; }
 .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .thumb span { position: absolute; left: 0; right: 0; bottom: 0; font-size: 10px; color: #fff; background: linear-gradient(transparent, rgba(0,0,0,.75)); padding: 6px 4px 3px; text-align: left; }
+
+/* hover card */
+.hover-card .maplibregl-popup-content { padding: 8px 10px; border-radius: 10px; font-size: 13px; line-height: 1.35; box-shadow: var(--shadow); }
+.hover-card .hc-st { display: inline-flex; align-items: center; gap: 5px; color: var(--ink-2); font-size: 12px; }
+.hover-card .hc-st i { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
+.hover-card .hc-more { color: var(--ink-2); font-size: 11px; }
+
+/* Street View */
+.sv-btn { position: fixed; right: 10px; bottom: 200px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  background: var(--paper); border: 0; border-radius: 10px; box-shadow: var(--shadow); padding: 6px 6px 4px; cursor: pointer; font-size: 10px; font-weight: 600; width: 64px; }
+.sv-btn svg { width: 26px; height: 26px; color: #f5a524; }
+.sv-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.sv-hint { position: fixed; left: 50%; top: 16px; transform: translateX(-50%); z-index: 7; background: var(--ink); color: var(--paper); padding: 8px 14px; border-radius: 999px; font-size: 14px; box-shadow: var(--shadow); }
+.sv { position: fixed; inset: 0; z-index: 20; background: #05080c; display: flex; flex-direction: column; }
+.sv-bar { display: flex; align-items: center; gap: 12px; padding: 8px 12px; background: var(--paper); flex-wrap: wrap; }
+.sv-bar strong { font: 600 16px var(--head); }
+.sv-where { font: 13px var(--mono); color: var(--ink-2); flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sv-tabs button[aria-selected="true"] { background: var(--ink); color: var(--paper); }
+.sv-tabs button { border: 0; background: none; padding: 6px 12px; border-radius: 7px; cursor: pointer; font-size: 14px; }
+.sv-close { border: 0; background: var(--paper-2); width: 36px; height: 36px; border-radius: 50%; font-size: 22px; line-height: 1; cursor: pointer; }
+.sv-body { flex: 1; position: relative; }
+.sv-frame { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.sv-open { position: absolute; inset: 0; overflow: auto; padding: 16px; background: var(--paper); }
+.sv-photos { max-width: 1000px; margin: 0 auto; }
+.sv-photos .pano { aspect-ratio: 16 / 8; }
+.sv-note { margin: 0; padding: 6px 12px; font-size: 12px; color: #c9ced6; background: #0b1620; }
+@media (max-width: 600px) { .sv-btn { bottom: 230px; } .sv-where { display: none; } }
+
+/* translations: English first, the published original quieter beside it */
+.tr-orig { color: var(--ink-2); font-size: .82em; font-style: italic; }
+.tr-orig::before { content: "("; font-style: normal; } .tr-orig::after { content: ")"; font-style: normal; }
+.tr-say { display: block; color: var(--ink-2); font-size: .78em; font-family: var(--mono); }
+.p-title .tr-orig { display: block; font-size: 14px; font-weight: 400; }
+.tr-pending { opacity: .85; }

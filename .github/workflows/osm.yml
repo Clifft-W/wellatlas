@@ -1,0 +1,41 @@
+name: Fetch OpenStreetMap wells
+
+# Countries with no public well data get the wells OpenStreetMap volunteers have traced.
+# Overpass (OpenStreetMap's query service) is slow and often busy, so this runs on its own,
+# politely (one query per country, 10 s apart), and the hourly sync picks up whatever it has.
+# Nothing here touches R2; the sync workflow publishes.
+on:
+  schedule:
+    - cron: "41 */3 * * *"
+  workflow_dispatch:
+
+concurrency: { group: osm, cancel-in-progress: false }
+
+jobs:
+  osm:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    env:
+      WELLATLAS_DATA: ${{ github.workspace }}/data/osm
+      OVERPASS_MAX_PER_RUN: "200"
+      OVERPASS_MAX_SECONDS: "5400"
+      OVERPASS_PAUSE: "10"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -e ./etl
+      - name: Restore earlier results
+        uses: actions/cache/restore@v4
+        with:
+          path: data/osm
+          key: osm-none
+          restore-keys: osm-
+      - name: Fetch
+        working-directory: etl
+        run: python -m wellatlas_etl sync --types overpass
+      - name: Save results for the sync workflow
+        uses: actions/cache/save@v4
+        with:
+          path: data/osm
+          key: osm-${{ github.run_id }}

@@ -29,15 +29,20 @@
 
   <section class="card layers" id="layers" aria-label="Map layers">
     <div class="seg" role="radiogroup" aria-label="Basemap">
-      <button role="radio" aria-checked="true" data-base="satellite">Satellite</button>
-      <button role="radio" aria-checked="false" data-base="map">Map</button>
+      <button role="radio" aria-checked="true" data-base="satellite" title="Real aerial photos (you can see well pads, roads and rigs), with place names and borders on top">Satellite</button>
+      <button role="radio" aria-checked="false" data-base="map" title="A drawn street map: lighter and faster, clearer roads, towns and terrain names">Map</button>
     </div>
     <label class="toggle"><input type="checkbox" id="t-wells" checked /> <span>Wells</span></label>
     <label class="toggle"><input type="checkbox" id="t-rigs" checked /> <span>Active rigs</span></label>
     <label class="toggle"><input type="checkbox" id="t-coverage" /> <span>Data coverage</span></label>
-    <label class="toggle"><input type="checkbox" id="t-3d" /> <span>3D terrain</span></label>
+    <label class="toggle" title="Raises mountains and valleys in 3D and tilts the view. Right-drag to turn; Shift + arrow keys or the compass to tilt."><input type="checkbox" id="t-3d" /> <span>3D hills</span></label>
     <div id="legend" class="legend"></div>
   </section>
+
+  <button id="sv-btn" class="sv-btn" aria-pressed="false" title="Street View: click, then click any spot or well on the map to look around at ground level">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="3" fill="currentColor"/><path d="M8.5 10.5h7l-1 6h-1.5l-.5 5h-2l-.5-5H9.5z" fill="currentColor"/></svg>
+    <span>Street View</span></button>
+  <div id="sv-hint" class="sv-hint" hidden>Click any spot or well to see it at ground level · Esc to cancel</div>
 
   <aside id="panel" class="panel" aria-live="polite" hidden></aside>
 

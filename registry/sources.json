@@ -12497,6 +12497,3292 @@
           "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
         }
       ]
+    },
+    {
+      "id": "SEA-PERSIAN-GULF",
+      "name": "Persian Gulf (offshore)",
+      "level": "sea",
+      "iso": null,
+      "agency": "Saudi Aramco, ADNOC, QatarEnergy, KOC, NIOC, Bapco (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              23.5,
+              47.5,
+              30.5,
+              57.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (Saudi Aramco, ADNOC, QatarEnergy, KOC, NIOC, Bapco) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-CASPIAN",
+      "name": "Caspian Sea (offshore)",
+      "level": "sea",
+      "iso": null,
+      "agency": "SOCAR, KazMunayGas, Lukoil, NIOC, Turkmennebit (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              36.5,
+              46.5,
+              47.5,
+              55.5
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (SOCAR, KazMunayGas, Lukoil, NIOC, Turkmennebit) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-GULF-OF-GUINEA",
+      "name": "Gulf of Guinea and Angola (offshore)",
+      "level": "sea",
+      "iso": null,
+      "agency": "NUPRC (Nigeria), ANPG (Angola), Gabon, Congo, Cameroon, Equatorial Guinea (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              -18.0,
+              -5.0,
+              7.0,
+              13.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (NUPRC (Nigeria), ANPG (Angola), Gabon, Congo, Cameroon, Equatorial Guinea) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-WEST-AFRICA",
+      "name": "Senegal and Mauritania (offshore)",
+      "level": "sea",
+      "iso": null,
+      "agency": "Petrosen, SMH (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              12.0,
+              -19.0,
+              21.0,
+              -16.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (Petrosen, SMH) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-GULF-OF-SUEZ",
+      "name": "Gulf of Suez and northern Red Sea",
+      "level": "sea",
+      "iso": null,
+      "agency": "EGPC / Ganope (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              26.5,
+              32.0,
+              30.5,
+              35.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (EGPC / Ganope) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-EAST-MED",
+      "name": "Eastern Mediterranean (offshore Egypt, Israel, Libya)",
+      "level": "sea",
+      "iso": null,
+      "agency": "EGAS, Israel Ministry of Energy, NOC Libya (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              30.5,
+              18.0,
+              35.5,
+              36.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (EGAS, Israel Ministry of Energy, NOC Libya) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-GULF-OF-GABES",
+      "name": "Gulf of Gabès (offshore Tunisia and Libya)",
+      "level": "sea",
+      "iso": null,
+      "agency": "ETAP, NOC Libya (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              32.0,
+              10.0,
+              35.5,
+              14.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (ETAP, NOC Libya) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-SOUTH-CHINA-SEA",
+      "name": "South China Sea and Gulf of Thailand",
+      "level": "sea",
+      "iso": null,
+      "agency": "PETRONAS, PetroVietnam, PTTEP / DMF, CNOOC, Brunei, SKK Migas (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              0.0,
+              99.0,
+              23.0,
+              121.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (PETRONAS, PetroVietnam, PTTEP / DMF, CNOOC, Brunei, SKK Migas) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-BOHAI",
+      "name": "Bohai Bay (offshore China)",
+      "level": "sea",
+      "iso": null,
+      "agency": "CNOOC (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              37.0,
+              117.5,
+              41.0,
+              122.5
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (CNOOC) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-JAVA-MAKASSAR",
+      "name": "Java Sea and Makassar Strait",
+      "level": "sea",
+      "iso": null,
+      "agency": "SKK Migas (Indonesia) (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              -8.0,
+              105.0,
+              0.0,
+              120.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (SKK Migas (Indonesia)) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-INDIA-WEST",
+      "name": "Mumbai High and Arabian Sea (offshore India)",
+      "level": "sea",
+      "iso": null,
+      "agency": "ONGC / DGH (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              15.0,
+              68.0,
+              24.0,
+              74.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (ONGC / DGH) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-INDIA-EAST",
+      "name": "Krishna-Godavari Basin and Bay of Bengal",
+      "level": "sea",
+      "iso": null,
+      "agency": "ONGC, Reliance / DGH, Petrobangla (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              13.0,
+              79.5,
+              22.0,
+              90.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (ONGC, Reliance / DGH, Petrobangla) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-SAKHALIN",
+      "name": "Sakhalin shelf (offshore Russia)",
+      "level": "sea",
+      "iso": null,
+      "agency": "Sakhalin Energy, Exxon Neftegas (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              45.0,
+              141.0,
+              55.0,
+              146.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (Sakhalin Energy, Exxon Neftegas) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-PECHORA-BARENTS",
+      "name": "Pechora and Russian Barents Sea",
+      "level": "sea",
+      "iso": null,
+      "agency": "Gazprom Neft (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              66.0,
+              40.0,
+              75.0,
+              62.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (Gazprom Neft) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-TRINIDAD",
+      "name": "Trinidad and Tobago (offshore) and the Gulf of Paria",
+      "level": "sea",
+      "iso": null,
+      "agency": "Ministry of Energy and Energy Industries (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              9.5,
+              -62.5,
+              11.8,
+              -59.5
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (Ministry of Energy and Energy Industries) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "SEA-GUYANA",
+      "name": "Guyana and Suriname (offshore)",
+      "level": "sea",
+      "iso": null,
+      "agency": "ExxonMobil (Stabroek), Staatsolie (official records); platform positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas platforms in this sea mapped by OpenStreetMap volunteers (a platform usually has several wells beneath it, which aren't mapped one by one): position and, where mapped, name and operator. © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Doffshore_platform",
+          "adapter": {
+            "type": "overpass",
+            "url": "https://overpass-api.de/api/interpreter",
+            "features": "platforms",
+            "bbox": [
+              5.5,
+              -59.5,
+              10.0,
+              -53.0
+            ],
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "The operators and regulators here (ExxonMobil (Stabroek), Staatsolie) don't publish offshore well lists, so only platform positions volunteers have mapped are shown.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license offshore well data.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        }
+      ]
+    },
+    {
+      "id": "US-NJ",
+      "name": "New Jersey, USA",
+      "level": "subdivision",
+      "iso": "US-NJ",
+      "agency": "New Jersey Geological and Water Survey (records via DOE NETL WELLS)",
+      "homepage": "https://www.nj.gov/dep/njgws/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='New Jersey' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "New Jersey's few dozen oil and gas test wells come from NETL's compilation; the state has never produced oil or gas.",
+          "how_to_get": "Ask the New Jersey Geological and Water Survey for its well files.",
+          "price": "Free",
+          "where": "https://www.nj.gov/dep/njgws/"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "There is no oil or gas production in this state.",
+          "price": "Free",
+          "where": "https://www.nj.gov/dep/njgws/"
+        }
+      ]
+    },
+    {
+      "id": "US-WI",
+      "name": "Wisconsin, USA",
+      "level": "subdivision",
+      "iso": "US-WI",
+      "agency": "Wisconsin Geological and Natural History Survey (records via DOE NETL WELLS)",
+      "homepage": "https://wgnhs.wisc.edu/",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Wisconsin' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Wisconsin's handful of petroleum test wells come from NETL's compilation; the state has no oil or gas production.",
+          "how_to_get": "Ask the Wisconsin Geological and Natural History Survey for its well files.",
+          "price": "Free",
+          "where": "https://wgnhs.wisc.edu/"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "There is no oil or gas production in this state.",
+          "price": "Free",
+          "where": "https://wgnhs.wisc.edu/"
+        }
+      ]
+    },
+    {
+      "id": "US-MN",
+      "name": "Minnesota, USA",
+      "level": "subdivision",
+      "iso": "US-MN",
+      "agency": "Minnesota Geological Survey (records via DOE NETL WELLS)",
+      "homepage": "https://cse.umn.edu/mgs",
+      "status": "partial",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Wells compiled by the US Department of Energy's National Energy Technology Laboratory (NETL) WELLS database from the state regulator and other public sources (one record per API, numbers cleaned): API, name, operator, status, type, wellbore type, spud date, measured and true vertical depth, permit, field, county, basin, and which original sources list it",
+          "format": "ArcGIS FeatureServer (DOE NETL)",
+          "update_frequency": "yearly (NETL WELLS releases)",
+          "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+          "adapter": {
+            "type": "arcgis",
+            "url": "https://arcgis.netl.doe.gov/server/rest/services/Hosted/Integrated_Public_Wells_AugEY25/FeatureServer/0",
+            "layer": "wells",
+            "where": "state='Minnesota' AND (type_category IS NULL OR (type_category NOT LIKE '%Water%' AND type_category NOT LIKE '%Core Hole%' AND type_category NOT LIKE '%Heat Pump%')) AND wells_source_name <> 'USGS CRC Core Data' AND wells_source_name <> 'USGS CRC Cuttings Data'",
+            "depth_unit": "ft",
+            "refresh_days": 30,
+            "fields": {
+              "native_id": "wells_derived_api",
+              "name": "well_name",
+              "operator": "operator",
+              "status": "status_category",
+              "well_type": "type_category",
+              "spud_date": "spud_date",
+              "total_depth": "measured_depth",
+              "county": "county",
+              "field_name": "field"
+            },
+            "fallback_id_field": "objectid",
+            "status_category_rules": [
+              [
+                "Active | Drilling",
+                "producing"
+              ],
+              [
+                "Future Use",
+                "other"
+              ]
+            ]
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Minnesota's few petroleum test wells come from NETL's compilation; the state has no oil or gas production.",
+          "how_to_get": "Ask the Minnesota Geological Survey for its well files.",
+          "price": "Free",
+          "where": "https://cse.umn.edu/mgs"
+        },
+        {
+          "kind": "production",
+          "reason": "NETL's compilation has no production volumes.",
+          "how_to_get": "There is no oil or gas production in this state.",
+          "price": "Free",
+          "where": "https://cse.umn.edu/mgs"
+        }
+      ]
+    },
+    {
+      "id": "US-GA",
+      "name": "Georgia, USA",
+      "level": "subdivision",
+      "iso": "US-GA",
+      "agency": "Georgia Environmental Protection Division, Oil and Gas program",
+      "homepage": "https://epd.georgia.gov/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "view_only",
+          "description": "Georgia has never produced oil or gas. About 100 deep exploration wells drilled since the 1940s are listed only in Georgia Geological Survey reports, not in any downloadable dataset or in DOE's national compilation.",
+          "format": "Reports and paper files",
+          "url": "https://epd.georgia.gov/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Georgia has never produced oil or gas. About 100 deep exploration wells drilled since the 1940s are listed only in Georgia Geological Survey reports, not in any downloadable dataset or in DOE's national compilation.",
+          "how_to_get": "Ask the Georgia Environmental Protection Division, Oil and Gas program.",
+          "price": "Free",
+          "where": "https://epd.georgia.gov/"
+        }
+      ]
+    },
+    {
+      "id": "US-SC",
+      "name": "South Carolina, USA",
+      "level": "subdivision",
+      "iso": "US-SC",
+      "agency": "South Carolina Geological Survey",
+      "homepage": "https://www.dnr.sc.gov/geology/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "view_only",
+          "description": "South Carolina has never produced oil or gas. Its few deep test wells are described in Geological Survey reports only, not in a dataset.",
+          "format": "Reports and paper files",
+          "url": "https://www.dnr.sc.gov/geology/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "South Carolina has never produced oil or gas. Its few deep test wells are described in Geological Survey reports only, not in a dataset.",
+          "how_to_get": "Ask the South Carolina Geological Survey.",
+          "price": "Free",
+          "where": "https://www.dnr.sc.gov/geology/"
+        }
+      ]
+    },
+    {
+      "id": "US-IA",
+      "name": "Iowa, USA",
+      "level": "subdivision",
+      "iso": "US-IA",
+      "agency": "Iowa Geological Survey",
+      "homepage": "https://iowageologicalsurvey.uiowa.edu/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://edx.netl.doe.gov/dataset/wells_database"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "view_only",
+          "description": "Iowa has no oil or gas production. Its roughly 100 historical oil and gas test wells sit inside the Geological Survey's GeoSam database among tens of thousands of water wells, without a field that separates them, so WellAtlas can't pick them out reliably.",
+          "format": "Reports and paper files",
+          "url": "https://iowageologicalsurvey.uiowa.edu/"
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Iowa has no oil or gas production. Its roughly 100 historical oil and gas test wells sit inside the Geological Survey's GeoSam database among tens of thousands of water wells, without a field that separates them, so WellAtlas can't pick them out reliably.",
+          "how_to_get": "Ask the Iowa Geological Survey.",
+          "price": "Free",
+          "where": "https://iowageologicalsurvey.uiowa.edu/"
+        }
+      ]
+    },
+    {
+      "id": "IL",
+      "name": "Israel",
+      "level": "country",
+      "iso": "IL",
+      "agency": "Ministry of Energy and Infrastructure (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Israel mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "IL",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy and Infrastructure doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy and Infrastructure publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "JO",
+      "name": "Jordan",
+      "level": "country",
+      "iso": "JO",
+      "agency": "Ministry of Energy and Mineral Resources (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Jordan mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "JO",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy and Mineral Resources doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy and Mineral Resources publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "KG",
+      "name": "Kyrgyzstan",
+      "level": "country",
+      "iso": "KG",
+      "agency": "Ministry of Energy / Kyrgyzneftegaz (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Kyrgyzstan mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "KG",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy / Kyrgyzneftegaz doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy / Kyrgyzneftegaz publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "TJ",
+      "name": "Tajikistan",
+      "level": "country",
+      "iso": "TJ",
+      "agency": "Ministry of Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Tajikistan mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "TJ",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "AM",
+      "name": "Armenia",
+      "level": "country",
+      "iso": "AM",
+      "agency": "Ministry of Territorial Administration (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Armenia mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "AM",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Territorial Administration doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Territorial Administration publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "MD",
+      "name": "Moldova",
+      "level": "country",
+      "iso": "MD",
+      "agency": "Agency for Geology and Mineral Resources (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Moldova mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "MD",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Agency for Geology and Mineral Resources doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Agency for Geology and Mineral Resources publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "SI",
+      "name": "Slovenia",
+      "level": "country",
+      "iso": "SI",
+      "agency": "Geological Survey of Slovenia (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Slovenia mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "SI",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Geological Survey of Slovenia doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Geological Survey of Slovenia publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "BA",
+      "name": "Bosnia and Herzegovina",
+      "level": "country",
+      "iso": "BA",
+      "agency": "Federal Ministry of Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Bosnia and Herzegovina mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "BA",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Federal Ministry of Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Federal Ministry of Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "MK",
+      "name": "North Macedonia",
+      "level": "country",
+      "iso": "MK",
+      "agency": "Ministry of Economy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in North Macedonia mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "MK",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Economy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Economy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "SE",
+      "name": "Sweden",
+      "level": "country",
+      "iso": "SE",
+      "agency": "Geological Survey of Sweden (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Sweden mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "SE",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Geological Survey of Sweden doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Geological Survey of Sweden publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "BE",
+      "name": "Belgium",
+      "level": "country",
+      "iso": "BE",
+      "agency": "Geological Survey of Belgium (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Belgium mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "BE",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Geological Survey of Belgium doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Geological Survey of Belgium publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "CH",
+      "name": "Switzerland",
+      "level": "country",
+      "iso": "CH",
+      "agency": "Swiss Geological Survey (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Switzerland mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "CH",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Swiss Geological Survey doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Swiss Geological Survey publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "GL",
+      "name": "Greenland",
+      "level": "country",
+      "iso": "GL",
+      "agency": "Mineral Resources Authority (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Greenland mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "GL",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Mineral Resources Authority doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Mineral Resources Authority publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "BB",
+      "name": "Barbados",
+      "level": "country",
+      "iso": "BB",
+      "agency": "Barbados National Oil Company (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Barbados mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "BB",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Barbados National Oil Company doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Barbados National Oil Company publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "JM",
+      "name": "Jamaica",
+      "level": "country",
+      "iso": "JM",
+      "agency": "Petroleum Corporation of Jamaica (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Jamaica mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "JM",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Petroleum Corporation of Jamaica doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Petroleum Corporation of Jamaica publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "DO",
+      "name": "Dominican Republic",
+      "level": "country",
+      "iso": "DO",
+      "agency": "Ministry of Energy and Mines (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Dominican Republic mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "DO",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy and Mines doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy and Mines publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "HN",
+      "name": "Honduras",
+      "level": "country",
+      "iso": "HN",
+      "agency": "Secretariat of Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Honduras mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "HN",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Secretariat of Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Secretariat of Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "NI",
+      "name": "Nicaragua",
+      "level": "country",
+      "iso": "NI",
+      "agency": "Ministry of Energy and Mines (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Nicaragua mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "NI",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy and Mines doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy and Mines publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "CR",
+      "name": "Costa Rica",
+      "level": "country",
+      "iso": "CR",
+      "agency": "MINAE (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Costa Rica mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "CR",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "MINAE doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "MINAE publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "PA",
+      "name": "Panama",
+      "level": "country",
+      "iso": "PA",
+      "agency": "Secretariat of Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Panama mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "PA",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Secretariat of Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Secretariat of Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "PY",
+      "name": "Paraguay",
+      "level": "country",
+      "iso": "PY",
+      "agency": "Vice-Ministry of Mines and Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Paraguay mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "PY",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Vice-Ministry of Mines and Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Vice-Ministry of Mines and Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "UY",
+      "name": "Uruguay",
+      "level": "country",
+      "iso": "UY",
+      "agency": "ANCAP (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Uruguay mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "UY",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "ANCAP doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "ANCAP publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "FK",
+      "name": "Falkland Islands",
+      "level": "country",
+      "iso": "FK",
+      "agency": "Falkland Islands Government, Department of Mineral Resources (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Falkland Islands mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "FK",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Falkland Islands Government, Department of Mineral Resources doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Falkland Islands Government, Department of Mineral Resources publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "MG",
+      "name": "Madagascar",
+      "level": "country",
+      "iso": "MG",
+      "agency": "OMNIS (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Madagascar mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "MG",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "OMNIS doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "OMNIS publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "SO",
+      "name": "Somalia",
+      "level": "country",
+      "iso": "SO",
+      "agency": "Somali Petroleum Authority (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Somalia mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "SO",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Somali Petroleum Authority doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Somali Petroleum Authority publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "ZM",
+      "name": "Zambia",
+      "level": "country",
+      "iso": "ZM",
+      "agency": "Ministry of Mines (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Zambia mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "ZM",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Mines doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Mines publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "ZW",
+      "name": "Zimbabwe",
+      "level": "country",
+      "iso": "ZW",
+      "agency": "Ministry of Mines (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Zimbabwe mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "ZW",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Mines doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Mines publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "BW",
+      "name": "Botswana",
+      "level": "country",
+      "iso": "BW",
+      "agency": "Ministry of Minerals and Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Botswana mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "BW",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Minerals and Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Minerals and Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "TL",
+      "name": "Timor-Leste",
+      "level": "country",
+      "iso": "TL",
+      "agency": "ANP Timor-Leste (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Timor-Leste mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "TL",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "ANP Timor-Leste doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "ANP Timor-Leste publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "KR",
+      "name": "South Korea",
+      "level": "country",
+      "iso": "KR",
+      "agency": "KNOC (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in South Korea mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "KR",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "KNOC doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "KNOC publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "LK",
+      "name": "Sri Lanka",
+      "level": "country",
+      "iso": "LK",
+      "agency": "Petroleum Resources Development Secretariat (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Sri Lanka mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "LK",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Petroleum Resources Development Secretariat doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Petroleum Resources Development Secretariat publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "NP",
+      "name": "Nepal",
+      "level": "country",
+      "iso": "NP",
+      "agency": "Department of Mines and Geology (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Nepal mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "NP",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Department of Mines and Geology doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Department of Mines and Geology publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "BJ",
+      "name": "Benin",
+      "level": "country",
+      "iso": "BJ",
+      "agency": "Ministry of Water and Mines (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Benin mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "BJ",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Water and Mines doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Water and Mines publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "TG",
+      "name": "Togo",
+      "level": "country",
+      "iso": "TG",
+      "agency": "Ministry of Mines and Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Togo mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "TG",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Mines and Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Mines and Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "LR",
+      "name": "Liberia",
+      "level": "country",
+      "iso": "LR",
+      "agency": "National Oil Company of Liberia (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Liberia mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "LR",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "National Oil Company of Liberia doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "National Oil Company of Liberia publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "SL",
+      "name": "Sierra Leone",
+      "level": "country",
+      "iso": "SL",
+      "agency": "Petroleum Directorate (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Sierra Leone mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "SL",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Petroleum Directorate doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Petroleum Directorate publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "GN",
+      "name": "Guinea",
+      "level": "country",
+      "iso": "GN",
+      "agency": "Ministry of Mines (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Guinea mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "GN",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Mines doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Mines publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "GW",
+      "name": "Guinea-Bissau",
+      "level": "country",
+      "iso": "GW",
+      "agency": "Petroguin (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Guinea-Bissau mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "GW",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Petroguin doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Petroguin publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "ML",
+      "name": "Mali",
+      "level": "country",
+      "iso": "ML",
+      "agency": "AUREP (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Mali mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "ML",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "AUREP doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "AUREP publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "ER",
+      "name": "Eritrea",
+      "level": "country",
+      "iso": "ER",
+      "agency": "Ministry of Energy and Mines (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Eritrea mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "ER",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy and Mines doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy and Mines publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "DJ",
+      "name": "Djibouti",
+      "level": "country",
+      "iso": "DJ",
+      "agency": "Ministry of Energy (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Djibouti mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "DJ",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Energy doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Energy publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "RW",
+      "name": "Rwanda",
+      "level": "country",
+      "iso": "RW",
+      "agency": "Rwanda Mines, Petroleum and Gas Board (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Rwanda mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "RW",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Rwanda Mines, Petroleum and Gas Board doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Rwanda Mines, Petroleum and Gas Board publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
+    },
+    {
+      "id": "CF",
+      "name": "Central African Republic",
+      "level": "country",
+      "iso": "CF",
+      "agency": "Ministry of Mines and Geology (official records); map positions from OpenStreetMap",
+      "homepage": "https://www.openstreetmap.org/",
+      "status": "not_public",
+      "verification": "verified",
+      "last_verified": "2026-12-16",
+      "verified_from": [
+        "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+        "https://taginfo.openstreetmap.org/tags/man_made=petroleum_well",
+        "https://www.openstreetmap.org/copyright"
+      ],
+      "datasets": [
+        {
+          "kind": "locations",
+          "access": "free",
+          "description": "Oil and gas wells in Central African Republic mapped by OpenStreetMap volunteers, mostly from aerial imagery: location, and where mapped, name, operator, field, substance and whether it's disused. Coverage is uneven and nothing here comes from the government; © OpenStreetMap contributors, ODbL 1.0",
+          "format": "Overpass API (OpenStreetMap)",
+          "update_frequency": "continuous (WellAtlas refreshes monthly)",
+          "url": "https://wiki.openstreetmap.org/wiki/Tag:man_made%3Dpetroleum_well",
+          "adapter": {
+            "type": "overpass",
+            "iso": "CF",
+            "layer": "osm",
+            "refresh_days": 30,
+            "license": "ODbL-1.0",
+            "attribution": "© OpenStreetMap contributors",
+            "url": "https://overpass-api.de/api/interpreter"
+          }
+        }
+      ],
+      "missing": [
+        {
+          "kind": "locations",
+          "reason": "Ministry of Mines and Geology doesn't publish a well list, so WellAtlas only shows wells that OpenStreetMap volunteers have traced, without official IDs, depths or status.",
+          "how_to_get": "Commercial well databases (S&P Global, Wood Mackenzie, Rystad) license well data for most countries; national data rooms sell it to licence bidders.",
+          "price": "Commercial subscriptions, typically tens of thousands of USD a year",
+          "where": "https://www.spglobal.com/commodityinsights/"
+        },
+        {
+          "kind": "production",
+          "reason": "Ministry of Mines and Geology publishes production by field or country at most, not by well.",
+          "how_to_get": "Field-level production is in national statistics and the Global Energy Monitor's Oil and Gas Extraction Tracker.",
+          "price": "Free (field level)",
+          "where": "https://globalenergymonitor.org/projects/global-oil-gas-extraction-tracker/"
+        }
+      ]
     }
   ],
   "default_missing": {

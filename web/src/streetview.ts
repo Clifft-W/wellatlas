@@ -68,15 +68,55 @@ export async function nearbyPics(lat: number, lon: number): Promise<{ pics: Stre
 
 export const googleStreetView = (lat: number, lon: number) =>
   `https://www.google.com/maps/@?api=1&map_action=pano&viewpoint=${lat.toFixed(6)},${lon.toFixed(6)}`;
+/** Google's own Street View embed (the "Embed a map" kind): free, no key, and you can walk along roads in it. */
+export const googleEmbed = (lat: number, lon: number, heading = 0) =>
+  `https://maps.google.com/maps?q=&layer=c&cbll=${lat.toFixed(6)},${lon.toFixed(6)}&cbp=11,${Math.round(heading)},0,0,0&output=svembed`;
+export const googleEarth = (lat: number, lon: number) =>
+  `https://earth.google.com/web/@${lat.toFixed(6)},${lon.toFixed(6)},400a,700d,35y,0h,60t,0r`;
+
+let svEl: HTMLElement | null = null;
+/** Full-screen ground-level view of any spot, like dropping the Street View figure in Google Earth. */
+export function openStreetView(lat: number, lon: number, label = "") {
+  svEl?.remove();
+  const el = document.createElement("div");
+  el.className = "sv"; el.setAttribute("role", "dialog"); el.setAttribute("aria-label", "Street View");
+  el.innerHTML = `<div class="sv-bar">
+      <strong>Street View</strong><span class="sv-where">${esc(label || `${lat.toFixed(5)}, ${lon.toFixed(5)}`)}</span>
+      <div class="seg sv-tabs" role="tablist"><button role="tab" aria-selected="true" data-t="google">Google Street View</button><button role="tab" aria-selected="false" data-t="open">Open photos</button></div>
+      <a class="btn ghost" href="${googleEarth(lat, lon)}" target="_blank" rel="noopener">Google Earth 3D ↗</a>
+      <button class="sv-close" aria-label="Close Street View">×</button></div>
+    <div class="sv-body"><iframe class="sv-frame" title="Google Street View" src="${esc(googleEmbed(lat, lon))}" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
+      <div class="sv-open" hidden><div id="street-box" class="sv-photos"><p class="note">Looking for open street-level photos nearby…</p></div></div></div>
+    <p class="sv-note">Drag to look around, click the arrows on the road to move. Imagery © Google. If it stays grey, Google has no ground photos within about 50 m of this spot: close this and click nearer a road, or try <b>Open photos</b>.</p>`;
+  document.body.appendChild(el);
+  svEl = el;
+  const close = () => { el.remove(); if (svEl === el) svEl = null; removeEventListener("keydown", onKey); };
+  const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+  addEventListener("keydown", onKey);
+  el.querySelector<HTMLButtonElement>(".sv-close")!.onclick = close;
+  el.querySelector<HTMLButtonElement>(".sv-close")!.focus();
+  let loaded = false;
+  el.querySelectorAll<HTMLButtonElement>(".sv-tabs button").forEach((b) => (b.onclick = () => {
+    el.querySelectorAll(".sv-tabs button").forEach((x) => x.setAttribute("aria-selected", String(x === b)));
+    const g = b.dataset.t === "google";
+    el.querySelector<HTMLElement>(".sv-frame")!.hidden = !g;
+    el.querySelector<HTMLElement>(".sv-open")!.hidden = g;
+    if (!g && !loaded) {
+      loaded = true;
+      const box = el.querySelector<HTMLElement>("#street-box")!;
+      renderStreet(box, lat, lon).catch(() => { box.innerHTML = `<p class="note">Open street-level photos couldn't be loaded right now.</p>`; });
+    }
+  }));
+}
 
 export function streetHtml(lat: number, lon: number) {
   return `<div class="street">
-    <p class="note">Street-level photos near this well from free, open sources. Coverage on lease roads is patchy, so the nearest photo may be some distance away.</p>
+    <p class="note">See this well at ground level: Google Street View where Google has driven, plus open community photos (Panoramax, Mapillary). Lease roads are often not covered, so the nearest imagery may be on the closest public road.</p>
     <div class="street-actions">
-      <a class="btn" href="${googleStreetView(lat, lon)}" target="_blank" rel="noopener">Open in Google Street View ↗</a>
-      <button class="btn ghost" id="ground-view">Ground view (3D)</button>
+      <button class="btn" id="open-sv">Open Street View here</button>
+      <a class="btn ghost" href="${googleEarth(lat, lon)}" target="_blank" rel="noopener">Google Earth 3D ↗</a>
     </div>
-    <div id="street-box"><p class="note">Looking for photos nearby…</p></div></div>`;
+    <div id="street-box"><p class="note">Looking for open photos nearby…</p></div></div>`;
 }
 
 export async function renderStreet(box: HTMLElement, lat: number, lon: number) {
