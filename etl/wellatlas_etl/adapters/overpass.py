@@ -23,11 +23,12 @@ from .arcgis import UA
 
 log = logging.getLogger(__name__)
 
-ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.kumi.systems/api/interpreter"]
+ENDPOINTS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+             "https://overpass.kumi.systems/api/interpreter"]
 PAUSE = 5  # seconds between queries, to stay well inside Overpass's fair-use limits
 MAX_PER_RUN = 20         # countries per sync run; the rest wait for later runs (keeps runs well under their time limit)
 MAX_SECONDS = 20 * 60    # and at most this long spent on Overpass per run
-_run = {"queries": 0, "seconds": 0.0, "down": False}
+_run = {"queries": 0, "seconds": 0.0, "down": False, "fails": 0}
 
 
 class Deferred(Exception):
@@ -56,14 +57,18 @@ def fetch(q: str, session: requests.Session) -> list[dict[str, Any]]:
             if r.status_code in (429, 504):
                 raise requests.HTTPError(f"{r.status_code} busy")
             r.raise_for_status()
-            return r.json().get("elements", [])
+            els = r.json().get("elements", [])
+            _run["fails"] = 0
+            return els
         except (requests.RequestException, ValueError) as e:
             last = e
             log.warning("overpass %s failed: %s", url, e)
             if i + 1 < len(ENDPOINTS):
-                time.sleep(PAUSE * 4)
-    _run["down"] = True
-    raise Deferred(f"Overpass unavailable this run ({last}); previous data kept")
+                time.sleep(PAUSE * 6)
+    _run["fails"] = _run.get("fails", 0) + 1
+    if _run["fails"] >= 2:  # two countries in a row failed on every mirror: stop trying this run
+        _run["down"] = True
+    raise Deferred(f"Overpass busy for this country ({last}); previous data kept")
 
 
 def to_attrs(el: dict[str, Any]) -> tuple[dict[str, Any], float | None, float | None]:

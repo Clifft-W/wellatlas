@@ -400,7 +400,7 @@ def test_overpass_defers_instead_of_failing(monkeypatch):
     import requests as _rq
     from wellatlas_etl.adapters import overpass
     monkeypatch.setattr(overpass, "PAUSE", 0)
-    monkeypatch.setattr(overpass, "_run", {"queries": 0, "seconds": 0.0, "down": False})
+    monkeypatch.setattr(overpass, "_run", {"queries": 0, "seconds": 0.0, "down": False, "fails": 0})
     class S:
         headers = {}
         calls = 0
@@ -409,10 +409,13 @@ def test_overpass_defers_instead_of_failing(monkeypatch):
             raise _rq.ConnectionError("down")
     with _p.raises(overpass.Deferred):
         list(overpass.read_layer("RU", "RU:osm", {"iso": "RU"}, session=S()))
-    assert S.calls == 2 and overpass._run["down"]
+    assert S.calls == 3 and not overpass._run["down"]   # one busy country doesn't stop the run
+    with _p.raises(overpass.Deferred):
+        list(overpass.read_layer("IQ", "IQ:osm", {"iso": "IQ"}, session=S()))
+    assert S.calls == 6 and overpass._run["down"]       # two in a row does
     with _p.raises(overpass.Deferred):  # the rest of the run doesn't even try
         list(overpass.read_layer("SA", "SA:osm", {"iso": "SA"}, session=S()))
-    assert S.calls == 2
+    assert S.calls == 6
     monkeypatch.setattr(overpass, "_run", {"queries": overpass.MAX_PER_RUN, "seconds": 0.0, "down": False})
     with _p.raises(overpass.Deferred):
         list(overpass.read_layer("SA", "SA:osm", {"iso": "SA"}, session=S()))
