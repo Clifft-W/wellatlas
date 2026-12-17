@@ -20,11 +20,12 @@ import math
 import re
 import shutil
 import subprocess
-import unicodedata
 from collections import defaultdict
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+from anyascii import anyascii
 
 from .registry import runnable_sources
 from .schema import shard_of, status_category
@@ -52,8 +53,9 @@ def _dump(obj: Any) -> str:
 
 
 def fold(s: str) -> str:
-    """Lowercase and strip accents: 'Añelo' -> 'anelo'."""
-    return "".join(c for c in unicodedata.normalize("NFKD", s.lower()) if not unicodedata.combining(c))
+    """Lowercase ASCII spelling, so any script is searchable: 'Añelo' -> 'anelo', 'Прудовое' -> 'prudovoe'.
+    Uses the same any-ascii tables as the web client (web/src/data.ts), so both derive identical keys."""
+    return anyascii(s).lower()
 
 
 def words(s: str | None) -> list[str]:

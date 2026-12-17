@@ -66,8 +66,8 @@ h1 { font: 600 22px/1.05 var(--head); margin: 0; letter-spacing: -.01em; }
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip { font-size: 12px; padding: 2px 8px; border-radius: 99px; background: var(--paper-2); white-space: nowrap; }
 .chip.status { color: #fff; }
-.tabs { display: flex; gap: 2px; padding: 0 12px; border-bottom: 1px solid var(--rule); overflow-x: auto; }
-.tabs button { border: 0; background: none; padding: 11px 10px; cursor: pointer; font-size: 14px; color: var(--ink-2); border-bottom: 2px solid transparent; white-space: nowrap; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 2px; padding: 0 12px; border-bottom: 1px solid var(--rule); }
+.tabs button { flex: none; border: 0; background: none; padding: 10px 9px; cursor: pointer; font-size: 14px; color: var(--ink-2); border-bottom: 2px solid transparent; white-space: nowrap; margin-bottom: -1px; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--flare); font-weight: 500; }
 .tabs .count { font: 11px var(--mono); background: var(--paper-2); border-radius: 99px; padding: 0 6px; margin-left: 4px; }
 .p-body { flex: 1; overflow: auto; padding: 16px 18px 24px; }
@@ -171,7 +171,9 @@ details.rec .longtext p { margin: 6px 0; white-space: pre-wrap; }
   .legend { display: none; }
   .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 72vh; border-radius: 16px 16px 0 0; }
   .statusbar { left: 8px; bottom: 8px; max-width: calc(100vw - 16px); }
-  .maplibregl-ctrl-bottom-right { bottom: 190px; }
+  /* sit above the layer card; pinch zooms on phones, so the +/- buttons are hidden */
+  .maplibregl-ctrl-bottom-right { bottom: 168px !important; }
+  .maplibregl-ctrl-bottom-right .maplibregl-ctrl-group { display: none; }
   .maplibregl-ctrl-scale { display: none; }
   .sample-banner { top: 124px; left: 8px; right: 8px; width: auto; font-size: 12px; padding: 6px 10px; }
 }

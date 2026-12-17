@@ -120,6 +120,9 @@ export function createMap(container: string): MLMap {
   map.scrollZoom.setZoomRate(1 / 80);
   map.dragPan.enable({ linearity: 0.25, easing: (t) => 1 - (1 - t) ** 3, deceleration: 3000, maxSpeed: 1000 });
   map.touchZoomRotate.disableRotation();  // pinch zooms without also spinning the globe
+  // phones: start with the credits folded into the (i) button so they don't cover the map controls
+  if (matchMedia("(max-width: 600px)").matches) map.once("load", () =>
+    map.getContainer().querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show"));
   map.keyboard.enable();
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "bottom-right");
   map.setMaxPitch(80);
@@ -204,16 +207,27 @@ export function setVisible(map: MLMap, ids: string[], on: boolean) {
   for (const id of ids) if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", on ? "visible" : "none");
 }
 
-/** One purposeful motion: active rigs pulse. Skipped when the user prefers reduced motion. */
+/** One purposeful motion: active rigs pulse. Skipped when the user prefers reduced motion.
+ *  Every paint change forces a full redraw of the globe, so the pulse runs at ~12 frames a second,
+ *  only while a rig is actually on screen, the map is still and the tab is visible. Before this it
+ *  redrew millions of well dots 60 times a second forever, which made dragging feel heavy. */
 export function pulseRigs(map: MLMap) {
   if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const tick = (t: number) => {
-    const p = (t % 1800) / 1800;
-    if (map.getLayer("rigs-pulse")) {
-      map.setPaintProperty("rigs-pulse", "circle-radius", 6 + p * 16);
-      map.setPaintProperty("rigs-pulse", "circle-stroke-opacity", 0.9 * (1 - p));
-    }
-    requestAnimationFrame(tick);
+  let inView = false;
+  const check = () => {
+    try {
+      inView = !!map.getLayer("rigs") && map.getLayoutProperty("rigs", "visibility") !== "none"
+        && map.queryRenderedFeatures({ layers: ["rigs"] }).length > 0;
+    } catch { inView = false; }
   };
-  requestAnimationFrame(tick);
+  map.on("moveend", check);
+  map.on("sourcedata", (e) => { if ((e as any).sourceId === "wells" && (e as any).isSourceLoaded) check(); });
+  setInterval(check, 4000);
+  const t0 = performance.now();
+  setInterval(() => {
+    if (!inView || document.hidden || map.isMoving() || !map.getLayer("rigs-pulse")) return;
+    const p = ((performance.now() - t0) % 1800) / 1800;
+    map.setPaintProperty("rigs-pulse", "circle-radius", 6 + p * 16);
+    map.setPaintProperty("rigs-pulse", "circle-stroke-opacity", 0.9 * (1 - p));
+  }, 83);
 }

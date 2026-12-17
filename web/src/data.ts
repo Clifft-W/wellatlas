@@ -1,3 +1,4 @@
+import anyAscii from "any-ascii";
 // Data access: static files (manifest, registry, detail shards, tiles) from
 // DATA_BASE, plus the optional Worker API for search and AI. When the API is
 // missing (local preview), search falls back to the in-memory GeoJSON.
@@ -63,7 +64,8 @@ export async function getWell(m: Manifest, id: string, srcPath: string): Promise
 // ---- search: static shards built by the ETL (etl/wellatlas_etl/build.py search_keys) ----
 const STOP = new Set(["llc","inc","co","corp","company","corporation","oil","gas","the","and","of","ltd","lp","usa","us",
   "operating","energy","resources","petroleum","exploration","production","partners","well","unit","fed","federal","state","sa","de","la","el","y"]);
-const fold = (s: string) => s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g, "");
+// any script -> lowercase ASCII, same tables as the ETL (python anyascii), so "Прудовое" finds "prudovoe"
+const fold = (s: string) => anyAscii(s).toLowerCase();
 const words = (s: string | null) => fold(s || "").match(/[a-z0-9]+/g) || [];
 const compact = (s: string | null) => fold(s || "").replace(/[^0-9a-z]/g, "");
 

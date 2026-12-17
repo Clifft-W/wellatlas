@@ -3,7 +3,8 @@ name = "wellatlas-etl"
 version = "0.1.0"
 description = "Pulls public well data from government sources into WellAtlas"
 requires-python = ">=3.11"
-dependencies = ["requests>=2.31", "pypdf>=4.0", "boto3>=1.34", "pyshp>=2.3", "openpyxl>=3.1", "access-parser>=0.0.6", "shapely>=2.0"]
+dependencies = ["requests>=2.31", "pypdf>=4.0", "boto3>=1.34", "pyshp>=2.3", "openpyxl>=3.1", "access-parser>=0.0.6", "shapely>=2.0",
+  "anyascii>=0.3.2"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]

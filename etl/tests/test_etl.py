@@ -435,3 +435,10 @@ def test_osm_world_parses_qlever_and_assigns_regions(tmp_path):
            {"lat": -40, "lon": 0, "kind": "platform"}]             # mid-ocean: nobody's
     g = ow.assign(pts, tree, geoms, ["SA", "TT"], [("SEA-PERSIAN-GULF", [26.0, 50.0, 30.5, 57.0])])
     assert len(g["SA"]) == 1 and len(g["SEA-PERSIAN-GULF"]) == 1 and len(g["TT"]) == 1 and sum(map(len, g.values())) == 3
+
+
+def test_search_fold_transliterates_any_script():
+    from wellatlas_etl.build import fold, search_words
+    assert fold("Añelo") == "anelo"
+    assert "prudovoe" in search_words("Прудовое", None)
+    assert search_words("大庆油田", None) == {"daqingyoutian"}

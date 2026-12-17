@@ -122,7 +122,7 @@ export function streetHtml(lat: number, lon: number) {
 export async function renderStreet(box: HTMLElement, lat: number, lon: number) {
   const { pics, mapillary: hasMly } = await nearbyPics(lat, lon);
   if (!box.isConnected) return;
-  const more = hasMly ? "" : `<p class="note">Mapillary (wider coverage, including many oilfield roads) isn't connected in this deployment yet.</p>`;
+  const more = "";
   if (!pics.length) {
     box.innerHTML = `<p class="note">No open street-level photos within 1.5 km. Google Street View may still have coverage (button above).</p>${more}`;
     return;
