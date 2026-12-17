@@ -11,8 +11,31 @@ import { css } from "./util";
 maplibregl.addProtocol("pmtiles", new Protocol().tile);
 
 const SAT_ATTR = '<a href="https://s2maps.eu" target="_blank" rel="noopener">Sentinel-2 cloudless - https://s2maps.eu</a> by EOX IT Services GmbH (Contains modified Copernicus Sentinel data 2024)';
+const halo = { "text-color": "#f4f1ea", "text-halo-color": "rgba(8,14,20,.85)", "text-halo-width": 1.4 };
+const font = ["Noto Sans Regular"];
+const LABEL_LAYERS: any[] = [
+  { id: "lbl-border", type: "line", source: "ofm", "source-layer": "boundary", filter: ["all", ["==", ["get", "admin_level"], 2], ["!=", ["get", "maritime"], 1]],
+    paint: { "line-color": "rgba(255,255,255,.55)", "line-width": ["interpolate", ["linear"], ["zoom"], 1, 0.4, 8, 1.4] } },
+  { id: "lbl-state", type: "line", source: "ofm", "source-layer": "boundary", minzoom: 3, filter: ["all", ["==", ["get", "admin_level"], 4], ["!=", ["get", "maritime"], 1]],
+    paint: { "line-color": "rgba(255,255,255,.3)", "line-dasharray": [2, 2], "line-width": 0.8 } },
+  { id: "lbl-road", type: "line", source: "ofm", "source-layer": "transportation", minzoom: 9,
+    filter: ["in", ["get", "class"], ["literal", ["motorway", "trunk", "primary", "secondary"]]],
+    paint: { "line-color": "rgba(255,226,170,.45)", "line-width": ["interpolate", ["linear"], ["zoom"], 9, 0.6, 14, 2] } },
+  { id: "lbl-road-name", type: "symbol", source: "ofm", "source-layer": "transportation_name", minzoom: 12,
+    layout: { "symbol-placement": "line", "text-field": ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]], "text-font": font, "text-size": 11 }, paint: halo },
+  { id: "lbl-water", type: "symbol", source: "ofm", "source-layer": "water_name", minzoom: 2,
+    layout: { "text-field": ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]], "text-font": font, "text-size": 12, "text-letter-spacing": 0.1 },
+    paint: { ...halo, "text-color": "#bfe3ff" } },
+  { id: "lbl-place", type: "symbol", source: "ofm", "source-layer": "place",
+    filter: ["in", ["get", "class"], ["literal", ["country", "state", "city", "town", "village"]]],
+    layout: { "text-field": ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]], "text-font": font,
+      "text-size": ["match", ["get", "class"], "country", 14, "state", 12, "city", 13, 11],
+      "text-transform": ["match", ["get", "class"], ["country", "state"], "uppercase", "none"] },
+    minzoom: 1, paint: halo },
+];
 const SATELLITE: StyleSpecification = {
   version: 8,
+  glyphs: "https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf",
   sources: {
     sat: { type: "raster", tileSize: 256, maxzoom: 14, attribution: SAT_ATTR,
       tiles: ["https://tiles.maps.eox.at/wmts/1.0.0/s2cloudless-2024_3857/default/g/{z}/{y}/{x}.jpg"] },
@@ -20,10 +43,9 @@ const SATELLITE: StyleSpecification = {
     usgs: { type: "raster", tileSize: 256, minzoom: 10, maxzoom: 16, bounds: [-125, 24, -66.9, 49.5],
       attribution: "US imagery: <a href=\"https://www.usgs.gov/programs/national-geospatial-program/national-map\">USGS The National Map</a> (public domain)",
       tiles: ["https://basemap.nationalmap.gov/arcgis/rest/services/USGSImageryOnly/MapServer/tile/{z}/{y}/{x}"] },
-    // Place names, roads and borders over the photos (CARTO's label-only tiles), so satellite needs no second map
-    labels: { type: "raster", tileSize: 256, maxzoom: 18,
-      attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors © <a href="https://carto.com/attributions">CARTO</a>',
-      tiles: ["a", "b", "c"].map((h) => `https://${h}.basemaps.cartocdn.com/rastertiles/dark_only_labels/{z}/{x}/{y}.png`) },
+    // Place names, borders and roads over the photos, from OpenFreeMap (free, keyless vector tiles of OpenStreetMap)
+    ofm: { type: "vector", url: "https://tiles.openfreemap.org/planet",
+      attribution: '<a href="https://openfreemap.org" target="_blank">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright" target="_blank">OpenStreetMap</a> contributors' },
     pdok: { type: "raster", tileSize: 256, minzoom: 10, maxzoom: 19, bounds: [3.2, 50.7, 7.3, 53.6],
       attribution: "NL imagery: <a href=\"https://www.pdok.nl/\">PDOK Luchtfoto</a> (CC BY 4.0)",
       tiles: ["https://service.pdok.nl/hwh/luchtfotorgb/wmts/v1_0/Actueel_orthoHR/EPSG:3857/{z}/{x}/{y}.jpeg"] },
@@ -35,7 +57,7 @@ const SATELLITE: StyleSpecification = {
       paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 1] } as any },
     { id: "sat-nl", type: "raster", source: "pdok", minzoom: 10,
       paint: { "raster-opacity": ["interpolate", ["linear"], ["zoom"], 10, 0, 12, 1] } as any },
-    { id: "sat-labels", type: "raster", source: "labels", paint: { "raster-opacity": 0.9 } },
+    ...LABEL_LAYERS,
   ],
 };
 const MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";

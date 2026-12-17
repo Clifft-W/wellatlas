@@ -195,7 +195,7 @@ details.rec .longtext p { margin: 6px 0; white-space: pre-wrap; }
 .hover-card .hc-more { color: var(--ink-2); font-size: 11px; }
 
 /* Street View */
-.sv-btn { position: fixed; right: 10px; bottom: 200px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 2px;
+.sv-btn { position: fixed; right: 10px; bottom: 236px; z-index: 5; display: flex; flex-direction: column; align-items: center; gap: 2px;
   background: var(--paper); border: 0; border-radius: 10px; box-shadow: var(--shadow); padding: 6px 6px 4px; cursor: pointer; font-size: 10px; font-weight: 600; width: 64px; }
 .sv-btn svg { width: 26px; height: 26px; color: #f5a524; }
 .sv-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
@@ -221,3 +221,4 @@ details.rec .longtext p { margin: 6px 0; white-space: pre-wrap; }
 .tr-say { display: block; color: var(--ink-2); font-size: .78em; font-family: var(--mono); }
 .p-title .tr-orig { display: block; font-size: 14px; font-weight: 400; }
 .tr-pending { opacity: .85; }
+.tr-mean { color: var(--ink-2); font-size: .85em; }

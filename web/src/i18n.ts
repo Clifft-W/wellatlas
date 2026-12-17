@@ -234,7 +234,12 @@ export async function fillTranslations(root: HTMLElement) {
         for (const el of list.filter((e) => e.dataset.o === orig)) {
           el.removeAttribute("data-tr");
           el.classList.remove("tr-pending");
-          if (en && en.toLowerCase() !== orig.toLowerCase()) el.innerHTML = `${esc(en)} <span class="tr-orig" title="As published (${esc(lang)}); English by machine translation">${esc(orig)}</span>`;
+          if (!en || en.toLowerCase() === orig.toLowerCase()) continue;
+          const fold2 = (x: string) => x.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+          // "Poza Rica (rich pool)": the name is kept, so only the meaning needs adding
+          el.innerHTML = fold2(en).startsWith(fold2(orig))
+            ? `${esc(orig)} <span class="tr-mean" title="Literal meaning (machine translation)">${esc(en.slice(orig.length).trim())}</span>`
+            : `${esc(en)} <span class="tr-orig" title="As published (${esc(lang)}); English by machine translation">${esc(orig)}</span>`;
         }
       });
     }
