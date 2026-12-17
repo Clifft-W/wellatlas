@@ -17,6 +17,7 @@ import csv
 import io
 import json
 import logging
+import time
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
@@ -121,7 +122,11 @@ def _point(wkt: str) -> tuple[float, float] | None:
 
 
 def fetch_osm(session: requests.Session) -> list[dict[str, Any]]:
-    r = session.post(QLEVER, data={"query": QUERY}, headers={"Accept": "text/tab-separated-values"}, timeout=600)
+    for attempt in range(2):  # one polite retry if the endpoint is busy
+        r = session.post(QLEVER, data={"query": QUERY}, headers={"Accept": "text/tab-separated-values"}, timeout=600)
+        if r.ok or attempt:
+            break
+        time.sleep(90)
     if not r.ok:
         raise RuntimeError(f"QLever answered {r.status_code}: {r.text[:500]}")
     rows = list(csv.reader(io.StringIO(r.text), delimiter="\t", quoting=csv.QUOTE_NONE))
