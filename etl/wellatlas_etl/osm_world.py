@@ -42,7 +42,7 @@ SELECT ?osm ?kind ?wkt ?name ?name_en ?ref ?operator ?substance ?start ?field WH
   UNION { ?osm osmkey:man_made "offshore_platform" . BIND("platform" AS ?kind)
           FILTER NOT EXISTS { ?osm osmkey:generator:source "wind" }
           FILTER NOT EXISTS { ?osm osmkey:power "generator" } }
-  ?osm geo:hasCentroid/geo:asWKT ?wkt .
+  ?osm geo:hasGeometry/geo:asWKT ?wkt .
   OPTIONAL { ?osm osmkey:name ?name }
   OPTIONAL { ?osm osmkey:name:en ?name_en }
   OPTIONAL { ?osm osmkey:ref ?ref }
@@ -67,13 +67,16 @@ def _lit(v: str) -> str | None:
 
 
 def _point(wkt: str) -> tuple[float, float] | None:
+    """A WKT geometry's position: the point itself, or the centre of a mapped well pad / platform outline."""
     w = _lit(wkt) or ""
-    if not w.upper().startswith("POINT"):
-        return None
     try:
-        lon, lat = (float(x) for x in w[w.index("(") + 1:w.index(")")].split()[:2])
-        return lat, lon
-    except ValueError:
+        if w.upper().startswith("POINT"):
+            lon, lat = (float(x) for x in w[w.index("(") + 1:w.index(")")].split()[:2])
+            return lat, lon
+        from shapely import wkt as swkt
+        c = swkt.loads(w).centroid
+        return (c.y, c.x) if not c.is_empty else None
+    except Exception:  # noqa: BLE001 - one odd geometry shouldn't stop the rest
         return None
 
 
