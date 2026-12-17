@@ -116,7 +116,7 @@ export function createMap(container: string): MLMap {
     maxTileCacheZoomLevels: 6,
   });
   // Calmer, more predictable movement: gentler wheel zoom and a short, damped glide after a drag
-  map.scrollZoom.setWheelZoomRate(1 / 300);
+  map.scrollZoom.setWheelZoomRate(1 / 220);
   map.scrollZoom.setZoomRate(1 / 80);
   map.dragPan.enable({ linearity: 0.25, easing: (t) => 1 - (1 - t) ** 3, deceleration: 3000, maxSpeed: 1000 });
   map.touchZoomRotate.disableRotation();  // pinch zooms without also spinning the globe
@@ -159,9 +159,9 @@ export function addOverlays(map: MLMap, m: Manifest, cov: GeoJSON.FeatureCollect
   if (!map.getSource("wells")) return;
   const sl = m.tiles ? { "source-layer": "wells" } : {};
   const notRig: ExpressionSpecification = ["!=", ["get", "k"], "rig"];
-  map.addLayer({ id: "wells-glow", type: "circle", source: "wells", ...sl, filter: notRig, minzoom: 7, layout: { visibility: vis(o.show.wells) },
+  map.addLayer({ id: "wells-glow", type: "circle", source: "wells", ...sl, filter: notRig, minzoom: 11, layout: { visibility: vis(o.show.wells) },
     paint: { "circle-color": colorExpr(), "circle-blur": 1, "circle-opacity": 0.45,
-      "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 3, 6, 6, 12, 12] } });
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 11, 6, 15, 12] } });
   map.addLayer({ id: "wells", type: "circle", source: "wells", ...sl, filter: notRig, layout: { visibility: vis(o.show.wells) },
     paint: { "circle-color": colorExpr(), "circle-radius": ["interpolate", ["linear"], ["zoom"], 0, 1.4, 6, 2.6, 10, 4.5, 15, 8],
       "circle-stroke-color": "rgba(0,0,0,.55)", "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 6, 0, 10, 1] } });
