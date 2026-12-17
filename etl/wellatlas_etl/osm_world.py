@@ -53,6 +53,46 @@ SELECT ?osm ?kind ?wkt ?name ?name_en ?ref ?operator ?substance ?start ?field WH
 }"""
 
 
+WIKIDATA = "https://qlever.dev/api/wikidata"
+# oil field, natural gas field, oil and gas field (x2), petroleum reservoir
+FIELDS_QUERY = """PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+SELECT ?f ?cls ?coord ?name ?iso ?operator ?disc WHERE {
+  VALUES ?cls { wd:Q211748 wd:Q1349255 wd:Q4291415 wd:Q12132769 wd:Q1845437 }
+  ?f wdt:P31 ?cls ; wdt:P625 ?coord .
+  OPTIONAL { ?f rdfs:label ?name . FILTER(LANG(?name) = "en") }
+  OPTIONAL { ?f wdt:P17 ?c . ?c wdt:P297 ?iso }
+  OPTIONAL { ?f wdt:P137 ?op . ?op rdfs:label ?operator . FILTER(LANG(?operator) = "en") }
+  OPTIONAL { ?f wdt:P575 ?disc }
+}"""
+FIELD_TYPE = {"Q211748": "Oil field", "Q1349255": "Gas field", "Q4291415": "Oil and gas field", "Q12132769": "Oil and gas field",
+              "Q1845437": "Petroleum reservoir"}
+
+
+def fetch_fields(session: requests.Session) -> list[dict[str, Any]]:
+    """Oil and gas fields with coordinates from Wikidata (CC0): where wells aren't mapped, at least the field is."""
+    r = session.post(WIKIDATA, data={"query": FIELDS_QUERY}, headers={"Accept": "text/tab-separated-values"}, timeout=300)
+    if not r.ok:
+        raise RuntimeError(f"QLever (Wikidata) answered {r.status_code}: {r.text[:300]}")
+    rows = list(csv.reader(io.StringIO(r.text), delimiter="\t", quoting=csv.QUOTE_NONE))
+    head = [h.lstrip("?") for h in rows[0]]
+    seen: set[str] = set()
+    out = []
+    for row in rows[1:]:
+        d = {h: (row[i] if i < len(row) else "") for i, h in enumerate(head)}
+        q = (_lit(d["f"]) or "").rsplit("/", 1)[-1]
+        pt = _point(d.get("coord", ""))
+        if not q or not pt or q in seen:
+            continue
+        seen.add(q)
+        disc = (_lit(d.get("disc")) or "")[:4]
+        out.append({"wikidata": q, "lat": pt[0], "lon": pt[1], "name": _lit(d.get("name")), "iso": _lit(d.get("iso")),
+                    "operator": _lit(d.get("operator")), "discovered": disc if disc.isdigit() else None,
+                    "type": FIELD_TYPE.get((_lit(d.get("cls")) or "").rsplit("/", 1)[-1], "Oil or gas field")})
+    return out
+
+
 def _lit(v: str) -> str | None:
     """A TSV cell from QLever ("text"@lang, <iri>, or "x"^^type) as plain text."""
     v = (v or "").strip()
@@ -193,5 +233,36 @@ def run(data: Path) -> int:
         tmp.replace(tmp.with_suffix(""))
         status[t["key"]] = {"ok": True, "count": n, "synced_at": started, "error": None}
         log.info("%s: %d", t["key"], n)
+    # Fields from Wikidata, for the same regions: shown as field markers, clearly labelled as fields, not wells
+    try:
+        fields = fetch_fields(s)
+        log.info("Wikidata: %d oil and gas fields with coordinates", len(fields))
+        fgroups: dict[str, list[dict[str, Any]]] = {}
+        for code, got in assign([f for f in fields if not (f.get("iso") in targets)], tree, geoms, isos, seas).items():
+            fgroups.setdefault(code, []).extend(got)
+        for f in fields:
+            if f.get("iso") in targets:
+                fgroups.setdefault(f["iso"], []).append(f)
+        ffmap = {"native_id": "wikidata", "name": "name", "operator": "operator", "well_type": "type_any", "spud_date": "discovered"}
+        flabels = {"wikidata": "Wikidata item", "name": "Name", "operator": "Operator", "discovered": "Discovery year",
+                   "type": "Kind of field", "iso": "Country code"}
+        for code, t in targets.items():
+            key = f"{t['region']}:fields"
+            tmp = raw / (key.replace(":", "__") + ".ndjson.tmp")
+            n = 0
+            with tmp.open("w", encoding="utf-8") as fh:
+                for f in fgroups.get(code, []):
+                    a = {k: v for k, v in f.items() if v not in (None, "") and k not in ("lat", "lon")}
+                    a["type_any"] = f"{f['type']} (marks the field, not a single well)"
+                    w = build_well(t["region"], key, a, ffmap, flabels, f["lat"], f["lon"],
+                                   source_url=f"https://www.wikidata.org/wiki/{f['wikidata']}")
+                    if w:
+                        fh.write(json.dumps(w.to_dict(), ensure_ascii=False, default=str) + "\n")
+                        n += 1
+            tmp.replace(tmp.with_suffix(""))
+            status[key] = {"ok": True, "count": n, "synced_at": started, "error": None}
+        log.info("fields: %s", {k: len(v) for k, v in fgroups.items() if k in targets})
+    except Exception as e:  # noqa: BLE001 - fields are a bonus; wells are already written
+        log.warning("Wikidata fields skipped: %s", e)
     sp.write_text(json.dumps(status, indent=2))
     return 0
