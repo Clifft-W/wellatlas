@@ -27,6 +27,7 @@ from typing import Any
 
 from anyascii import anyascii
 
+from .counties import Counties, usps_of
 from .registry import runnable_sources
 from .schema import shard_of, status_category
 
@@ -153,6 +154,35 @@ def _color(r: dict[str, Any]) -> str:
     return c
 
 
+_COUNTIES: list = []
+
+
+def derive_counties(f: Path, key: str, data: Path) -> dict[str, str]:
+    """County for US wells the state publishes without one (see counties.py). Never fatal."""
+    usps = usps_of(key)
+    if not usps:
+        return {}
+    rows = []
+    with f.open(encoding="utf-8") as fh:
+        for line in fh:
+            # cheap text check first: raw lines are json.dumps output, so a missing county reads "county": null
+            if line.strip() and ('"county": null' in line or '"county": ""' in line or '"county"' not in line):
+                r = json.loads(line)
+                if not r.get("county") and r.get("lat") is not None:
+                    rows.append((r["id"], r["lat"], r["lon"], r.get("native_id")))
+    if not rows:
+        return {}
+    try:
+        if not _COUNTIES:
+            _COUNTIES.append(Counties(data / "cache" / "geo"))
+        out = _COUNTIES[0].fill(usps, rows)
+    except Exception as e:  # noqa: BLE001 - a missing county is not worth failing the build
+        log.warning("%s: county lookup skipped: %s", key, e)
+        return {}
+    log.info("%s: county filled for %d of %d wells without one", key, len(out), len(rows))
+    return out
+
+
 def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
     raw, out = data / "raw", data / "out"
     if out.exists():
@@ -175,6 +205,7 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
             key = f.stem.replace("__", ":")
             safe = key.replace(":", "__")
             kept: dict[str, tuple[str, str, int, list[str]]] = {}
+            county = derive_counties(f, key, data)
             with f.open(encoding="utf-8") as fh:
                 for line in fh:
                     if not line.strip():
@@ -182,6 +213,8 @@ def build_all(data: Path, reg: dict[str, Any]) -> dict[str, Any]:
                     r = json.loads(line)
                     if r["id"] in kept:  # some services return duplicates across pages
                         continue
+                    if r["id"] in county:
+                        r["county"] = county[r["id"]]
                     base = {k: v for k, v in r.items() if k not in VOLATILE}
                     size = len(_dump(base)) + 24
                     props = {k: v for k, v in {"id": r["id"], "n": r.get("name"), "o": r.get("operator"),

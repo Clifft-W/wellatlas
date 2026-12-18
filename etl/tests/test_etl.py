@@ -455,3 +455,23 @@ def test_sync_refuses_a_collapsed_fetch(tmp_path):
     check_not_collapsed("NEW:src", 0, {}, cur)                            # no history: allowed
     cur.unlink()
     check_not_collapsed("US-PA:wells", 0, {"count": 224876}, cur)        # nothing to protect
+
+
+def test_county_from_texas_api_and_location(tmp_path):
+    import json as _j
+    from wellatlas_etl.counties import Counties, usps_of
+    geo = tmp_path / "geo"
+    geo.mkdir()
+    sq = lambda x, y: {"type": "Polygon", "coordinates": [[[x, y], [x + 1, y], [x + 1, y + 1], [x, y + 1], [x, y]]]}
+    fc = {"type": "FeatureCollection", "features": [
+        {"type": "Feature", "id": "48461", "properties": {"STATE": "48", "NAME": "Upton", "LSAD": "County"}, "geometry": sq(-102, 31)},
+        {"type": "Feature", "id": "48103", "properties": {"STATE": "48", "NAME": "Crane", "LSAD": "County"}, "geometry": sq(-103, 31)},
+    ] + [{"type": "Feature", "id": "x", "properties": {"STATE": "00", "NAME": "pad"}, "geometry": sq(0, 0)}]}
+    (geo / "us_counties.geojson").write_text(_j.dumps(fc) + " " * 1_000_000)
+    c = Counties(geo)
+    assert usps_of("US-TX:wells") == "TX" and usps_of("US-OCS:gulf") is None
+    got = c.fill("TX", [("a", 31.5, -102.5, "42-461-34886"),     # API says Upton
+                        ("b", 31.5, -101.5, "loc-100250"),       # no API: point is in Upton
+                        ("c", 31.5, -102.5, "42-103-00001"),     # API wins over the point
+                        ("d", 10.0, 10.0, None)])                # nowhere
+    assert got == {"a": "Upton County", "b": "Upton County (from location)", "c": "Crane County"}
