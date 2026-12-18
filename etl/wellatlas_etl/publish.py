@@ -45,7 +45,7 @@ from typing import Any
 log = logging.getLogger(__name__)
 
 CLASS_A_FREE = 1_000_000
-CLASS_A_MONTHLY_CAP = 400_000          # 40% of the free tier (raised from 30% on 2026-12-15 so a big first load can finish in one month)
+CLASS_A_MONTHLY_CAP = 500_000          # half of the 1M free tier (40% until 2026-12-18; raised once so a wrongly wiped state could be restored the same month)
 RUN_CAP = 15_000                       # Class A ops in one run (1.5% of the free tier; only a first load of a big region gets near it)
 STORAGE_CAP_BYTES = 5 * 1024**3        # 5 GB of the 10 GB free
 LEDGER_KEY = "_meta/ledger.json"

@@ -15,8 +15,8 @@ import json
 import logging
 import sys
 import traceback
-from datetime import datetime, timezone
 from pathlib import Path
+from datetime import datetime, timezone
 
 from . import production, registry
 from .adapters import READERS
@@ -33,6 +33,19 @@ def cmd_list(_: argparse.Namespace) -> int:
     for r in registry.runnable_sources(registry.load()):
         print(f"{r.key:28} {r.kind:12} {r.cfg['url']}")
     return 0
+
+
+class Collapsed(Exception):
+    """A server answered, but with far fewer wells than last time (e.g. an empty reply while it restarts)."""
+
+
+def check_not_collapsed(key: str, n: int, prev: dict, current: Path) -> None:
+    """Refuse a fetch that would wipe most of a source. Pennsylvania's server once answered with zero
+    wells; trusting it deleted 225,000 wells from the map and cost ~16,000 R2 writes to put back.
+    A real shrink this large never happens between runs, so the old file stays and the run is a failure."""
+    before = prev.get("count") or 0
+    if current.exists() and before >= 100 and n < before * 0.5:
+        raise Collapsed(f"got {n} records, down from {before} last time; keeping the previous data")
 
 
 def cmd_sync(args: argparse.Namespace) -> int:
@@ -64,6 +77,7 @@ def cmd_sync(args: argparse.Namespace) -> int:
                 for w in READERS[src.cfg["type"]](src.region, src.key, src.cfg):
                     fh.write(json.dumps(w.to_dict(), ensure_ascii=False, default=str) + "\n")
                     n += 1
+            check_not_collapsed(src.key, n, prev_ok, tmp.with_suffix(""))
             tmp.replace(tmp.with_suffix(""))  # atomic swap: old data survives a failed run
             status[src.key] = {"ok": True, "count": n, "synced_at": started, "error": None}
             logging.info("%s: %d records", src.key, n)

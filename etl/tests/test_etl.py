@@ -184,7 +184,7 @@ def test_budget_blocks_before_free_tier():
         pub.check_budget({"month": pub.month(), "class_a": 0}, 1, 1, pub.STORAGE_CAP_BYTES + 1)
     ok = pub.check_budget({"month": "1999-01", "class_a": 999_999}, 1, 10, 100)   # new month resets
     assert ok["class_a"] == 13
-    assert pub.CLASS_A_MONTHLY_CAP <= pub.CLASS_A_FREE * 0.4   # never more than 40% of the free tier
+    assert pub.CLASS_A_MONTHLY_CAP <= pub.CLASS_A_FREE * 0.5   # never more than half of the free tier
 
 
 def test_number_name_keys_only_for_north_sea_style():
@@ -442,3 +442,16 @@ def test_search_fold_transliterates_any_script():
     assert fold("Añelo") == "anelo"
     assert "prudovoe" in search_words("Прудовое", None)
     assert search_words("大庆油田", None) == {"daqingyoutian"}
+
+
+def test_sync_refuses_a_collapsed_fetch(tmp_path):
+    import pytest
+    from wellatlas_etl.__main__ import Collapsed, check_not_collapsed
+    cur = tmp_path / "US-PA__wells.ndjson"
+    cur.write_text("{}\n")
+    with pytest.raises(Collapsed):
+        check_not_collapsed("US-PA:wells", 0, {"count": 224876}, cur)
+    check_not_collapsed("US-PA:wells", 224000, {"count": 224876}, cur)   # normal churn passes
+    check_not_collapsed("NEW:src", 0, {}, cur)                            # no history: allowed
+    cur.unlink()
+    check_not_collapsed("US-PA:wells", 0, {"count": 224876}, cur)        # nothing to protect
