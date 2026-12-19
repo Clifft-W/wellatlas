@@ -46,6 +46,9 @@ def read_layer(region: str, source: str, cfg: dict[str, Any],
         r = s.get(cfg["url"], timeout=300, params={"SERVICE": "WFS", "VERSION": "1.0.0", "REQUEST": "GetFeature",
                                                    "TYPENAME": cfg["type_name"]})
         r.raise_for_status()
+        # the XML declaration names the encoding; requests would guess latin-1 from a charset-less text/xml
+        enc = re.search(rb'encoding="([\w.-]+)"', r.content[:200])
+        r.encoding = enc.group(1).decode() if enc else "utf-8"
         yield from read_gml2(region, source, cfg, r.text)
         return
     start = 0

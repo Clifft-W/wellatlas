@@ -76,6 +76,7 @@ def fetch_fields(session: requests.Session) -> list[dict[str, Any]]:
     r = session.post(WIKIDATA, data={"query": FIELDS_QUERY}, headers={"Accept": "text/tab-separated-values"}, timeout=300)
     if not r.ok:
         raise RuntimeError(f"QLever (Wikidata) answered {r.status_code}: {r.text[:300]}")
+    r.encoding = "utf-8"  # QLever sends text/tab-separated-values with no charset; requests would guess latin-1
     rows = list(csv.reader(io.StringIO(r.text), delimiter="\t", quoting=csv.QUOTE_NONE))
     head = [h.lstrip("?") for h in rows[0]]
     seen: set[str] = set()
@@ -129,6 +130,7 @@ def fetch_osm(session: requests.Session) -> list[dict[str, Any]]:
         time.sleep(90)
     if not r.ok:
         raise RuntimeError(f"QLever answered {r.status_code}: {r.text[:500]}")
+    r.encoding = "utf-8"  # QLever sends text/tab-separated-values with no charset; requests would guess latin-1
     rows = list(csv.reader(io.StringIO(r.text), delimiter="\t", quoting=csv.QUOTE_NONE))
     head = [h.lstrip("?") for h in rows[0]]
     if "osm" not in head:
