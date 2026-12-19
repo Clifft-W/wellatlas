@@ -475,3 +475,11 @@ def test_county_from_texas_api_and_location(tmp_path):
                         ("c", 31.5, -102.5, "42-103-00001"),     # API wins over the point
                         ("d", 10.0, 10.0, None)])                # nowhere
     assert got == {"a": "Upton County", "b": "Upton County (from location)", "c": "Crane County"}
+
+
+def test_unmojibake_repairs_only_broken_text():
+    from wellatlas_etl.__main__ import unmojibake
+    broken = "куст 1081".encode("utf-8").decode("latin-1")
+    assert unmojibake({"name": broken, "raw": {"x": [broken]}}) == {"name": "куст 1081", "raw": {"x": ["куст 1081"]}}
+    assert unmojibake("Añelo") == "Añelo" and unmojibake("Ghawar") == "Ghawar" and unmojibake(3) == 3
+    assert unmojibake("حقل") == "حقل"

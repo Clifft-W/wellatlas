@@ -112,6 +112,23 @@ def cmd_sync(args: argparse.Namespace) -> int:
     return 1 if failures and args.strict else 0
 
 
+def unmojibake(v):
+    """Undo UTF-8 that was read as latin-1 ('ÐºÑ\x83Ñ\x81Ñ\x82' -> 'куст'), as cached OSM files from before
+    the fix in osm_world.py still hold. Real latin-1 text ('Añelo') isn't valid UTF-8 once re-encoded, so it is kept."""
+    if isinstance(v, str):
+        if any("\x80" <= c <= "\xff" for c in v):
+            try:
+                return v.encode("latin-1").decode("utf-8")
+            except (UnicodeEncodeError, UnicodeDecodeError):
+                return v
+        return v
+    if isinstance(v, dict):
+        return {k: unmojibake(x) for k, x in v.items()}
+    if isinstance(v, list):
+        return [unmojibake(x) for x in v]
+    return v
+
+
 def merge_osm() -> None:
     """Bring in the OpenStreetMap wells fetched by the separate osm workflow (data/osm), if any."""
     osm = DATA / "osm"
@@ -122,7 +139,11 @@ def merge_osm() -> None:
     for f in (osm / "raw").glob("*.ndjson"):
         if f.stat().st_size == 0 and (DATA / "raw" / f.name).exists():
             continue  # never replace wells we have with an empty file
-        (DATA / "raw" / f.name).write_bytes(f.read_bytes()); n += 1
+        with f.open(encoding="utf-8") as src, (DATA / "raw" / f.name).open("w", encoding="utf-8") as dst:
+            for line in src:
+                if line.strip():
+                    dst.write(json.dumps(unmojibake(json.loads(line)), ensure_ascii=False) + "\n")
+        n += 1
     sp, op = DATA / "sync_status.json", osm / "sync_status.json"
     if op.exists():
         st = json.loads(sp.read_text()) if sp.exists() else {}
